@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f98eb880d7c49e24587a01c45103ba00, type: 3}
+  m_Name: RailGunAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.RailGunAbilitySO
+  _abilityId: sec_rail_gun
+  _displayName: 360 Rail Gun
+  _description: 
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 1
+  _inputMode: 2
+  _resourceMode: 0
+  _hardpointType: 3
+  _aimMode: 1
+  _baseParams:
+    CooldownSeconds: 8
+    MaxCharges: 2
+    ChargeRegenSeconds: 4
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 4
+    FireRatePerSecond: 8
+    Damage: 85
+    ProjectileSpeed: 1560
+    ProjectileCount: 1
+    SpreadDeg: 1.2
+    DurationSeconds: 3
+    SpeedMultiplier: 1.5
+    TurnMultiplier: 0.85
+    RollMultiplier: 1.05
+    Range: 1800
+    HitRadius: 4.6
+    BlastRadius: 14

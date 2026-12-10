@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5e9e41ea5372ea49b887888cb2c1df7, type: 3}
+  m_Name: AbilityRegistry
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.AbilityRegistrySO
+  _abilities:
+  - {fileID: 11400000, guid: 20481a8bcde32fc4eb17e8f2a67482b7, type: 2}
+  - {fileID: 11400000, guid: 3e482d3381108784b87ce1a8924cd531, type: 2}
+  - {fileID: 11400000, guid: 0469af0eb10e17845be27e56bee117a8, type: 2}
+  - {fileID: 11400000, guid: 77aa03840f3b5ee4a960ded4f9a537da, type: 2}
+  - {fileID: 11400000, guid: 2d3e520b85efc6343941f3d40332a632, type: 2}
+  - {fileID: 11400000, guid: 73a8f1f6669c0184789aa69f5786c1b9, type: 2}
+  - {fileID: 11400000, guid: cde3a9733a3d311459bed20fec68d1ac, type: 2}
+  - {fileID: 11400000, guid: 5b257f6da52ebd64b93e4d474b89a669, type: 2}
+  - {fileID: 11400000, guid: 09a012476897d18408f36f1b5153d6d3, type: 2}
+  - {fileID: 11400000, guid: ea44121124e84bb5bc9ccd4e386811e4, type: 2}
+  - {fileID: 11400000, guid: c616d104cf55431aba565354f1001b61, type: 2}
+  - {fileID: 11400000, guid: eb4a125c0dc6403a81c67c4c4d72501c, type: 2}
+  - {fileID: 11400000, guid: 1b4e98e6b53e4925a5aa34e5dd677beb, type: 2}
+  - {fileID: 11400000, guid: 49fa10486669416199c3ebc8c90238ed, type: 2}
+  - {fileID: 11400000, guid: 187723efc24047d0bbae2678ae556bd8, type: 2}
+  - {fileID: 11400000, guid: 756eab084a184483ada39646a3350b37, type: 2}
+  - {fileID: 11400000, guid: 83c373ce73de4b0ea1421a151943ef75, type: 2}
+  - {fileID: 11400000, guid: efc249a2521140a3bfc866f7db473c99, type: 2}
+  - {fileID: 11400000, guid: cbef57999a944011904805214a7d2393, type: 2}

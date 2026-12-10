@@ -1,0 +1,43 @@
+using AirCroft.Aircraft;
+using UnityEngine;
+
+namespace AirCroft.Abilities
+{
+    /// <summary>
+    /// Modular child ability for tactical flight boost (adds a temporary FlightModifier via NetworkAircraft).
+    /// </summary>
+    [CreateAssetMenu(fileName = "AfterburnerAbility", menuName = "AirCroft/Abilities/Prototype Flight Boost")]
+    public class PrototypeFlightBoostAbilitySO : AbilityDefinitionSO
+    {
+        [Header("Visual Feedback")]
+        [SerializeField] private Color _pulseColor = new Color(0.25f, 0.78f, 1f);
+
+        public override AbilityRuntimeBase CreateRuntime() => new Runtime();
+
+        private sealed class Runtime : AbilityRuntimeBase
+        {
+            protected override void OnServerActivate(uint currentTick, Vector3 origin, Vector3 direction)
+            {
+                if (Context.Aircraft == null || Context.Loadout == null || Context.Loadout.TimeManager == null)
+                    return;
+
+                uint durationTicks = (uint)Mathf.Max(1, Mathf.CeilToInt(EffectiveParams.DurationSeconds / (float)Context.Loadout.TimeManager.TickDelta));
+                FlightModifier boost = FlightModifier.Create(
+                    "tactical_boost",
+                    EffectiveParams.SpeedMultiplier,
+                    EffectiveParams.TurnMultiplier,
+                    EffectiveParams.RollMultiplier,
+                    currentTick + durationTicks);
+
+                Context.Aircraft.AddOrRefreshFlightModifier(boost);
+            }
+
+            protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)
+            {
+                PrototypeFlightBoostAbilitySO def = Definition as PrototypeFlightBoostAbilitySO;
+                Color col = def != null ? def._pulseColor : new Color(0.25f, 0.78f, 1f);
+                LocalVisualEffectRunner.SpawnPulse(origin, 18f, 0.35f, col);
+            }
+        }
+    }
+}

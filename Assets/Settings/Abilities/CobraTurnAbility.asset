@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f568bcacf6feb7e428ec518027b38c17, type: 3}
+  m_Name: CobraTurnAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeFlightBoostAbilitySO
+  _abilityId: tac_cobra_turn
+  _displayName: Cobra Snap-Turn
+  _description: Cuts throttle into an instant airbrake while boosting pitch/yaw turn rate for a sharp 180 reversal.
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 2
+  _inputMode: 1
+  _resourceMode: 0
+  _hardpointType: 2
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 8
+    MaxCharges: 1
+    ChargeRegenSeconds: 4
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 4
+    FireRatePerSecond: 8
+    Damage: 0
+    ProjectileSpeed: 320
+    ProjectileCount: 1
+    SpreadDeg: 1.2
+    DurationSeconds: 0.7
+    SpeedMultiplier: 0.3
+    TurnMultiplier: 2.45
+    RollMultiplier: 1.4
+    Range: 650
+    HitRadius: 2.2
+    BlastRadius: 14
+  _pulseColor: {r: 1, g: 0.68, b: 0.2, a: 1}

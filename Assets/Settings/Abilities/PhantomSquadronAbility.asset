@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 084823cdb8a64d5b9ce980a8190eba17, type: 3}
+  m_Name: PhantomSquadronAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PhantomSquadronAbilitySO
+  _abilityId: ult_phantom_squadron
+  _displayName: Phantom Squadron
+  _description: Summons 2 spectral wingman jets that flank your wings and fire lead-aimed
+    tracer bursts at enemies.
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 3
+  _inputMode: 1
+  _resourceMode: 3
+  _hardpointType: 3
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 1
+    MaxCharges: 1
+    ChargeRegenSeconds: 4
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 8
+    FireRatePerSecond: 4.5
+    Damage: 7
+    ProjectileSpeed: 950
+    ProjectileCount: 2
+    SpreadDeg: 1.2
+    DurationSeconds: 8.5
+    SpeedMultiplier: 1
+    TurnMultiplier: 1
+    RollMultiplier: 1
+    Range: 800
+    HitRadius: 3.8
+    BlastRadius: 14
+  _wingmanPrefab: {fileID: 9147991297632383302, guid: 476b607d5f71da9479d6fa5cd3bd02a4, type: 3}
+  _formationOffsetLeft: {x: -18, y: 2.5, z: -9}
+  _formationOffsetRight: {x: 18, y: 2.5, z: -9}
+  _fireConeHalfAngleDeg: 65

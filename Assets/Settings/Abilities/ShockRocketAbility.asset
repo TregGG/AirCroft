@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dff3eb93d09472428bd5d1c263c58c4, type: 3}
+  m_Name: ShockRocketAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.ShockRocketAbilitySO
+  _abilityId: sec_shock_rocket
+  _displayName: Shock Rocket
+  _description: 
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 1
+  _inputMode: 1
+  _resourceMode: 0
+  _hardpointType: 1
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 8
+    MaxCharges: 2
+    ChargeRegenSeconds: 4
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 4
+    FireRatePerSecond: 8
+    Damage: 0
+    ProjectileSpeed: 780
+    ProjectileCount: 1
+    SpreadDeg: 1.2
+    DurationSeconds: 2.5
+    SpeedMultiplier: 1.5
+    TurnMultiplier: 0.85
+    RollMultiplier: 1.05
+    Range: 1100
+    HitRadius: 2.2
+    BlastRadius: 26
+  _rocketPrefab: {fileID: 299059312820409151, guid: a059f7366efa5084bb5350a1c0091b51, type: 3}
+  _proximityRadius: 9.5
+  _stunSpeedMultiplier: 0.03
+  _stunTurnMultiplier: 0.005
+  _stunRollMultiplier: 0.005

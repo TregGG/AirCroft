@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862707d3a4e96184fb9e834c21e344aa, type: 3}
+  m_Name: RocketSalvoAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeSalvoAbilitySO
+  _abilityId: proto_rocket_salvo
+  _displayName: Rocket Salvo
+  _description: 
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 1
+  _inputMode: 1
+  _resourceMode: 1
+  _hardpointType: 1
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 0.35
+    MaxCharges: 3
+    ChargeRegenSeconds: 4.5
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 4
+    FireRatePerSecond: 8
+    Damage: 40
+    ProjectileSpeed: 240
+    ProjectileCount: 2
+    SpreadDeg: 2.2
+    DurationSeconds: 3
+    SpeedMultiplier: 1.5
+    TurnMultiplier: 0.85
+    RollMultiplier: 1.05
+    Range: 750
+    HitRadius: 2.2
+    BlastRadius: 14
+  _rocketPrefab: {fileID: 2779015021415505670, guid: 1042e074aee16e24fb4c1d8ee7677fb3, type: 3}

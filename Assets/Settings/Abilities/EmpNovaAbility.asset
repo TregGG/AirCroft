@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 038f87e5d9c746ffb01bdae8fe1ed82e, type: 3}
+  m_Name: EmpNovaAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.EmpNovaAbilitySO
+  _abilityId: ult_emp_nova
+  _displayName: EMP Arena Nova
+  _description: Shockwaves 550u around you, destroying enemy missiles/drones/clones, EMP-stunning enemies, and venting weapon cooldowns.
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 3
+  _inputMode: 1
+  _resourceMode: 3
+  _hardpointType: 3
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 1
+    MaxCharges: 1
+    ChargeRegenSeconds: 4
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 8
+    FireRatePerSecond: 8
+    Damage: 22
+    ProjectileSpeed: 320
+    ProjectileCount: 1
+    SpreadDeg: 1.2
+    DurationSeconds: 2.5
+    SpeedMultiplier: 1
+    TurnMultiplier: 1
+    RollMultiplier: 1
+    Range: 550
+    HitRadius: 2.2
+    BlastRadius: 550
+  _empSpeedMultiplier: 0.05
+  _empTurnMultiplier: 0.02
+  _empRollMultiplier: 0.02
+  _novaColor: {r: 0.28, g: 0.94, b: 1, a: 1}

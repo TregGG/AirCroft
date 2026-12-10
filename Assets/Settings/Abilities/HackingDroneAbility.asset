@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e34fb695f05cd4b4f910c01ba38cbbe6, type: 3}
+  m_Name: HackingDroneAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.HackingDroneAbilitySO
+  _abilityId: sec_hacking_drone
+  _displayName: Hacking Drone
+  _description: 
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 1
+  _inputMode: 1
+  _resourceMode: 0
+  _hardpointType: 1
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 11
+    MaxCharges: 2
+    ChargeRegenSeconds: 4
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 4
+    FireRatePerSecond: 8
+    Damage: 15
+    ProjectileSpeed: 240
+    ProjectileCount: 1
+    SpreadDeg: 1.2
+    DurationSeconds: 14
+    SpeedMultiplier: 1.5
+    TurnMultiplier: 0.85
+    RollMultiplier: 1.05
+    Range: 1100
+    HitRadius: 2.2
+    BlastRadius: 14
+  _dronePrefab: {fileID: 6781675480897442847, guid: 42fe54b94d1cd214b9b25f23f2847c83, type: 3}
+  _hackRange: 100
+  _orbitRadius: 72
+  _orbitAngularSpeedDeg: 32
+  _approachTurnRateDeg: 135
+  _markedDamageMultiplier: 1.045
+  _expiryEmpDurationSeconds: 1.4
+  _expiryEmpSpeedMultiplier: 0.03
+  _expiryEmpTurnMultiplier: 0.005
+  _expiryEmpRollMultiplier: 0.005

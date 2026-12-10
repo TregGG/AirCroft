@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38daa9df6fab1ae45a87c972dbcfe0a4, type: 3}
+  m_Name: ManualRocketAbility
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.ManualRocketAbilitySO
+  _abilityId: sec_manual_rocket
+  _displayName: Manual Missile
+  _description: 
+  _icon: {fileID: 0}
+  _restrictToPreferredSlot: 0
+  _preferredSlot: 1
+  _inputMode: 1
+  _resourceMode: 1
+  _hardpointType: 1
+  _aimMode: 0
+  _baseParams:
+    CooldownSeconds: 1
+    MaxCharges: 2
+    ChargeRegenSeconds: 6.5
+    HeatPerUse: 0.08
+    HeatCoolRate: 0.28
+    OverheatPenaltySeconds: 2.5
+    UltCost: 100
+    UltPassivePerSecond: 4
+    FireRatePerSecond: 8
+    Damage: 55
+    ProjectileSpeed: 392
+    ProjectileCount: 1
+    SpreadDeg: 1.2
+    DurationSeconds: 5.4
+    SpeedMultiplier: 1.5
+    TurnMultiplier: 0.85
+    RollMultiplier: 1.05
+    Range: 3192
+    HitRadius: 2.2
+    BlastRadius: 16
+  _rocketPrefab: {fileID: 2163295266806443680, guid: f9ea6d21b74daf14eb45588e8db58768, type: 3}
+  _hudCircleSizeRatio: 0.073
+  _guidanceTurnRateDeg: 135
+  _proximityRadius: 4.2

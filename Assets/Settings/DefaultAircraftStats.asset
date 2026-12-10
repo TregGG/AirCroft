@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 350befb40f9118648b152463517c4390, type: 3}
+  m_Name: DefaultAircraftStats
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Aircraft.AircraftStatsSO
+  MinSpeed: 28
+  MaxSpeed: 115
+  DefaultThrottle: 0.55
+  ThrottleChangeRate: 0.5
+  AccelerationRate: 32
+  TurnSpeedPenaltyFraction: 0.25
+  TurnDragRate: 18
+  MaxTurnSpeedDeg: 75
+  TurnSmoothness: 6
+  TurnRampAngleDeg: 22
+  AimDeadzone: 0.02
+  AimProjectionDistance: 300
+  AutoBankSensitivity: 1.6
+  MaxAutoBankDeg: 62
+  AutoRollSpeedDeg: 75
+  ManualRollSpeedDeg: 165
+  ManualRollOverrideCooldown: 0.35
+  MinAltitude: 4
+  MaxHealth: 100
+  RespawnDelaySeconds: 3.5
+  SpawnProtectionSeconds: 2
+  CameraOffset: {x: 0, y: 3.4, z: -12.5}
+  CameraPositionFollowSpeed: 14
+  CameraRotationFollowSpeed: 10
+  BaseFov: 62
+  MaxSpeedFov: 78
