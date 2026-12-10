@@ -69,7 +69,7 @@ Every spawned `NetworkObject` **must remain registered** in `Assets/DefaultPrefa
 | `AbilityContext.cs` | Context passed to every runtime (`Aircraft`, `Hardpoints`, `Loadout`, `TargetLock`, `Slot`, `LastClientAimTick`). |
 | `AbilityRegistrySO.cs` | Maps `AbilityId` strings to `AbilityDefinitionSO` assets (`TryGetAbility`, `FillAbilitiesForSlot`). |
 | `AircraftHardpoints.cs` | Stores socket transforms on `Aircraft.prefab` (`MuzzlePoints`, `WingPylons`, `ExhaustPoints`, `CenterOrigin`) so swapped aircraft models automatically fire from new hardpoints. |
-| `NetworkAbilityLoadout.cs` | Server-authoritative 4-slot controller (`[LMB] Basic`, `[RMB] Secondary`, `[Space] Tactical`, `[E] Ultimate`). Handles input sampling, resources (Cooldown/Charges/Heat/UltCharge), slot swapping (`RequestSwapSlotAbilityServerRpc`), Radar Jamming lockout (`IsSlotRadarJammed`), Temporal Anchor state, Stealth cloak + `3s` kill-retrigger + `0.75s` fire-pause (`_stealthRetriggerFirePauseEndTick`), and Kamikaze state/collision/detonation. |
+| `NetworkAbilityLoadout.cs` | Server-authoritative 4-slot controller (`[LMB] Basic`, `[RMB] Secondary`, `[Space] Tactical`, `[E] Ultimate`). Handles input sampling, resources (Cooldown/Charges/Heat/UltCharge), instant test swapping (`RequestSwapSlotAbilityServerRpc`), deferred next-respawn queueing (`QueueNextRespawnAbilityServerRpc` applied inside `ResetSlotsOnRespawnServer()`), Radar Jamming lockout (`IsSlotRadarJammed`), Temporal Anchor state, Stealth cloak + `3s` kill-retrigger + `0.75s` fire-pause (`_stealthRetriggerFirePauseEndTick`), and Kamikaze state/collision/detonation. |
 | `LocalVisualEffectRunner.cs` | Temporary primitive/trail-based visual effects helper (`SpawnBolt`, `SpawnTracerBolt`, `SpawnPulse`). **Primary target for VFX upgrades.** |
 
 ### C. Combat & Spawned Gameplay Entities (`Assets/Scripts/Combat/`)
@@ -89,7 +89,7 @@ Every spawned `NetworkObject` **must remain registered** in `Assets/DefaultPrefa
 | Script | Responsibility |
 |---|---|
 | `NetworkMatchFeed.cs` | Replicated `SyncList<string>` chat + server join/kill feed (used by top-right match feed). |
-| `ConnectionUI.cs` | **All current prototype IMGUI HUD, Menus, Switchers, Markers & Crosshairs.** Intended to be themed, refactored, or replaced cleanly with Unity UI Toolkit / UGUI Canvas while keeping its public state/RPC integration points. |
+| `ConnectionUI.cs` | **All current prototype IMGUI HUD, Menus, `Tab` Leaderboard, `Esc` Pause Menu (with next-respawn loadout pickers), Quick-Test Switchers, Markers & Crosshairs.** Intended to be themed, refactored, or replaced cleanly with Unity UI Toolkit / UGUI Canvas while keeping its public state/RPC integration points. |
 
 ---
 
@@ -145,12 +145,16 @@ Do **NOT** move gameplay logic out of `NetworkAircraft`, `NetworkAbilityLoadout`
 - **Input/Focus Static Flags (CRITICAL — keep updated!):**
   - `ConnectionUI.IsPointerOverConnectionPanel` -> Set `true` when cursor hovers over interactive UI panels/buttons so clicking UI does not fire guns or trigger scroll zoom.
   - `ConnectionUI.IsTypingChat` -> Set `true` when typing in pilot name, IP, or chat input fields so `W/A/S/D/Space/E` aren't captured by flight controls.
+  - `ConnectionUI.IsPauseMenuOpen` -> Toggled by `Esc` when connected; suspends flight steering, throttle/roll, shooting, target locking, and camera zoom while letting multiplayer continue live (`NetworkAircraft`, `NetworkAbilityLoadout`, `NetworkTargetLock`, `AircraftChaseCamera` check this flag).
   - `ConnectionUI.LocalPlayerName` & `SelectedSecondaryAbilityId` / `SelectedTacticalAbilityId` / `SelectedUltimateAbilityId` -> Read automatically by `NetworkAircraft` and `NetworkAbilityLoadout` on spawn!
+- **Menus, Scoreboard & Loadout Swapping:**
+  - `Tab` (hold): Opens centered Leaderboard sorted by `Kills` descending then `Deaths` ascending (`FLYING` / `RESPAWN` status without leaking enemy `IsStealthed`).
+  - `Esc` (toggle): Opens centered Pause Menu with `Resume`, `Disconnect`, `Cancel Pending Swaps`, and 4-slot **Next-Respawn Loadout Pickers** calling `QueueNextRespawnAbilityServerRpc(slotByte, abilityId)`. Queued swaps appear as `NEXT LIFE` badges and apply cleanly inside `ResetSlotsOnRespawnServer()` when the aircraft dies and respawns (the bottom `RMB:`/`SPC:`/`ULT:` instant strips remain enabled for rapid testing).
 - **Read-Only Telemetry APIs for Your New HUD:**
   - Local Player: `NetworkAircraft.LocalPlayer` (`CurrentState.Speed`, `.Throttle`, `.Position.y`, `CurrentAimDirection`, `AimWorldPoint`, `IsInsideDeadzone`, `IsFreeAiming`, `IsStealthed`, `IsKamikazeActive`, `StealthRemainingSeconds`, `KamikazeRemainingSeconds`, `HasFlightModifier("emp_shock")`).
   - Health / Respawn / K-D: `NetworkAircraftHealth` (`CurrentHealth`, `MaxHealth`, `IsAlive`, `Kills`, `Deaths`, `LastAttackerName`, `IsSpawnProtected`, `RespawnRemainingSeconds`).
   - Target Lock: `NetworkTargetLock` (`HasLock`, `LockedTargetObject`, `LockedVisualTransform`, `LockedVelocity`, `LockedDisplayName`).
-  - Abilities & Slots: `NetworkAbilityLoadout` (`GetSlotDefinition(i)`, `GetSlotNetState(i)`, `GetSlotRuntime(i)`, `GetCooldownRemainingSeconds(i)`, `GetChargeRegenRemainingSeconds(i)`, `HasActiveTemporalAnchor`, `TemporalAnchorPosition`, `TemporalAnchorRemainingSeconds`, `RequestSwapSlotAbilityServerRpc(slotByte, abilityId)`).
+  - Abilities & Slots: `NetworkAbilityLoadout` (`GetSlotDefinition(i)`, `GetSlotNetState(i)`, `GetSlotRuntime(i)`, `GetCooldownRemainingSeconds(i)`, `GetChargeRegenRemainingSeconds(i)`, `HasActiveTemporalAnchor`, `TemporalAnchorPosition`, `TemporalAnchorRemainingSeconds`, `QueueNextRespawnAbilityServerRpc(slotByte, abilityId)`, `ClearPendingRespawnAbilitiesServerRpc()`, `GetPendingRespawnAbilityId(i)`, `HasAnyPendingRespawnSwaps()`, `RequestSwapSlotAbilityServerRpc(slotByte, abilityId)`).
   - Hacking Drone Status: `NetworkHackingDrone.IsAircraftHacked(aircraft, out NetworkHackingDrone drone)` (`drone.HackRemainingSeconds`, `drone.MarkedDamageMultiplier`).
   - Threat Warning: `NetworkRocketProjectile.IsThreateningAircraft(localAircraft, out float dist)`.
   - Match Feed / Chat: `NetworkMatchFeed` (`SendChatServerRpc` / feed messages).

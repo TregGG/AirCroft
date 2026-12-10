@@ -79,6 +79,7 @@ namespace AirCroft.Abilities
         }
 
         private readonly SyncList<AbilitySlotNetState> _slotStates = new SyncList<AbilitySlotNetState>();
+        private readonly SyncList<string> _pendingRespawnAbilityIds = new SyncList<string>();
         private readonly SyncVar<TemporalAnchorNetState> _temporalAnchor = new SyncVar<TemporalAnchorNetState>();
         private readonly SyncVar<uint> _stealthEndTick = new SyncVar<uint>();
         private readonly SyncVar<uint> _stealthRetriggerWindowEndTick = new SyncVar<uint>();
@@ -148,6 +149,7 @@ namespace AirCroft.Abilities
         {
             base.OnStartServer();
             _slotStates.Clear();
+            _pendingRespawnAbilityIds.Clear();
 
             AbilityDefinitionSO[] initialDefs =
             {
@@ -169,6 +171,7 @@ namespace AirCroft.Abilities
 
                 BuildSlotRuntime(i, def);
                 _slotStates.Add(CreateInitialNetState(def));
+                _pendingRespawnAbilityIds.Add(string.Empty);
                 _serverAimDirections[i] = transform.forward;
             }
         }
@@ -204,7 +207,7 @@ namespace AirCroft.Abilities
             if (!IsOwner || !IsClientStarted || !Application.isFocused)
                 return;
 
-            if ((_health != null && !_health.IsAlive) || ConnectionUI.IsTypingChat)
+            if ((_health != null && !_health.IsAlive) || ConnectionUI.IsTypingChat || ConnectionUI.IsPauseMenuOpen)
             {
                 ReleaseAllHeldSlots();
                 return;
@@ -998,6 +1001,29 @@ namespace AirCroft.Abilities
             ClearStealthServer();
             _kamikazeEndTick.Value = 0;
             _aircraft?.RemoveFlightModifier("ultimate_kamikaze");
+
+            bool swappedAny = false;
+            for (int i = 0; i < SlotCount && i < _pendingRespawnAbilityIds.Count; i++)
+            {
+                string queuedId = _pendingRespawnAbilityIds[i];
+                if (string.IsNullOrEmpty(queuedId))
+                    continue;
+
+                _pendingRespawnAbilityIds[i] = string.Empty;
+                AbilityDefinitionSO def = ResolveDefinitionById(i, queuedId);
+                if (def != null && ServerSwapSlotAbility((AbilitySlotType)i, def))
+                    swappedAny = true;
+            }
+
+            if (swappedAny && _aircraft != null && _aircraft.Owner != null && _aircraft.Owner.IsActive)
+            {
+                NotifyCombatBannerTargetRpc(
+                    _aircraft.Owner,
+                    "RESPAWN LOADOUT APPLIED!",
+                    new Color(0.38f, 0.94f, 0.55f, 0.95f),
+                    2.0f);
+            }
+
             for (int i = 0; i < SlotCount && i < _slotStates.Count; i++)
             {
                 AbilityDefinitionSO def = _activeDefinitions[i];
@@ -1016,6 +1042,51 @@ namespace AirCroft.Abilities
                 _serverSlotPressQueued[i] = false;
                 _slotStates[i] = state;
             }
+        }
+
+        [ServerRpc]
+        public void QueueNextRespawnAbilityServerRpc(byte slotIndex, string abilityId)
+        {
+            if (slotIndex >= SlotCount || slotIndex >= _pendingRespawnAbilityIds.Count)
+                return;
+
+            if (string.IsNullOrEmpty(abilityId))
+            {
+                _pendingRespawnAbilityIds[slotIndex] = string.Empty;
+                return;
+            }
+
+            AbilitySlotType slot = (AbilitySlotType)slotIndex;
+            AbilityDefinitionSO def = ResolveDefinitionById(slotIndex, abilityId);
+            if (def == null || !def.IsCompatibleWith(slot))
+                return;
+
+            AbilityDefinitionSO currentDef = _activeDefinitions[slotIndex];
+            _pendingRespawnAbilityIds[slotIndex] = (currentDef != null && currentDef.AbilityId == def.AbilityId)
+                ? string.Empty
+                : def.AbilityId;
+        }
+
+        [ServerRpc]
+        public void ClearPendingRespawnAbilitiesServerRpc()
+        {
+            for (int i = 0; i < _pendingRespawnAbilityIds.Count; i++)
+                _pendingRespawnAbilityIds[i] = string.Empty;
+        }
+
+        public string GetPendingRespawnAbilityId(int index)
+        {
+            return (index >= 0 && index < _pendingRespawnAbilityIds.Count) ? _pendingRespawnAbilityIds[index] : string.Empty;
+        }
+
+        public bool HasAnyPendingRespawnSwaps()
+        {
+            for (int i = 0; i < _pendingRespawnAbilityIds.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(_pendingRespawnAbilityIds[i]))
+                    return true;
+            }
+            return false;
         }
 
         [ServerRpc]

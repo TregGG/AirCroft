@@ -103,7 +103,7 @@ namespace AirCroft.Aircraft
         private void UpdateScrollZoom()
         {
             Mouse mouse = Mouse.current;
-            if (mouse != null && Application.isFocused && !ConnectionUI.IsPointerOverConnectionPanel && !ConnectionUI.IsTypingChat)
+            if (mouse != null && Application.isFocused && !ConnectionUI.IsPointerOverConnectionPanel && !ConnectionUI.IsTypingChat && !ConnectionUI.IsPauseMenuOpen)
             {
                 float scrollY = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(scrollY) > 0.01f)

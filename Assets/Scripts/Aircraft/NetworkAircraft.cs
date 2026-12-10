@@ -304,7 +304,7 @@ namespace AirCroft.Aircraft
 
             Vector3 fallbackForward = _state.Rotation * Vector3.forward;
 
-            if (!Application.isFocused || _stats == null || (_health != null && !_health.IsAlive) || ConnectionUI.IsTypingChat)
+            if (!Application.isFocused || _stats == null || (_health != null && !_health.IsAlive) || ConnectionUI.IsTypingChat || ConnectionUI.IsPauseMenuOpen)
             {
                 IsInsideDeadzone = true;
                 CurrentAimDirection = fallbackForward;

@@ -22,6 +22,7 @@ namespace AirCroft.Networking
         public static string SelectedUltimateAbilityId { get; private set; } = string.Empty;
         public static bool IsPointerOverConnectionPanel { get; private set; }
         public static bool IsTypingChat { get; private set; }
+        public static bool IsPauseMenuOpen { get; private set; }
 
         private static float s_hitmarkerUntil;
         private static bool s_hitmarkerWasKill;
@@ -50,12 +51,16 @@ namespace AirCroft.Networking
         [SerializeField] private ushort _port = 7770;
         [SerializeField] private AbilityRegistrySO _abilityRegistry;
 
+        private readonly System.Collections.Generic.List<AbilityDefinitionSO> _basicChoices = new();
         private readonly System.Collections.Generic.List<AbilityDefinitionSO> _secondaryChoices = new();
         private readonly System.Collections.Generic.List<AbilityDefinitionSO> _tacticalChoices = new();
         private readonly System.Collections.Generic.List<AbilityDefinitionSO> _ultimateChoices = new();
+        private readonly System.Collections.Generic.List<NetworkAircraft> _leaderboardSort = new();
         private Rect _secondaryPickerRect;
         private Rect _tacticalPickerRect;
         private Rect _ultimatePickerRect;
+        private Rect _pausePanelRect;
+        private bool _showLeaderboard;
 
         private NetworkManager _networkManager;
         private Tugboat _tugboat;
@@ -145,6 +150,9 @@ namespace AirCroft.Networking
 
         public void StopConnections()
         {
+            IsPauseMenuOpen = false;
+            _showLeaderboard = false;
+            _pausePanelRect = Rect.zero;
             if (_networkManager == null) return;
             if (_networkManager.IsClientStarted)
                 _networkManager.ClientManager.StopConnection();
@@ -172,17 +180,46 @@ namespace AirCroft.Networking
 
         private void Update()
         {
+            EnsureNetworkRefs();
+            bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
+            Keyboard kb = Keyboard.current;
+
+            if (!connected)
+            {
+                IsPauseMenuOpen = false;
+                _showLeaderboard = false;
+                _pausePanelRect = Rect.zero;
+            }
+            else if (kb != null && Application.isFocused)
+            {
+                if (kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (IsTypingChat)
+                        GUI.FocusControl(null);
+                    else
+                        IsPauseMenuOpen = !IsPauseMenuOpen;
+                }
+
+                _showLeaderboard = !IsPauseMenuOpen && !IsTypingChat && kb.tabKey.isPressed;
+            }
+            else
+            {
+                _showLeaderboard = false;
+            }
+
             Mouse mouse = Mouse.current;
             if (mouse == null)
             {
-                IsPointerOverConnectionPanel = false;
+                IsPointerOverConnectionPanel = IsPauseMenuOpen;
                 return;
             }
 
             Vector2 mp = mouse.position.ReadValue();
             Vector2 guiMousePos = new Vector2(mp.x, Screen.height - mp.y);
             IsPointerOverConnectionPanel =
-                _connectionPanelRect.Contains(guiMousePos)
+                IsPauseMenuOpen
+                || _pausePanelRect.Contains(guiMousePos)
+                || _connectionPanelRect.Contains(guiMousePos)
                 || _chatPanelRect.Contains(guiMousePos)
                 || _secondaryPickerRect.Contains(guiMousePos)
                 || _tacticalPickerRect.Contains(guiMousePos)
@@ -196,6 +233,8 @@ namespace AirCroft.Networking
             DrawConnectionPanel();
             DrawTopRightMatchFeed();
             DrawFlightHud();
+            DrawTabLeaderboard();
+            DrawPauseMenu();
 
             string focused = GUI.GetNameOfFocusedControl();
             IsTypingChat = focused == "ChatInput" || focused == "PilotInput" || focused == "IpInput" || focused == "PortInput";
@@ -376,7 +415,7 @@ namespace AirCroft.Networking
                     StopConnections();
             }
 
-            GUILayout.Label("Aim: Mouse | W/S: Throttle | A/D: Roll | MMB: Lock | Scroll: Zoom", _labelStyle);
+            GUILayout.Label("Aim: Mouse | W/S: Throttle | A/D: Roll | MMB: Lock | Scroll: Zoom | TAB: Board | ESC: Pause", _labelStyle);
             GUILayout.EndArea();
         }
 
@@ -518,8 +557,8 @@ namespace AirCroft.Networking
                         DrawHitmarker(guiX, guiY, s_hitmarkerWasKill ? new Color(1f, 0.25f, 0.2f, 1f) : new Color(1f, 0.92f, 0.35f, 1f));
                 }
 
-                // 3. Mouse aim circle.
-                if (local.HasValidCursorAim && _circleTex != null)
+                // 3. Mouse aim circle (hidden while Pause Menu is open).
+                if (!IsPauseMenuOpen && local.HasValidCursorAim && _circleTex != null)
                 {
                     float cursorX = local.CursorScreenPos.x;
                     float cursorY = Screen.height - local.CursorScreenPos.y;
@@ -857,11 +896,14 @@ namespace AirCroft.Networking
             AbilityRegistrySO reg = _abilityRegistry != null ? _abilityRegistry : (_cachedLoadout != null ? _cachedLoadout.Registry : null);
             if (reg == null)
             {
+                _basicChoices.Clear();
                 _secondaryChoices.Clear();
                 _tacticalChoices.Clear();
                 _ultimateChoices.Clear();
                 return;
             }
+
+            reg.FillAbilitiesForSlot(AbilitySlotType.BasicFire, _basicChoices);
 
             reg.FillAbilitiesForSlot(AbilitySlotType.SecondaryFire, _secondaryChoices);
             if (string.IsNullOrEmpty(SelectedSecondaryAbilityId) && _secondaryChoices.Count > 0)
@@ -1167,7 +1209,22 @@ namespace AirCroft.Networking
                     GUI.Label(new Rect(box.x + 4, box.y + 41, box.width - 8, 18), statusText, _slotSubStyle);
                     DrawBar(new Rect(box.x + 8, box.y + 59, box.width - 16, 6), barFill, barColor);
 
-                    if (hasLockedTarget && def.UsesTargetRange && p.Range > 0f && !(def.RequiresRadarLock && localRadarJammed))
+                    string pendingId = _cachedLoadout.GetPendingRespawnAbilityId(i);
+                    bool hasPendingSwap = !string.IsNullOrEmpty(pendingId) && pendingId != def.AbilityId;
+                    bool showRange = hasLockedTarget && def.UsesTargetRange && p.Range > 0f && !(def.RequiresRadarLock && localRadarJammed);
+
+                    if (hasPendingSwap)
+                    {
+                        AbilityDefinitionSO pendingDef = regResolvePending(pendingId);
+                        string nextShort = ShortAbilityLabel(pendingDef != null ? pendingDef.DisplayName : pendingId);
+                        GUI.color = new Color(0.35f, 0.94f, 1f, 1f);
+                        string footer = showRange
+                            ? $"NEXT: {nextShort} ({(lockedTargetDist <= p.Range ? "IN" : "OUT")})"
+                            : $"NEXT LIFE: {nextShort}";
+                        GUI.Label(new Rect(box.x + 4, box.y + 66, box.width - 8, 18), footer, _slotSubStyle);
+                        GUI.color = Color.white;
+                    }
+                    else if (showRange)
                     {
                         bool inRange = lockedTargetDist <= p.Range;
                         GUI.color = inRange
@@ -1178,6 +1235,236 @@ namespace AirCroft.Networking
                         GUI.color = Color.white;
                     }
                 }
+            }
+        }
+
+        private AbilityDefinitionSO regResolvePending(string abilityId)
+        {
+            AbilityRegistrySO reg = _abilityRegistry != null ? _abilityRegistry : (_cachedLoadout != null ? _cachedLoadout.Registry : null);
+            if (reg != null && reg.TryGetAbility(abilityId, out AbilityDefinitionSO def))
+                return def;
+            return null;
+        }
+
+        private void DrawTabLeaderboard()
+        {
+            if (!_showLeaderboard)
+                return;
+
+            bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
+            if (!connected)
+                return;
+
+            _leaderboardSort.Clear();
+            for (int i = 0; i < NetworkAircraft.ActiveAircraft.Count; i++)
+            {
+                NetworkAircraft ac = NetworkAircraft.ActiveAircraft[i];
+                if (ac != null)
+                    _leaderboardSort.Add(ac);
+            }
+
+            _leaderboardSort.Sort((a, b) =>
+            {
+                NetworkAircraftHealth hpA = a.GetComponent<NetworkAircraftHealth>();
+                NetworkAircraftHealth hpB = b.GetComponent<NetworkAircraftHealth>();
+                int killsA = hpA != null ? hpA.Kills : 0;
+                int killsB = hpB != null ? hpB.Kills : 0;
+                int cmp = killsB.CompareTo(killsA);
+                if (cmp != 0) return cmp;
+
+                int deathsA = hpA != null ? hpA.Deaths : 0;
+                int deathsB = hpB != null ? hpB.Deaths : 0;
+                cmp = deathsA.CompareTo(deathsB);
+                if (cmp != 0) return cmp;
+
+                return string.CompareOrdinal(a.PlayerName, b.PlayerName);
+            });
+
+            int rows = Mathf.Max(1, _leaderboardSort.Count);
+            float w = 540f;
+            float h = 86f + rows * 26f;
+            Rect boardRect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.42f, w, h);
+
+            GUI.color = new Color(0f, 0f, 0f, 0.85f);
+            GUI.Box(boardRect, string.Empty);
+            GUI.color = Color.white;
+
+            GUILayout.BeginArea(boardRect);
+            GUILayout.Space(8);
+            GUILayout.Label("PILOT LEADERBOARD  (HOLD TAB)", _respawnTitleStyle);
+            GUILayout.Space(4);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(12);
+            GUILayout.Label("#", _boldStyle, GUILayout.Width(32));
+            GUILayout.Label("PILOT", _boldStyle, GUILayout.Width(190));
+            GUILayout.Label("KILLS", _boldStyle, GUILayout.Width(64));
+            GUILayout.Label("DEATHS", _boldStyle, GUILayout.Width(72));
+            GUILayout.Label("K/D", _boldStyle, GUILayout.Width(64));
+            GUILayout.Label("STATUS", _boldStyle, GUILayout.Width(96));
+            GUILayout.EndHorizontal();
+
+            for (int i = 0; i < _leaderboardSort.Count; i++)
+            {
+                NetworkAircraft ac = _leaderboardSort[i];
+                NetworkAircraftHealth hp = ac.GetComponent<NetworkAircraftHealth>();
+                int kills = hp != null ? hp.Kills : 0;
+                int deaths = hp != null ? hp.Deaths : 0;
+                float kd = deaths > 0 ? kills / (float)deaths : kills;
+                bool isAlive = hp == null || hp.IsAlive;
+
+                Color prev = GUI.contentColor;
+                if (ac.IsOwner)
+                    GUI.contentColor = new Color(0.38f, 0.96f, 1f, 1f);
+                else if (!isAlive)
+                    GUI.contentColor = new Color(0.7f, 0.7f, 0.7f, 0.9f);
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Space(12);
+                GUILayout.Label($"{i + 1}", _labelStyle, GUILayout.Width(32));
+                string nameTag = ac.IsOwner ? $"{ac.PlayerName} (You)" : ac.PlayerName;
+                GUILayout.Label(nameTag, _labelStyle, GUILayout.Width(190));
+                GUILayout.Label(kills.ToString(), _labelStyle, GUILayout.Width(64));
+                GUILayout.Label(deaths.ToString(), _labelStyle, GUILayout.Width(72));
+                GUILayout.Label($"{kd:F2}", _labelStyle, GUILayout.Width(64));
+                GUILayout.Label(isAlive ? "FLYING" : "RESPAWN", _labelStyle, GUILayout.Width(96));
+                GUILayout.EndHorizontal();
+                GUI.contentColor = prev;
+            }
+
+            GUILayout.EndArea();
+        }
+
+        private void DrawPauseMenu()
+        {
+            if (!IsPauseMenuOpen)
+            {
+                _pausePanelRect = Rect.zero;
+                return;
+            }
+
+            bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
+            if (!connected)
+            {
+                IsPauseMenuOpen = false;
+                _pausePanelRect = Rect.zero;
+                return;
+            }
+
+            if (_cachedLoadout == null && NetworkAircraft.LocalPlayer != null)
+                CacheLocalComponents(NetworkAircraft.LocalPlayer);
+
+            RefreshLoadoutChoices();
+
+            if (_pixelTex != null)
+            {
+                GUI.color = new Color(0f, 0f, 0f, 0.55f);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _pixelTex);
+                GUI.color = Color.white;
+            }
+
+            int basicRows = Mathf.Max(1, Mathf.CeilToInt(_basicChoices.Count / 4f));
+            int secRows = Mathf.Max(1, Mathf.CeilToInt(_secondaryChoices.Count / 4f));
+            int tacRows = Mathf.Max(1, Mathf.CeilToInt(_tacticalChoices.Count / 4f));
+            int ultRows = Mathf.Max(1, Mathf.CeilToInt(_ultimateChoices.Count / 4f));
+            float w = 560f;
+            float h = Mathf.Min(Screen.height - 40f, 175f + 4f * 24f + (basicRows + secRows + tacRows + ultRows) * 28f);
+            _pausePanelRect = new Rect((Screen.width - w) * 0.5f, Mathf.Max(20f, (Screen.height - h) * 0.5f), w, h);
+
+            GUI.Box(_pausePanelRect, string.Empty);
+            GUILayout.BeginArea(_pausePanelRect);
+            GUILayout.Space(10);
+            GUILayout.Label("PAUSE MENU", _respawnTitleStyle);
+            GUILayout.Label("Select abilities below to equip on your NEXT RESPAWN (death & respawn):", _slotSubStyle);
+            GUILayout.Space(8);
+
+            if (_cachedLoadout != null)
+            {
+                DrawPauseLoadoutSection("BASIC (LMB)", AbilitySlotType.BasicFire, _basicChoices, new Color(0.35f, 0.85f, 0.45f), null);
+                DrawPauseLoadoutSection("SECONDARY (RMB)", AbilitySlotType.SecondaryFire, _secondaryChoices, new Color(1f, 0.72f, 0.2f), id => SelectedSecondaryAbilityId = id);
+                DrawPauseLoadoutSection("TACTICAL (SPACE)", AbilitySlotType.Tactical, _tacticalChoices, new Color(0.35f, 0.88f, 1f), id => SelectedTacticalAbilityId = id);
+                DrawPauseLoadoutSection("ULTIMATE (E)", AbilitySlotType.Ultimate, _ultimateChoices, new Color(0.75f, 0.42f, 1f), id => SelectedUltimateAbilityId = id);
+            }
+            else
+            {
+                GUILayout.Label("Waiting for aircraft spawn...", _labelStyle);
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(14);
+            if (GUILayout.Button("Resume (ESC)", GUILayout.Height(30)))
+                IsPauseMenuOpen = false;
+
+            if (_cachedLoadout != null && _cachedLoadout.HasAnyPendingRespawnSwaps())
+            {
+                if (GUILayout.Button("Cancel Pending Swaps", GUILayout.Height(30)))
+                    _cachedLoadout.ClearPendingRespawnAbilitiesServerRpc();
+            }
+
+            Color prevBg = GUI.backgroundColor;
+            GUI.backgroundColor = new Color(1f, 0.35f, 0.3f);
+            if (GUILayout.Button("Disconnect", GUILayout.Height(30)))
+            {
+                IsPauseMenuOpen = false;
+                _showLeaderboard = false;
+                StopConnections();
+            }
+            GUI.backgroundColor = prevBg;
+            GUILayout.Space(14);
+            GUILayout.EndHorizontal();
+            GUILayout.Space(12);
+            GUILayout.EndArea();
+        }
+
+        private void DrawPauseLoadoutSection(
+            string title,
+            AbilitySlotType slot,
+            System.Collections.Generic.List<AbilityDefinitionSO> choices,
+            Color tint,
+            System.Action<string> onSelectId)
+        {
+            int idx = (int)slot;
+            AbilityDefinitionSO activeDef = _cachedLoadout.GetSlotDefinition(idx);
+            string pendingId = _cachedLoadout.GetPendingRespawnAbilityId(idx);
+            string activeName = activeDef != null ? activeDef.DisplayName : "Empty";
+            AbilityDefinitionSO pendingDef = !string.IsNullOrEmpty(pendingId) ? regResolvePending(pendingId) : null;
+            string pendingTag = pendingDef != null ? $"   ->   Next Respawn: {pendingDef.DisplayName}" : string.Empty;
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(14);
+            GUILayout.Label($"{title}:  Now: {activeName}{pendingTag}", _labelStyle);
+            GUILayout.EndHorizontal();
+
+            if (choices.Count == 0)
+                return;
+
+            for (int rowStart = 0; rowStart < choices.Count; rowStart += 4)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Space(18);
+                int rowEnd = Mathf.Min(choices.Count, rowStart + 4);
+                for (int i = rowStart; i < rowEnd; i++)
+                {
+                    AbilityDefinitionSO opt = choices[i];
+                    bool isActive = activeDef != null && activeDef.AbilityId == opt.AbilityId;
+                    bool isQueued = !string.IsNullOrEmpty(pendingId) && pendingId == opt.AbilityId;
+
+                    Color prevBg = GUI.backgroundColor;
+                    if (isQueued)
+                        GUI.backgroundColor = new Color(0.32f, 0.96f, 1f);
+                    else if (isActive)
+                        GUI.backgroundColor = tint;
+
+                    string btnText = isQueued ? $"* {ShortAbilityLabel(opt.DisplayName)}" : opt.DisplayName;
+                    if (GUILayout.Button(btnText, GUILayout.Width(126), GUILayout.Height(24)))
+                    {
+                        onSelectId?.Invoke(opt.AbilityId);
+                        _cachedLoadout.QueueNextRespawnAbilityServerRpc((byte)slot, opt.AbilityId);
+                    }
+                    GUI.backgroundColor = prevBg;
+                }
+                GUILayout.EndHorizontal();
             }
         }
 

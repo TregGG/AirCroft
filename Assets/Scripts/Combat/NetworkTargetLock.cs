@@ -133,7 +133,7 @@ namespace AirCroft.Combat
             if (!IsOwner || !IsClientStarted || !Application.isFocused)
                 return;
 
-            if (ConnectionUI.IsTypingChat || ConnectionUI.IsPointerOverConnectionPanel)
+            if (ConnectionUI.IsTypingChat || ConnectionUI.IsPointerOverConnectionPanel || ConnectionUI.IsPauseMenuOpen)
                 return;
 
             if (_health != null && !_health.IsAlive)
