@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mat_HoloClone_Hologram
+  m_Shader: {fileID: 4800000, guid: ca2887d43459563458aeafdfc03cab7e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BaseAlpha: 0.24
+    - _FresnelPower: 2.6
+    - _GlitchFrequency: 3.2
+    - _GlitchStrength: 0.045
+    - _RimAlpha: 0.94
+    - _ScanlineDensity: 38
+    - _ScanlineSpeed: 4.5
+    - _ScanlineStrength: 0.55
+    - _SweepSpeed: 1.35
+    m_Colors:
+    - _BaseColor: {r: 0.04, g: 0.42, b: 0.58, a: 1}
+    - _RimColor: {r: 0.37, g: 2.8, b: 3.2, a: 1}
+    - _SweepColor: {r: 0.85, g: 3.4, b: 3.8, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

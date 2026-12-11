@@ -117,8 +117,17 @@ namespace AirCroft.Aircraft
         private AircraftRollbackHistory _rollbackHistory;
         private NetworkAbilityLoadout _loadout;
         private Renderer[] _visualRenderers;
+        private Material[][] _originalSharedMaterials;
+        private Material[][] _stealthOverrideArrays;
+        private Material[][] _kamikazeOverrideArrays;
         private TrailRenderer[] _trails;
         private bool _announcedJoin;
+        private int _appliedVisualMode = -1;
+        private bool _appliedHiddenState;
+
+        private static Material s_cachedStealthMat;
+        private static Material s_cachedKamikazeMat;
+        private static bool s_abilityMatsLoaded;
 
         private void Awake()
         {
@@ -127,9 +136,23 @@ namespace AirCroft.Aircraft
             _loadout = GetComponent<NetworkAbilityLoadout>();
             _visualRenderers = VisualTarget != null ? VisualTarget.GetComponentsInChildren<Renderer>(true) : null;
             _trails = GetComponentsInChildren<TrailRenderer>(true);
+            CacheOriginalMaterials();
+            if (GetComponent<AircraftThrusterVfx>() == null)
+                gameObject.AddComponent<AircraftThrusterVfx>();
             SetTickCallbacks(TickCallback.Tick | TickCallback.PostTick);
             _playerName.OnChange += OnPlayerNameChanged;
             InitializeStateFromTransform();
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned)
+                return;
+
+            bool hideFromViewer = IsStealthed && !IsOwner;
+            int desiredMode = IsKamikazeActive ? 2 : ((IsStealthed && IsOwner) ? 1 : 0);
+            if (desiredMode != _appliedVisualMode || hideFromViewer != _appliedHiddenState)
+                ApplyStealthVisuals();
         }
 
         private void OnDestroy()
@@ -469,16 +492,91 @@ namespace AirCroft.Aircraft
             ClearTrails();
         }
 
+        private void CacheOriginalMaterials()
+        {
+            if (_visualRenderers == null || _visualRenderers.Length == 0)
+                return;
+
+            EnsureAbilityShaderMaterials();
+            int len = _visualRenderers.Length;
+            _originalSharedMaterials = new Material[len][];
+            _stealthOverrideArrays = new Material[len][];
+            _kamikazeOverrideArrays = new Material[len][];
+
+            for (int i = 0; i < len; i++)
+            {
+                Renderer r = _visualRenderers[i];
+                if (r == null || r is TrailRenderer)
+                    continue;
+
+                Material[] orig = r.sharedMaterials;
+                _originalSharedMaterials[i] = orig;
+
+                if (orig != null && orig.Length > 0)
+                {
+                    if (s_cachedStealthMat != null)
+                    {
+                        Material[] sArr = new Material[orig.Length];
+                        for (int m = 0; m < orig.Length; m++) sArr[m] = s_cachedStealthMat;
+                        _stealthOverrideArrays[i] = sArr;
+                    }
+                    if (s_cachedKamikazeMat != null)
+                    {
+                        Material[] kArr = new Material[orig.Length];
+                        for (int m = 0; m < orig.Length; m++) kArr[m] = s_cachedKamikazeMat;
+                        _kamikazeOverrideArrays[i] = kArr;
+                    }
+                }
+            }
+        }
+
+        private static void EnsureAbilityShaderMaterials()
+        {
+            if (s_abilityMatsLoaded)
+                return;
+
+            s_abilityMatsLoaded = true;
+            s_cachedStealthMat = Resources.Load<Material>("VFX/AirCroft_StealthCloak");
+            if (s_cachedStealthMat == null)
+            {
+                Shader sh = Shader.Find("AirCroft/StealthCloak");
+                if (sh != null) s_cachedStealthMat = new Material(sh);
+            }
+
+            s_cachedKamikazeMat = Resources.Load<Material>("VFX/AirCroft_Kamikaze");
+            if (s_cachedKamikazeMat == null)
+            {
+                Shader sh = Shader.Find("AirCroft/Kamikaze");
+                if (sh != null) s_cachedKamikazeMat = new Material(sh);
+            }
+        }
+
         public void ApplyStealthVisuals()
         {
             bool hideFromViewer = IsStealthed && !IsOwner;
+            int desiredMode = IsKamikazeActive ? 2 : ((IsStealthed && IsOwner) ? 1 : 0);
+            _appliedHiddenState = hideFromViewer;
+            _appliedVisualMode = desiredMode;
 
             if (_visualRenderers != null)
             {
                 for (int i = 0; i < _visualRenderers.Length; i++)
                 {
-                    if (_visualRenderers[i] != null && !(_visualRenderers[i] is TrailRenderer))
-                        _visualRenderers[i].enabled = !hideFromViewer;
+                    Renderer r = _visualRenderers[i];
+                    if (r == null || r is TrailRenderer)
+                        continue;
+
+                    r.enabled = !hideFromViewer;
+                    if (!hideFromViewer && _originalSharedMaterials != null && i < _originalSharedMaterials.Length)
+                    {
+                        Material[] targetMats = desiredMode == 2 && _kamikazeOverrideArrays != null && _kamikazeOverrideArrays[i] != null
+                            ? _kamikazeOverrideArrays[i]
+                            : (desiredMode == 1 && _stealthOverrideArrays != null && _stealthOverrideArrays[i] != null
+                                ? _stealthOverrideArrays[i]
+                                : _originalSharedMaterials[i]);
+                        if (targetMats != null)
+                            r.sharedMaterials = targetMats;
+                    }
                 }
             }
 
