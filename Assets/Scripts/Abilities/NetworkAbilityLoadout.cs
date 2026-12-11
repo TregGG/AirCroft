@@ -697,6 +697,42 @@ namespace AirCroft.Abilities
             LocalVisualEffectRunner.SpawnPulse(worldPos, expandSpeed, duration, color);
         }
 
+        [ObserversRpc]
+        public void PlayWorldExplosionObserversRpc(Vector3 worldPos, float blastRadius, Color color)
+        {
+            LocalVisualEffectRunner.SpawnExplosion(worldPos, blastRadius, color, withSmoke: true);
+        }
+
+        [ObserversRpc]
+        public void PlayWarpRiftObserversRpc(Vector3 worldPos, float radius, Color color)
+        {
+            LocalVisualEffectRunner.SpawnWarpRift(worldPos, color, radius);
+        }
+
+        [ObserversRpc]
+        public void PlayPhaseBlinkObserversRpc(Vector3 startPos, Vector3 endPos, Color startColor, Color endColor)
+        {
+            LocalVisualEffectRunner.SpawnPhaseBlink(startPos, endPos, startColor, endColor);
+        }
+
+        [ObserversRpc]
+        public void PlaySpatialSwitchObserversRpc(Vector3 posA, Vector3 posB, Color colorA, Color colorB)
+        {
+            LocalVisualEffectRunner.SpawnSpatialSwitch(posA, posB, colorA, colorB);
+        }
+
+        [ObserversRpc]
+        public void PlayTemporalRewindObserversRpc(Vector3 fromPos, Vector3 anchorPos, Color colorA, Color colorB)
+        {
+            LocalVisualEffectRunner.SpawnTemporalRewind(fromPos, anchorPos, colorA, colorB);
+        }
+
+        [ObserversRpc]
+        public void PlayCloakWaveObserversRpc(Vector3 worldPos, Color color)
+        {
+            LocalVisualEffectRunner.SpawnCloakWave(worldPos, color);
+        }
+
         [Server]
         public void SetTemporalAnchorServer(
             Vector3 position,
@@ -762,6 +798,12 @@ namespace AirCroft.Abilities
         public void NotifyHitConfirmTargetRpc(NetworkConnection conn, bool isKill)
         {
             ConnectionUI.RegisterHitmarker(isKill);
+        }
+
+        [TargetRpc]
+        public void NotifyKillConfirmTargetRpc(NetworkConnection conn, string victimName, string sourceAbilityId)
+        {
+            ConnectionUI.RegisterKillConfirm(victimName, sourceAbilityId);
         }
 
         [TargetRpc]
@@ -979,7 +1021,7 @@ namespace AirCroft.Abilities
 
             NetworkRocketProjectile.ClearEnemyProjectilesInRadiusServer(center, radius * 0.55f, _aircraft.OwnerId);
             NetworkHoloClone.ClearEnemyClonesInRadiusServer(center, radius * 0.65f, _aircraft.OwnerId);
-            PlayWorldPulseObserversRpc(center, Mathf.Max(80f, radius * 1.4f), 0.55f, new Color(1f, 0.38f, 0.08f));
+            PlayWorldExplosionObserversRpc(center, Mathf.Clamp(radius * 0.42f, 28f, 72f), new Color(1f, 0.38f, 0.08f));
 
             // Clear Kamikaze flag AFTER resolving damage so direct/blast kills do not feed Ult charge mid-form.
             _kamikazeEndTick.Value = 0;

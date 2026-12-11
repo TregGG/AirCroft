@@ -36,7 +36,13 @@ namespace AirCroft.Abilities
             {
                 PrototypeFlightBoostAbilitySO def = Definition as PrototypeFlightBoostAbilitySO;
                 Color col = def != null ? def._pulseColor : new Color(0.25f, 0.78f, 1f);
-                LocalVisualEffectRunner.SpawnPulse(origin, 18f, 0.35f, col);
+                bool isCobra = (Definition != null && Definition.AbilityId != null && Definition.AbilityId.ToLowerInvariant().Contains("cobra"))
+                               || EffectiveParams.SpeedMultiplier < 0.98f;
+                Vector3 up = Context.Aircraft != null ? Context.Aircraft.transform.up : Vector3.up;
+                if (isCobra)
+                    LocalVisualEffectRunner.SpawnCobraVortex(origin, direction, up, col);
+                else
+                    LocalVisualEffectRunner.SpawnOverdriveSurge(origin, direction, col);
             }
         }
     }

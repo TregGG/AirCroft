@@ -79,7 +79,7 @@ namespace AirCroft.Abilities
 
             protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)
             {
-                LocalVisualEffectRunner.SpawnPulse(origin, 14f, 0.22f, new Color(1f, 0.45f, 0.15f));
+                LocalVisualEffectRunner.SpawnMissileLaunch(origin, direction, new Color(1f, 0.36f, 0.14f), isHeavy: true);
             }
         }
     }

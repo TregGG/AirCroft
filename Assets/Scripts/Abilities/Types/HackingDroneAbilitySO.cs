@@ -98,7 +98,7 @@ namespace AirCroft.Abilities
 
             protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)
             {
-                LocalVisualEffectRunner.SpawnPulse(origin, 16f, 0.25f, new Color(0.88f, 0.28f, 1f));
+                LocalVisualEffectRunner.SpawnCyberHack(origin, 14f, new Color(0.88f, 0.28f, 1f));
             }
         }
     }

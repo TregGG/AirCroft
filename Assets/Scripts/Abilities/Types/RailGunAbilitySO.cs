@@ -48,7 +48,7 @@ namespace AirCroft.Abilities
                 float lifetime = Mathf.Clamp(range / effectiveSpeed, 0.15f, 2.2f);
                 Vector3 spawnOrigin = origin + shotDir * 4.5f;
 
-                LocalVisualEffectRunner.SpawnPulse(spawnOrigin, 22f, 0.22f, new Color(0.35f, 0.96f, 1f));
+                LocalVisualEffectRunner.SpawnRailgunBeam(spawnOrigin, shotDir, range, new Color(0.28f, 0.96f, 1f));
                 LocalVisualEffectRunner.SpawnTracerBolt(
                     spawnOrigin,
                     shotDir,

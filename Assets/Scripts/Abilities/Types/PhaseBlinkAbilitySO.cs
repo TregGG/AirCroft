@@ -51,8 +51,7 @@ namespace AirCroft.Abilities
 
                 if (Context.Loadout != null)
                 {
-                    Context.Loadout.PlayWorldPulseObserversRpc(startPos, 28f, 0.28f, def._departurePulseColor);
-                    Context.Loadout.PlayWorldPulseObserversRpc(targetPos, 36f, 0.34f, def._arrivalPulseColor);
+                    Context.Loadout.PlayPhaseBlinkObserversRpc(startPos, targetPos, def._departurePulseColor, def._arrivalPulseColor);
                 }
             }
 

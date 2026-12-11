@@ -22,6 +22,9 @@ namespace AirCroft.Abilities
         [SerializeField] private float _fanOutSpreadDeg = 38f;
         [SerializeField] private float _proximityRadius = 4.5f;
 
+        public override bool UsesTargetRange => true;
+        public float ConeHalfAngleDeg => _coneHalfAngleDeg;
+
         public void SetMissilePrefab(NetworkObject prefab) => _swarmMissilePrefab = prefab;
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
@@ -146,7 +149,10 @@ namespace AirCroft.Abilities
 
             protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)
             {
-                LocalVisualEffectRunner.SpawnPulse(origin, 32f, 0.4f, new Color(1f, 0.35f, 0.72f));
+                Vector3 right = Context.Aircraft != null ? Context.Aircraft.transform.right : Vector3.right;
+                Color swarmCol = new Color(1f, 0.24f, 0.78f);
+                LocalVisualEffectRunner.SpawnMissileLaunch(origin - right * 1.9f, direction, swarmCol, isHeavy: true);
+                LocalVisualEffectRunner.SpawnMissileLaunch(origin + right * 1.9f, direction, swarmCol, isHeavy: true);
             }
         }
     }

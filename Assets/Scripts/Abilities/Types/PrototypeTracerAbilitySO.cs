@@ -45,6 +45,7 @@ namespace AirCroft.Abilities
                 float range = Mathf.Max(50f, EffectiveParams.Range);
                 float lifetime = Mathf.Clamp(range / effectiveSpeed, 0.1f, 2.5f);
 
+                LocalVisualEffectRunner.SpawnMuzzleFlash(origin + shotDir * 2.2f, shotDir, new Color(1f, 0.82f, 0.28f), 1.35f);
                 LocalVisualEffectRunner.SpawnTracerBolt(
                     origin + shotDir * 3.5f,
                     shotDir,

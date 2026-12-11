@@ -69,7 +69,7 @@ namespace AirCroft.Abilities
             protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)
             {
                 // Brief wing-pylon launch flash; the rocket itself is a visible NetworkObject.
-                LocalVisualEffectRunner.SpawnPulse(origin, 12f, 0.18f, new Color(1f, 0.65f, 0.25f));
+                LocalVisualEffectRunner.SpawnMissileLaunch(origin, direction, new Color(1f, 0.62f, 0.18f), isHeavy: false);
             }
         }
     }

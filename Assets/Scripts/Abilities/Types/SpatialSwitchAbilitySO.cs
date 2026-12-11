@@ -76,8 +76,7 @@ namespace AirCroft.Abilities
 
                 if (Context.Loadout != null)
                 {
-                    Context.Loadout.PlayWorldPulseObserversRpc(posA, 34f, 0.34f, def._casterPulseColor);
-                    Context.Loadout.PlayWorldPulseObserversRpc(posB, 34f, 0.34f, def._targetPulseColor);
+                    Context.Loadout.PlaySpatialSwitchObserversRpc(posA, posB, def._casterPulseColor, def._targetPulseColor);
 
                     if (shooter.Owner != null && shooter.Owner.IsActive)
                     {

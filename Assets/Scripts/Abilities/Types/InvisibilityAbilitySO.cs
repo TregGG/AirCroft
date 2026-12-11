@@ -37,7 +37,7 @@ namespace AirCroft.Abilities
                 float duration = EffectiveParams.DurationSeconds > 1f ? EffectiveParams.DurationSeconds : 7f;
                 Context.Loadout.ActivateStealthServer(duration, def._killRetriggerWindowSeconds, def._retriggerFirePauseSeconds);
                 NetworkRocketProjectile.BreakHomingLocksOnServer(shooter.NetworkObject);
-                Context.Loadout.PlayWorldPulseObserversRpc(shooter.CurrentState.Position, 26f, 0.35f, def._cloakColor);
+                Context.Loadout.PlayCloakWaveObserversRpc(shooter.CurrentState.Position, def._cloakColor);
             }
         }
     }

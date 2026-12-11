@@ -563,7 +563,7 @@ namespace AirCroft.Combat
         [ObserversRpc]
         private void PlayPulseObserversRpc(Vector3 center, Color color, float expandSpeed)
         {
-            LocalVisualEffectRunner.SpawnPulse(center, expandSpeed, 0.38f, color);
+            LocalVisualEffectRunner.SpawnCyberHack(center, Mathf.Max(14f, expandSpeed * 0.45f), color);
         }
     }
 }

@@ -31,7 +31,7 @@ namespace AirCroft.Abilities
 
             protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)
             {
-                LocalVisualEffectRunner.SpawnPulse(origin, 42f, 0.55f, new Color(0.72f, 0.38f, 1f));
+                LocalVisualEffectRunner.SpawnOverdriveSurge(origin, direction, new Color(0.72f, 0.38f, 1f));
             }
         }
     }

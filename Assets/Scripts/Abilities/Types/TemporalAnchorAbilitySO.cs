@@ -68,8 +68,7 @@ namespace AirCroft.Abilities
                     }
 
                     NetworkRocketProjectile.BreakHomingLocksOnServer(shooter.NetworkObject);
-                    loadout.PlayWorldPulseObserversRpc(beforePos, 24f, 0.25f, def._anchorDropColor);
-                    loadout.PlayWorldPulseObserversRpc(anchor.Position, 38f, 0.36f, def._rewindBurstColor);
+                    loadout.PlayTemporalRewindObserversRpc(beforePos, anchor.Position, def._anchorDropColor, def._rewindBurstColor);
                 }
                 else
                 {

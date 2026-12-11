@@ -208,7 +208,7 @@ namespace AirCroft.Combat
                 proj._detonated = true;
                 proj._homingTarget.Value = null;
                 proj._isManualGuided.Value = false;
-                proj.PlayExplosionObserversRpc(proj.transform.position, 4.5f, new Color(0.32f, 0.92f, 1f));
+                proj.PlayExplosionObserversRpc(proj.transform.position, 4.5f, new Color(0.32f, 0.92f, 1f), isEmp: true);
 
                 if (proj.ServerManager != null && proj.NetworkObject != null && proj.NetworkObject.IsSpawned)
                     proj.ServerManager.Despawn(proj.NetworkObject);
@@ -579,7 +579,7 @@ namespace AirCroft.Combat
                 }
             }
 
-            PlayExplosionObserversRpc(center, _blastRadius, _explosionColor);
+            PlayExplosionObserversRpc(center, _blastRadius, _explosionColor, _empDurationSeconds > 0.01f);
 
             if (ServerManager != null && NetworkObject != null && NetworkObject.IsSpawned)
                 ServerManager.Despawn(NetworkObject);
@@ -588,9 +588,12 @@ namespace AirCroft.Combat
         }
 
         [ObserversRpc]
-        private void PlayExplosionObserversRpc(Vector3 center, float blastRadius, Color color)
+        private void PlayExplosionObserversRpc(Vector3 center, float blastRadius, Color color, bool isEmp)
         {
-            LocalVisualEffectRunner.SpawnPulse(center, blastRadius * 4.5f, 0.45f, color);
+            if (isEmp)
+                LocalVisualEffectRunner.SpawnShockImpact(center, Mathf.Max(16f, blastRadius * 1.15f), color);
+            else
+                LocalVisualEffectRunner.SpawnExplosion(center, Mathf.Max(10f, blastRadius * 0.85f), color, withSmoke: true);
         }
     }
 }
