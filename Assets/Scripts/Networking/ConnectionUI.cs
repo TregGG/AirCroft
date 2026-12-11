@@ -24,6 +24,16 @@ namespace AirCroft.Networking
         public static bool IsTypingChat { get; private set; }
         public static bool IsPauseMenuOpen { get; private set; }
 
+        public static float HitmarkerUntil => s_hitmarkerUntil;
+        public static bool HitmarkerWasKill => s_hitmarkerWasKill;
+        public static float CombatBannerUntil => s_combatBannerUntil;
+        public static string CombatBannerText => s_combatBannerText;
+        public static Color CombatBannerColor => s_combatBannerColor;
+
+        public static event System.Action<bool> HitmarkerTriggered;
+        public static event System.Action<string, string> KillConfirmed;
+        public static event System.Action<string, Color, float> CombatBannerTriggered;
+
         private static float s_hitmarkerUntil;
         private static bool s_hitmarkerWasKill;
         private static float s_combatBannerUntil;
@@ -32,8 +42,14 @@ namespace AirCroft.Networking
 
         public static void RegisterHitmarker(bool isKill)
         {
-            s_hitmarkerUntil = Time.unscaledTime + (isKill ? 0.28f : 0.16f);
+            s_hitmarkerUntil = Time.unscaledTime + (isKill ? 0.42f : 0.16f);
             s_hitmarkerWasKill = isKill;
+            HitmarkerTriggered?.Invoke(isKill);
+        }
+
+        public static void RegisterKillConfirm(string victimName, string sourceAbilityId)
+        {
+            KillConfirmed?.Invoke(string.IsNullOrWhiteSpace(victimName) ? "HOSTILE" : victimName, sourceAbilityId ?? string.Empty);
         }
 
         public static void ShowCombatBanner(string message, Color color, float durationSeconds = 2f)
@@ -44,12 +60,43 @@ namespace AirCroft.Networking
             s_combatBannerText = message;
             s_combatBannerColor = color;
             s_combatBannerUntil = Time.unscaledTime + Mathf.Max(0.4f, durationSeconds);
+            CombatBannerTriggered?.Invoke(message, color, durationSeconds);
         }
 
+        public static void SetExternalUiState(bool pointerOverUi, bool typingChat, bool pauseMenuOpen)
+        {
+            IsPointerOverConnectionPanel = pointerOverUi || pauseMenuOpen;
+            IsTypingChat = typingChat;
+            IsPauseMenuOpen = pauseMenuOpen;
+        }
+
+        public static void SetSelectedAbilityIds(string secondaryId, string tacticalId, string ultimateId)
+        {
+            SelectedSecondaryAbilityId = secondaryId ?? string.Empty;
+            SelectedTacticalAbilityId = tacticalId ?? string.Empty;
+            SelectedUltimateAbilityId = ultimateId ?? string.Empty;
+        }
+
+        public static string GetShortAbilityLabel(string displayName) => ShortAbilityLabel(displayName);
+
+        [SerializeField] private bool _renderLegacyImGui = false;
         [SerializeField] private string _playerName = "";
         [SerializeField] private string _address = "127.0.0.1";
         [SerializeField] private ushort _port = 7770;
         [SerializeField] private AbilityRegistrySO _abilityRegistry;
+
+        public bool RenderLegacyImGui { get => _renderLegacyImGui; set => _renderLegacyImGui = value; }
+        public string PlayerNameInput => _playerName;
+        public string ServerAddress => _address;
+        public ushort ServerPort => _port;
+        public AbilityRegistrySO AbilityRegistry => _abilityRegistry;
+
+        public void SetServerEndpoint(string address, ushort port)
+        {
+            if (!string.IsNullOrWhiteSpace(address))
+                _address = address.Trim();
+            _port = port;
+        }
 
         private readonly System.Collections.Generic.List<AbilityDefinitionSO> _basicChoices = new();
         private readonly System.Collections.Generic.List<AbilityDefinitionSO> _secondaryChoices = new();
@@ -180,6 +227,9 @@ namespace AirCroft.Networking
 
         private void Update()
         {
+            if (!_renderLegacyImGui)
+                return;
+
             EnsureNetworkRefs();
             bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
             Keyboard kb = Keyboard.current;
@@ -228,6 +278,9 @@ namespace AirCroft.Networking
 
         private void OnGUI()
         {
+            if (!_renderLegacyImGui)
+                return;
+
             EnsureStyles();
 
             DrawConnectionPanel();

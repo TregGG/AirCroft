@@ -168,7 +168,13 @@ namespace AirCroft.Combat
                     loadout.AddUltChargeServer(isKill ? 28f : 8f);
                     loadout.NotifyHitConfirmTargetRpc(info.AttackerConnection, isKill);
                     if (isKill)
+                    {
+                        string victimName = _aircraft != null && !string.IsNullOrWhiteSpace(_aircraft.PlayerName)
+                            ? _aircraft.PlayerName
+                            : "HOSTILE";
+                        loadout.NotifyKillConfirmTargetRpc(info.AttackerConnection, victimName, info.SourceAbilityId ?? string.Empty);
                         loadout.TryRetriggerStealthOnKillServer(TimeManager != null ? TimeManager.Tick : 0);
+                    }
                 }
 
                 if (isKill)
@@ -266,9 +272,9 @@ namespace AirCroft.Combat
             ApplyAliveVisuals(next);
 
             if (prev && !next && !asServer)
-                LocalVisualEffectRunner.SpawnPulse(transform.position, 55f, 0.65f, new Color(1f, 0.42f, 0.1f));
+                LocalVisualEffectRunner.SpawnExplosion(transform.position, 24f, new Color(1f, 0.42f, 0.1f), withSmoke: true);
             else if (prev && !next && IsServerOnlyStarted())
-                LocalVisualEffectRunner.SpawnPulse(transform.position, 55f, 0.65f, new Color(1f, 0.42f, 0.1f));
+                LocalVisualEffectRunner.SpawnExplosion(transform.position, 24f, new Color(1f, 0.42f, 0.1f), withSmoke: true);
         }
 
         private bool IsServerOnlyStarted() => IsServerStarted && !IsClientStarted;

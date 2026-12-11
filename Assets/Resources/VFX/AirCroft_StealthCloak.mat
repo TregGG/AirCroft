@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AirCroft_StealthCloak
+  m_Shader: {fileID: 4800000, guid: 9e8926c54aca91a408f7d579268f225a, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CoreAlpha: 0.08
+    - _FresnelPower: 3.1
+    - _GlitchFrequency: 2.4
+    - _GlitchStrength: 0.022
+    - _RimAlpha: 0.62
+    - _ScanlineDensity: 46
+    - _ScanlineSpeed: 3.2
+    - _ScanlineStrength: 0.38
+    - _SweepSpeed: 0.95
+    m_Colors:
+    - _CoreColor: {r: 0.28, g: 0.3, b: 0.33, a: 1}
+    - _RimColor: {r: 1.65, g: 1.72, b: 1.8, a: 1}
+    - _SweepColor: {r: 2.2, g: 2.25, b: 2.35, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,196 @@
+/* AirCroft Cyberpunk 2077 Kiroshi & Netrunner Design Tokens */
+:root {
+    --bg-canvas: #09060A;
+    --bg-panel: rgba(20, 8, 14, 0.90);
+    --bg-panel-glass: rgba(18, 8, 13, 0.72);
+    --bg-card: rgba(38, 15, 25, 0.88);
+    --bg-card-idle: rgba(14, 9, 14, 0.84);
+    --accent-cyan: #5EF6FF;
+    --accent-yellow: #FCEE09;
+    --accent-crimson: #FF3B5C;
+    --accent-crimson-dim: rgba(255, 59, 92, 0.36);
+    --accent-teal: #14E6D2;
+    --status-ready: #2EE59D;
+    --text-primary: #F2FAFF;
+    --text-muted: #98ABB8;
+    --border-dim: rgba(255, 59, 92, 0.28);
+}
+
+.font-display {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+}
+
+.font-heading {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+}
+
+.font-label {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-SemiBold SDF.asset");
+}
+
+.font-body {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
+}
+
+.font-mono-bold {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.font-mono {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+}
+
+/* Base text helpers with subtle CP2077 optical chromatic shadow */
+.cp-title {
+    font-size: 28px;
+    color: var(--accent-yellow);
+    letter-spacing: 3px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+    text-shadow: 2px 0px 0px rgba(255, 59, 92, 0.65);
+}
+
+.cp-heading {
+    font-size: 16px;
+    color: var(--accent-cyan);
+    letter-spacing: 1.5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+    text-shadow: 1px 0px 0px rgba(255, 59, 92, 0.45);
+}
+
+.cp-label {
+    font-size: 14px;
+    color: var(--text-primary);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-SemiBold SDF.asset");
+}
+
+.cp-body {
+    font-size: 13px;
+    color: var(--text-primary);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
+}
+
+.cp-micro {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+}
+
+.cp-micro-bold {
+    font-size: 10px;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+/* Cyberpunk 2077 Asymmetric Action Buttons */
+.cp-btn {
+    height: 42px;
+    padding-left: 16px;
+    padding-right: 16px;
+    background-color: rgba(16, 10, 15, 0.90);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 6px;
+    border-top-color: rgba(94, 246, 255, 0.35);
+    border-right-color: rgba(94, 246, 255, 0.35);
+    border-bottom-color: var(--accent-cyan);
+    border-left-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+    -unity-text-align: middle-center;
+    transition-property: scale, translate, background-color, border-color, color;
+    transition-duration: 110ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.cp-btn:hover {
+    background-color: rgba(94, 246, 255, 0.22);
+    border-color: var(--accent-cyan);
+    color: #FFFFFF;
+    scale: 1.02 1.02;
+    translate: 4px 0;
+}
+
+.cp-btn:active {
+    scale: 0.97 0.97;
+    background-color: var(--accent-cyan);
+    color: var(--bg-canvas);
+}
+
+.cp-btn--yellow {
+    background-color: rgba(252, 238, 9, 0.10);
+    border-top-color: rgba(252, 238, 9, 0.45);
+    border-right-color: rgba(252, 238, 9, 0.45);
+    border-bottom-color: var(--accent-yellow);
+    border-left-color: var(--accent-yellow);
+    color: var(--accent-yellow);
+}
+
+.cp-btn--yellow:hover {
+    background-color: var(--accent-yellow);
+    border-color: var(--accent-yellow);
+    color: var(--bg-canvas);
+}
+
+.cp-btn--danger {
+    background-color: rgba(255, 59, 92, 0.08);
+    border-top-color: rgba(255, 59, 92, 0.4);
+    border-right-color: rgba(255, 59, 92, 0.4);
+    border-bottom-color: var(--accent-crimson);
+    border-left-color: var(--accent-crimson);
+    color: var(--accent-crimson);
+}
+
+.cp-btn--danger:hover {
+    background-color: rgba(255, 59, 92, 0.26);
+    border-color: var(--accent-crimson);
+    color: #FFFFFF;
+}
+
+/* Sleek CP2077 Bottom-Rail Input Fields (no heavy generic boxes) */
+.cp-input-field {
+    margin-bottom: 10px;
+}
+
+.cp-input-field .unity-base-field__label {
+    color: var(--accent-crimson);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    margin-bottom: 3px;
+}
+
+.cp-input-field .unity-text-field__input {
+    background-color: rgba(10, 6, 10, 0.85);
+    color: var(--text-primary);
+    border-top-width: 0px;
+    border-right-width: 0px;
+    border-bottom-width: 2px;
+    border-left-width: 4px;
+    border-bottom-color: rgba(255, 59, 92, 0.65);
+    border-left-color: var(--accent-crimson);
+    padding: 7px 11px;
+    font-size: 14px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    transition-property: border-color, background-color;
+    transition-duration: 110ms;
+}
+
+.cp-input-field .unity-text-field__input:focus {
+    border-bottom-color: var(--accent-cyan);
+    border-left-color: var(--accent-cyan);
+    background-color: rgba(16, 22, 30, 0.92);
+}
+
+.cp-input-field--cyan .unity-base-field__label {
+    color: var(--accent-cyan);
+}
+
+.cp-input-field--cyan .unity-text-field__input {
+    border-bottom-color: rgba(94, 246, 255, 0.65);
+    border-left-color: var(--accent-cyan);
+}

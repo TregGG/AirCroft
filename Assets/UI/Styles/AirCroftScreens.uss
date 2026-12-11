@@ -1,0 +1,1129 @@
+/* AirCroft Cyberpunk 2077 Kiroshi & Netrunner Screen Styles */
+
+.screen-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ===========================
+   1. LOBBY & NETRUNNER DECK
+   =========================== */
+.lobby-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(9, 5, 10, 0.80);
+    flex-direction: column;
+    transition-property: opacity;
+    transition-duration: 180ms;
+}
+
+.lobby-header {
+    height: 82px;
+    padding-left: 34px;
+    padding-right: 34px;
+    background-color: rgba(18, 7, 13, 0.90);
+    border-bottom-width: 2px;
+    border-bottom-color: var(--accent-crimson);
+    border-left-width: 8px;
+    border-left-color: var(--accent-yellow);
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.lobby-title-block {
+    flex-direction: column;
+}
+
+.lobby-version-chip {
+    background-color: var(--accent-crimson);
+    color: var(--bg-canvas);
+    padding: 3px 8px;
+    margin-right: 12px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.lobby-status-pill {
+    background-color: var(--accent-yellow);
+    padding: 6px 14px;
+    color: var(--bg-canvas);
+    font-size: 11px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    letter-spacing: 1.5px;
+    border-left-width: 4px;
+    border-left-color: var(--accent-crimson);
+}
+
+.lobby-body {
+    flex-grow: 1;
+    flex-direction: row;
+    padding: 24px 34px 30px 34px;
+}
+
+.lobby-left-panel {
+    width: 404px;
+    margin-right: 24px;
+    padding: 22px 24px 20px 28px;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.lobby-right-panel {
+    flex-grow: 1;
+    padding: 22px 26px 20px 28px;
+    flex-direction: column;
+}
+
+.lobby-section-title {
+    font-size: 15px;
+    color: var(--accent-yellow);
+    margin-bottom: 12px;
+    letter-spacing: 1.5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+}
+
+.lobby-btn-stack {
+    margin-top: 4px;
+    margin-bottom: 14px;
+}
+
+.lobby-btn-stack .cp-btn {
+    margin-bottom: 9px;
+}
+
+/* Live Ability Telemetry Inspector */
+.inspector-card {
+    margin-top: auto;
+    padding: 13px 15px 13px 18px;
+    min-height: 150px;
+}
+
+.inspector-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.inspector-icon-wrap {
+    width: 44px;
+    height: 44px;
+    margin-right: 12px;
+    background-color: rgba(94, 246, 255, 0.08);
+    border-left-width: 3px;
+    border-left-color: var(--accent-cyan);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(94, 246, 255, 0.35);
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.inspector-stats-row {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+.inspector-stat-chip {
+    padding: 2px 7px;
+    margin-right: 6px;
+    background-color: rgba(255, 59, 92, 0.16);
+    border-left-width: 2px;
+    border-left-color: var(--accent-crimson);
+    color: var(--text-primary);
+    font-size: 10px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.inspector-desc {
+    font-size: 12px;
+    color: #C7DAE6;
+    white-space: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
+}
+
+/* Loadout Grid Cards with Vector Icons */
+.slot-group {
+    margin-bottom: 14px;
+}
+
+.slot-group-header {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    padding-bottom: 3px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 59, 92, 0.25);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+}
+
+.slot-cards-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.loadout-card {
+    width: 186px;
+    min-height: 76px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    background-color: var(--bg-card-idle);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 3px;
+    border-top-color: rgba(255, 59, 92, 0.18);
+    border-right-color: rgba(255, 59, 92, 0.18);
+    border-bottom-color: rgba(255, 59, 92, 0.35);
+    border-left-color: rgba(255, 59, 92, 0.45);
+    justify-content: space-between;
+    transition-property: scale, translate, border-color, background-color;
+    transition-duration: 110ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.loadout-card:hover {
+    border-color: var(--accent-cyan);
+    background-color: rgba(94, 246, 255, 0.12);
+    scale: 1.03 1.03;
+    translate: 0 -2px;
+}
+
+.loadout-card--selected {
+    background-color: rgba(16, 36, 44, 0.90);
+    border-color: var(--accent-cyan);
+    border-left-width: 5px;
+    border-bottom-width: 2px;
+}
+
+.loadout-card--yellow.loadout-card--selected {
+    background-color: rgba(42, 38, 10, 0.88);
+    border-color: var(--accent-yellow);
+}
+
+.loadout-card--crimson.loadout-card--selected {
+    background-color: rgba(48, 12, 22, 0.90);
+    border-color: var(--accent-crimson);
+}
+
+.loadout-card--flash {
+    background-color: rgba(252, 238, 9, 0.30);
+    border-color: var(--accent-yellow);
+    scale: 1.05 1.05;
+}
+
+.loadout-card-top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.loadout-card-main {
+    flex-direction: row;
+    align-items: center;
+}
+
+.card-glyph-box {
+    width: 26px;
+    height: 26px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.loadout-card-badge {
+    font-size: 9px;
+    padding: 1px 6px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    color: var(--text-muted);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.loadout-card--selected .loadout-card-badge {
+    background-color: var(--accent-cyan);
+    color: var(--bg-canvas);
+}
+
+.loadout-card--yellow.loadout-card--selected .loadout-card-badge {
+    background-color: var(--accent-yellow);
+    color: var(--bg-canvas);
+}
+
+.loadout-card--crimson.loadout-card--selected .loadout-card-badge {
+    background-color: var(--accent-crimson);
+    color: #FFFFFF;
+}
+
+.lobby-summary-strip {
+    margin-top: auto;
+    padding: 9px 14px;
+    background-color: rgba(10, 6, 10, 0.90);
+    border-top-width: 1px;
+    border-top-color: rgba(252, 238, 9, 0.35);
+    border-bottom-width: 2px;
+    border-bottom-color: var(--accent-yellow);
+    border-left-width: 6px;
+    border-left-color: var(--accent-yellow);
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ===========================
+   2. IN-FLIGHT KIROSHI HUD
+   =========================== */
+.hud-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Top-Left Kiroshi Hull Wing — razor-sharp axis-aligned text + chamfered optics */
+.hud-top-left {
+    position: absolute;
+    left: 28px;
+    top: 24px;
+    width: 344px;
+}
+
+.hull-panel {
+    padding: 10px 15px 11px 17px;
+}
+
+.hull-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+}
+
+.hull-big-num {
+    font-size: 20px;
+    color: #FFF2F5;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.hud-telemetry-strip {
+    margin-top: 6px;
+    padding-left: 8px;
+    border-left-width: 2px;
+    border-left-color: rgba(94, 246, 255, 0.55);
+}
+
+.hud-status-line {
+    font-size: 10px;
+    color: var(--accent-yellow);
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.hud-lock-line {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--accent-cyan);
+    letter-spacing: 0.8px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+/* Top-Right Netwatch Comms Wing — razor-sharp text */
+.feed-panel {
+    position: absolute;
+    right: 28px;
+    top: 24px;
+    width: 382px;
+    padding: 10px 14px 10px 16px;
+}
+
+.feed-header {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(252, 238, 9, 0.28);
+}
+
+.feed-scroll {
+    max-height: 146px;
+    margin-bottom: 6px;
+}
+
+.feed-entry {
+    font-size: 12px;
+    white-space: normal;
+    margin-bottom: 3px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.85);
+}
+
+.feed-chat-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.feed-chat-input {
+    flex-grow: 1;
+    margin-right: 6px;
+}
+
+.feed-chat-input .unity-text-field__input {
+    background-color: rgba(9, 6, 10, 0.86);
+    color: var(--text-primary);
+    border-top-width: 0px;
+    border-right-width: 0px;
+    border-bottom-width: 2px;
+    border-left-width: 3px;
+    border-bottom-color: rgba(252, 238, 9, 0.55);
+    border-left-color: var(--accent-yellow);
+    padding: 4px 8px;
+    font-size: 12px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+}
+
+.feed-send-btn {
+    height: 28px;
+    padding: 0 10px;
+    background-color: rgba(252, 238, 9, 0.14);
+    border-width: 1px;
+    border-left-width: 3px;
+    border-color: var(--accent-yellow);
+    color: var(--accent-yellow);
+    font-size: 10px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.feed-send-btn:hover {
+    background-color: var(--accent-yellow);
+    color: var(--bg-canvas);
+}
+
+/* Top-Center Combat Alerts & Banners */
+.warnings-stack {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px;
+    align-items: center;
+}
+
+.warning-banner {
+    min-width: 340px;
+    padding: 6px 20px;
+    margin-bottom: 6px;
+    background-color: rgba(18, 7, 12, 0.90);
+    border-top-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 6px;
+    border-right-width: 2px;
+    border-color: var(--accent-yellow);
+    -unity-text-align: middle-center;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+    text-shadow: 1px 0px 0px rgba(255, 59, 92, 0.5);
+    transition-property: scale, opacity;
+    transition-duration: 120ms;
+}
+
+.warning-banner--danger {
+    border-color: var(--accent-crimson);
+    color: var(--accent-crimson);
+    background-color: rgba(46, 8, 18, 0.92);
+}
+
+.warning-banner--yellow {
+    border-color: var(--accent-yellow);
+    color: var(--accent-yellow);
+}
+
+.warning-banner--cyan {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.warning-banner--teal {
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+}
+
+/* Bottom-Center Cyberdeck 4-Slot Dock */
+.bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    align-items: center;
+}
+
+.quick-strips-container {
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.quick-strip-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 3px;
+    background-color: rgba(14, 7, 12, 0.72);
+    padding: 2px 6px;
+    border-left-width: 3px;
+    border-left-color: rgba(255, 59, 92, 0.55);
+}
+
+.quick-strip-label {
+    width: 36px;
+    font-size: 9px;
+    color: var(--accent-crimson);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.quick-strip-btn {
+    height: 19px;
+    padding: 0 7px;
+    margin-right: 4px;
+    background-color: rgba(18, 10, 15, 0.80);
+    border-width: 0px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 59, 92, 0.30);
+    color: var(--text-muted);
+    font-size: 9px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+    transition-property: scale, border-color, color, background-color;
+    transition-duration: 90ms;
+}
+
+.quick-strip-btn:hover {
+    border-bottom-color: var(--accent-cyan);
+    color: var(--text-primary);
+    scale: 1.04 1.04;
+}
+
+.quick-strip-btn--active {
+    background-color: rgba(94, 246, 255, 0.22);
+    border-bottom-width: 2px;
+    border-bottom-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.ability-dock-row {
+    flex-direction: row;
+    justify-content: center;
+}
+
+/* Open-top / floating chamfered Kiroshi weapon module cards */
+.hud-slot-card {
+    width: 204px;
+    min-height: 92px;
+    height: auto;
+    margin-left: 6px;
+    margin-right: 6px;
+    padding: 9px 12px 9px 14px;
+    background-color: rgba(16, 8, 13, 0.80);
+    border-top-width: 0px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 4px;
+    border-right-color: rgba(94, 246, 255, 0.22);
+    border-bottom-color: var(--accent-cyan);
+    border-left-color: var(--accent-cyan);
+    justify-content: space-between;
+    transition-property: border-color, scale, opacity, background-color, translate;
+    transition-duration: 110ms;
+}
+
+.hud-slot-card--active {
+    border-left-color: var(--accent-yellow);
+    border-bottom-color: var(--accent-yellow);
+    background-color: rgba(34, 30, 10, 0.86);
+    translate: 0 -2px;
+}
+
+.hud-slot-card--cooldown {
+    border-left-color: rgba(152, 171, 184, 0.55);
+    border-bottom-color: rgba(152, 171, 184, 0.40);
+    opacity: 0.72;
+}
+
+.hud-slot-card--jammed {
+    border-left-color: var(--accent-crimson);
+    border-bottom-color: var(--accent-crimson);
+    background-color: rgba(46, 9, 18, 0.90);
+}
+
+.hud-slot-top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 20px;
+    margin-bottom: 4px;
+}
+
+.hud-slot-mid {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.hud-slot-glyph {
+    width: 22px;
+    height: 22px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.hud-slot-key {
+    background-color: var(--accent-cyan);
+    color: var(--bg-canvas);
+    padding: 2px 7px;
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.hud-slot-card--active .hud-slot-key {
+    background-color: var(--accent-yellow);
+}
+
+.hud-slot-card--jammed .hud-slot-key {
+    background-color: var(--accent-crimson);
+    color: #FFFFFF;
+}
+
+.hud-slot-status {
+    font-size: 10px;
+    color: var(--accent-cyan);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.hud-slot-footer {
+    font-size: 9px;
+    margin-top: 4px;
+    padding: 1px 6px;
+    color: var(--text-muted);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    -unity-text-align: middle-left;
+}
+
+.hud-slot-footer--ready {
+    color: #09060A;
+    background-color: #2EE59D;
+}
+
+.hud-slot-footer--warn {
+    color: #09060A;
+    background-color: var(--accent-yellow);
+}
+
+.hud-slot-footer--out {
+    color: #FF7B8E;
+    background-color: rgba(255, 59, 92, 0.22);
+    border-left-width: 2px;
+    border-left-color: var(--accent-crimson);
+}
+
+.hud-slot-footer--pending {
+    color: var(--accent-yellow);
+    background-color: rgba(252, 238, 9, 0.14);
+}
+
+.hud-controls-hint {
+    margin-top: 6px;
+    padding: 2px 12px;
+    background-color: rgba(9, 6, 10, 0.65);
+    border-left-width: 2px;
+    border-left-color: var(--accent-crimson);
+    border-right-width: 2px;
+    border-right-color: var(--accent-cyan);
+    font-size: 9px;
+    color: #C2D7E6;
+    letter-spacing: 1.2px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+}
+
+/* ===========================
+   3. KILL POPUP & RESPAWN MODAL
+   =========================== */
+.kill-popup {
+    position: absolute;
+    left: 50%;
+    top: 128px;
+    margin-left: -200px;
+    width: 400px;
+    padding: 11px 16px 10px 18px;
+    overflow: hidden;
+    opacity: 0;
+    scale: 1.16 0.72;
+    translate: 0 -16px;
+    transition-property: opacity, scale, translate;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.kill-popup.is-open {
+    opacity: 1;
+    scale: 1 1;
+    translate: 0 0;
+}
+
+.kill-popup-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.kill-popup-icon-box {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+    background-color: rgba(255, 59, 92, 0.16);
+    border-left-width: 3px;
+    border-left-color: var(--accent-crimson);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(252, 238, 9, 0.45);
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.kill-popup-text {
+    flex-grow: 1;
+}
+
+.kill-popup-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.kill-popup-title {
+    font-size: 14px;
+    color: var(--accent-yellow);
+    letter-spacing: 1.6px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.kill-popup-bonus {
+    padding: 1px 6px;
+    background-color: rgba(94, 246, 255, 0.18);
+    border-left-width: 2px;
+    border-left-color: var(--accent-cyan);
+    font-size: 10px;
+    color: var(--accent-cyan);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.kill-popup-victim {
+    font-size: 11px;
+    color: #F2FAFF;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.respawn-modal {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    margin-left: -320px;
+    width: 640px;
+    padding: 18px 28px 22px 28px;
+    overflow: hidden;
+    align-items: center;
+    opacity: 0;
+    scale: 1.14 0.78;
+    translate: 0 18px;
+    transition-property: opacity, scale, translate;
+    transition-duration: 210ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.respawn-modal.is-open {
+    opacity: 1;
+    scale: 1 1;
+    translate: 0 0;
+}
+
+.respawn-kd-row {
+    flex-direction: row;
+    margin-top: 14px;
+    margin-bottom: 10px;
+}
+
+.respawn-stat-box {
+    width: 156px;
+    padding: 8px 14px;
+    margin-left: 8px;
+    margin-right: 8px;
+    background-color: rgba(20, 8, 14, 0.85);
+    border-left-width: 4px;
+    border-bottom-width: 1px;
+    border-color: var(--accent-cyan);
+    align-items: center;
+    opacity: 0;
+    translate: 0 12px;
+    transition-property: opacity, translate;
+    transition-duration: 180ms;
+    transition-delay: 110ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.respawn-modal.is-open .respawn-stat-box {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* ===========================
+   4. HOLD-TAB LEADERBOARD
+   =========================== */
+.modal-scan-beam {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 0%;
+    height: 3px;
+    opacity: 0;
+    transition-property: top, opacity;
+    transition-duration: 0ms;
+}
+
+.modal-scan-beam--cyan {
+    background-color: var(--accent-cyan);
+    border-bottom-width: 6px;
+    border-bottom-color: rgba(94, 246, 255, 0.18);
+}
+
+.modal-scan-beam--yellow {
+    background-color: var(--accent-yellow);
+    border-bottom-width: 6px;
+    border-bottom-color: rgba(252, 238, 9, 0.18);
+}
+
+.modal-scan-beam--crimson {
+    background-color: var(--accent-crimson);
+    border-bottom-width: 6px;
+    border-bottom-color: rgba(255, 59, 92, 0.24);
+}
+
+.modal-scan-beam.is-scanning {
+    top: 96%;
+    opacity: 0;
+    transition-duration: 280ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.modal-scan-beam.is-scan-prime {
+    top: 0%;
+    opacity: 0.95;
+    transition-duration: 0ms;
+}
+
+.leaderboard-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(8, 4, 9, 0.0);
+    opacity: 0;
+    transition-property: opacity, background-color;
+    transition-duration: 140ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.leaderboard-overlay.is-open {
+    opacity: 1;
+    background-color: rgba(8, 4, 9, 0.38);
+}
+
+.leaderboard-panel {
+    width: 780px;
+    padding-bottom: 16px;
+    overflow: hidden;
+    scale: 1.06 0.80;
+    translate: 0 -16px;
+    opacity: 0;
+    transition-property: scale, translate, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.leaderboard-overlay.is-open .leaderboard-panel {
+    scale: 1 1;
+    translate: 0 0;
+    opacity: 1;
+}
+
+.leaderboard-top-bar {
+    height: 38px;
+    background-color: var(--accent-cyan);
+    padding: 0 22px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    translate: -28px 0;
+    opacity: 0;
+    transition-property: translate, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.leaderboard-overlay.is-open .leaderboard-top-bar {
+    translate: 0 0;
+    opacity: 1;
+}
+
+.lb-row {
+    flex-direction: row;
+    align-items: center;
+    height: 36px;
+    margin-left: 16px;
+    margin-right: 16px;
+    margin-bottom: 4px;
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: rgba(20, 9, 15, 0.78);
+    border-left-width: 2px;
+    border-left-color: rgba(255, 59, 92, 0.30);
+    translate: -18px 0;
+    opacity: 0;
+    transition-property: translate, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.leaderboard-overlay.is-open .lb-row {
+    translate: 0 0;
+    opacity: 1;
+}
+
+.lb-row-delay-0 { transition-delay: 25ms; }
+.lb-row-delay-1 { transition-delay: 55ms; }
+.lb-row-delay-2 { transition-delay: 85ms; }
+.lb-row-delay-3 { transition-delay: 115ms; }
+.lb-row-delay-4 { transition-delay: 145ms; }
+.lb-row-delay-5 { transition-delay: 175ms; }
+
+.lb-row--header {
+    background-color: transparent;
+    border-left-width: 0px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(94, 246, 255, 0.35);
+    margin-bottom: 6px;
+}
+
+.lb-row--self {
+    background-color: rgba(94, 246, 255, 0.14);
+    border-width: 1px;
+    border-left-width: 5px;
+    border-color: var(--accent-cyan);
+}
+
+.lb-col-rank { width: 48px; }
+.lb-col-pilot { width: 290px; }
+.lb-col-num { width: 88px; }
+.lb-col-status { width: 120px; }
+
+/* ===========================
+   5. ESC PAUSE MENU
+   =========================== */
+.pause-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(9, 4, 9, 0.78);
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 140ms;
+}
+
+.pause-backdrop.is-open {
+    opacity: 1;
+}
+
+.pause-modal {
+    width: 1140px;
+    padding-bottom: 20px;
+    overflow: hidden;
+    scale: 0.95 0.85;
+    translate: -22px 12px;
+    opacity: 0;
+    transition-property: scale, translate, opacity;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.pause-backdrop.is-open .pause-modal {
+    scale: 1 1;
+    translate: 0 0;
+    opacity: 1;
+}
+
+.pause-top-bar {
+    height: 40px;
+    background-color: var(--accent-yellow);
+    padding: 0 24px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    translate: -36px 0;
+    opacity: 0;
+    transition-property: translate, opacity;
+    transition-duration: 170ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.pause-backdrop.is-open .pause-top-bar {
+    translate: 0 0;
+    opacity: 1;
+}
+
+.pause-body {
+    padding: 0 24px;
+}
+
+.pause-slot-row {
+    margin-bottom: 12px;
+    opacity: 0;
+    translate: -22px 0;
+    transition-property: opacity, translate;
+    transition-duration: 170ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.pause-backdrop.is-open .pause-slot-row {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.pause-slot-delay-0 { transition-delay: 30ms; }
+.pause-slot-delay-1 { transition-delay: 65ms; }
+.pause-slot-delay-2 { transition-delay: 100ms; }
+.pause-slot-delay-3 { transition-delay: 135ms; }
+
+.pause-opt-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.pause-opt-card {
+    width: 174px;
+    min-height: 62px;
+    height: auto;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    padding: 7px 10px;
+    background-color: var(--bg-card-idle);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 3px;
+    border-color: var(--border-dim);
+    justify-content: space-between;
+    transition-property: scale, border-color, background-color, translate;
+    transition-duration: 100ms;
+}
+
+.pause-opt-card:hover {
+    border-color: var(--accent-cyan);
+    background-color: rgba(94, 246, 255, 0.12);
+    scale: 1.03 1.03;
+    translate: 0 -1px;
+}
+
+.pause-opt-card--active {
+    background-color: rgba(16, 36, 44, 0.90);
+    border-color: var(--accent-cyan);
+    border-left-width: 5px;
+}
+
+.pause-opt-card--queued {
+    background-color: rgba(252, 238, 9, 0.16);
+    border-color: var(--accent-yellow);
+    border-left-width: 5px;
+}
+
+.pause-actions-row {
+    flex-direction: row;
+    margin-top: 12px;
+    translate: 0 14px;
+    opacity: 0;
+    transition-property: translate, opacity;
+    transition-duration: 180ms;
+    transition-delay: 130ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.pause-backdrop.is-open .pause-actions-row {
+    translate: 0 0;
+    opacity: 1;
+}
+
+.pause-actions-row .cp-btn {
+    margin-right: 12px;
+    min-width: 184px;
+}
+
+/* World-space HUD floating labels (non-blocking) */
+.visor-label {
+    position: absolute;
+    font-size: 11px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    -unity-text-align: middle-center;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+/* Custom sleek CP2077 crimson-cyan dark scrollbars */
+.unity-scroller--vertical {
+    width: 8px;
+    margin-left: 4px;
+}
+
+.unity-scroller--vertical .unity-scroller__low-button,
+.unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(14, 7, 12, 0.85);
+    border-width: 0;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(255, 59, 92, 0.55);
+    border-width: 0;
+    border-radius: 0;
+    width: 6px;
+    left: 1px;
+}
