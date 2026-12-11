@@ -374,6 +374,21 @@ namespace AirCroft.UI
         public float JamStatic01;
         public float TimeSec;
 
+        // Phase 6C.3: Light peripheral Kiroshi ability & VFX visor reactions
+        public float EmpArcs01;
+        public float WarpSnap01;
+        public Color WarpSnapColor = new Color(0.369f, 0.965f, 1f, 1f);
+        public float ChronoRewind01;
+        public float CobraGForce01;
+        public float KamikazeOverlay01;
+        public float StealthOverlay01;
+        public float OverdriveOverlay01;
+        public float WeaponKick01;
+        public Color WeaponKickColor = new Color(0.369f, 0.965f, 1f, 1f);
+        public float BlastGlare01;
+        public Color BlastGlareColor = new Color(1f, 0.45f, 0.12f, 1f);
+        public float CyberHack01;
+
         // Phase 5C: Killer & Victim elimination animations
         public float KillBurstProgress01;
         public float KillPulse01;
@@ -570,6 +585,185 @@ namespace AirCroft.UI
                     p.ClosePath();
                     p.Fill();
                 }
+            }
+
+            // 4. Phase 6C.3: Light Peripheral Ability & VFX Visor Reactions (keeps center aim 100% clear!)
+
+            // 4a. EMP Nova / Shock Impact: crackling cyan-violet electric arcs crawling along the 4 visor corners
+            if (EmpArcs01 > 0.03f)
+            {
+                float a = EmpArcs01 * 0.72f;
+                Vector2[] corners = { Vector2.zero, new Vector2(r.width, 0f), new Vector2(0f, r.height), new Vector2(r.width, r.height) };
+                Vector2[] inwardX = { Vector2.right, Vector2.left, Vector2.right, Vector2.left };
+                Vector2[] inwardY = { Vector2.down, Vector2.down, Vector2.up, Vector2.up };
+                for (int c = 0; c < 4; c++)
+                {
+                    p.strokeColor = (c % 2 == 0) ? new Color(Cyan.r, Cyan.g, Cyan.b, a) : new Color(0.55f, 0.42f, 1f, a * 0.9f);
+                    p.lineWidth = 1.6f;
+                    p.BeginPath();
+                    Vector2 cur = corners[c] + inwardX[c] * 8f + inwardY[c] * 8f;
+                    p.MoveTo(cur);
+                    float arcReach = Mathf.Lerp(55f, 155f, EmpArcs01);
+                    for (int s = 1; s <= 5; s++)
+                    {
+                        float f = s / 5f;
+                        float j1 = Mathf.Sin(TimeSec * 52f + c * 9.3f + s * 4.7f) * 14f * EmpArcs01;
+                        float j2 = Mathf.Cos(TimeSec * 44f + c * 5.1f + s * 6.3f) * 12f * EmpArcs01;
+                        Vector2 dir = (s % 2 == 0) ? inwardX[c] : (inwardX[c] * 0.65f + inwardY[c] * 0.65f);
+                        cur = corners[c] + dir * (arcReach * f) + new Vector2(j1, j2);
+                        p.LineTo(cur);
+                    }
+                    p.Stroke();
+                }
+            }
+
+            // 4b. Phase Blink & Spatial Switch: quick radial corner warp-snap lines + subtle edge flash
+            if (WarpSnap01 > 0.03f)
+            {
+                float a = WarpSnap01 * 0.58f;
+                p.strokeColor = new Color(WarpSnapColor.r, WarpSnapColor.g, WarpSnapColor.b, a);
+                p.lineWidth = 1.8f;
+                p.BeginPath();
+                int rays = 14;
+                for (int i = 0; i < rays; i++)
+                {
+                    float ang = (i / (float)rays) * Mathf.PI * 2f;
+                    Vector2 d = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                    float outerR = Mathf.Max(r.width, r.height) * 0.56f;
+                    float innerR = outerR - Mathf.Lerp(40f, 175f, WarpSnap01);
+                    p.MoveTo(center + d * outerR);
+                    p.LineTo(center + d * innerR);
+                }
+                p.Stroke();
+            }
+
+            // 4c. Temporal Anchor Rewind: golden-cyan upward chrono scan-band sweep
+            if (ChronoRewind01 > 0.03f)
+            {
+                float sweepY = r.height * ChronoRewind01;
+                p.fillColor = new Color(Yellow.r, Yellow.g, Yellow.b, ChronoRewind01 * 0.16f);
+                p.BeginPath();
+                p.MoveTo(new Vector2(0f, sweepY - 12f)); p.LineTo(new Vector2(r.width, sweepY - 12f));
+                p.LineTo(new Vector2(r.width, sweepY + 12f)); p.LineTo(new Vector2(0f, sweepY + 12f));
+                p.ClosePath();
+                p.Fill();
+                p.strokeColor = new Color(Cyan.r, Cyan.g, Cyan.b, ChronoRewind01 * 0.65f);
+                p.lineWidth = 2f;
+                p.BeginPath();
+                p.MoveTo(new Vector2(0f, sweepY)); p.LineTo(new Vector2(r.width, sweepY));
+                p.Stroke();
+            }
+
+            // 4d. Cobra Turn: peripheral high-G inward compression brackets
+            if (CobraGForce01 > 0.03f)
+            {
+                float inset = Mathf.Lerp(16f, 68f, CobraGForce01);
+                float a = CobraGForce01 * 0.52f;
+                p.strokeColor = new Color(Cyan.r, Cyan.g, Cyan.b, a);
+                p.lineWidth = 2.2f;
+                p.BeginPath();
+                // Left inward chevron bracket
+                p.MoveTo(new Vector2(inset - 12f, center.y - 95f));
+                p.LineTo(new Vector2(inset + 14f, center.y));
+                p.LineTo(new Vector2(inset - 12f, center.y + 95f));
+                // Right inward chevron bracket
+                p.MoveTo(new Vector2(r.width - inset + 12f, center.y - 95f));
+                p.LineTo(new Vector2(r.width - inset - 14f, center.y));
+                p.LineTo(new Vector2(r.width - inset + 12f, center.y + 95f));
+                p.Stroke();
+            }
+
+            // 4e. Kamikaze Overdrive (continuous): pulsing fiery amber-orange side chevron warning ticks
+            if (KamikazeOverlay01 > 0.03f)
+            {
+                float pulse = 0.65f + 0.35f * Mathf.Sin(TimeSec * 14f);
+                float a = KamikazeOverlay01 * pulse * 0.48f;
+                p.strokeColor = new Color(1f, 0.45f, 0.08f, a);
+                p.lineWidth = 2.0f;
+                p.BeginPath();
+                for (int i = 0; i < 6; i++)
+                {
+                    float y = r.height * (0.20f + i * 0.12f);
+                    float xShift = ((TimeSec * 3.5f + i * 0.25f) % 1f) * 14f;
+                    p.MoveTo(new Vector2(10f + xShift, y - 9f)); p.LineTo(new Vector2(20f + xShift, y)); p.LineTo(new Vector2(10f + xShift, y + 9f));
+                    p.MoveTo(new Vector2(r.width - 10f - xShift, y - 9f)); p.LineTo(new Vector2(r.width - 20f - xShift, y)); p.LineTo(new Vector2(r.width - 10f - xShift, y + 9f));
+                }
+                p.Stroke();
+            }
+
+            // 4f. Stealth Cloak (continuous): delicate neutral silver-glass optical perimeter rim (no blue tint)
+            if (StealthOverlay01 > 0.03f)
+            {
+                float a = StealthOverlay01 * (0.22f + 0.06f * Mathf.Sin(TimeSec * 5f));
+                p.strokeColor = new Color(0.92f, 0.95f, 0.98f, a);
+                p.lineWidth = 2.0f;
+                p.BeginPath();
+                p.MoveTo(new Vector2(8f, 8f)); p.LineTo(new Vector2(r.width - 8f, 8f));
+                p.LineTo(new Vector2(r.width - 8f, r.height - 8f)); p.LineTo(new Vector2(8f, r.height - 8f));
+                p.ClosePath();
+                p.Stroke();
+            }
+
+            // 4g. Overdrive Ultimate (continuous): violet-cyan peripheral energy streaks
+            if (OverdriveOverlay01 > 0.03f)
+            {
+                float a = OverdriveOverlay01 * 0.36f;
+                p.strokeColor = new Color(0.75f, 0.34f, 1f, a);
+                p.lineWidth = 1.6f;
+                p.BeginPath();
+                for (int i = 0; i < 8; i++)
+                {
+                    float ph = ((TimeSec * 4.5f + i * 0.31f) % 1f);
+                    float y = r.height * (0.12f + i * 0.11f);
+                    float len = 28f + ph * 46f;
+                    p.MoveTo(new Vector2(ph * 18f, y)); p.LineTo(new Vector2(ph * 18f + len, y));
+                    p.MoveTo(new Vector2(r.width - ph * 18f, y)); p.LineTo(new Vector2(r.width - ph * 18f - len, y));
+                }
+                p.Stroke();
+            }
+
+            // 4h. Railgun / Missile Firing Kick: crisp subtle reticle pulse + tiny weapon-colored corner ticks
+            if (WeaponKick01 > 0.03f)
+            {
+                float a = WeaponKick01 * 0.55f;
+                Vector2 aim = (!IsFreeAiming && HasNosePos) ? NosePos : center;
+                float kr = Mathf.Lerp(16f, 34f, 1f - WeaponKick01);
+                p.strokeColor = new Color(WeaponKickColor.r, WeaponKickColor.g, WeaponKickColor.b, a);
+                p.lineWidth = 1.6f;
+                p.BeginPath();
+                p.MoveTo(aim + new Vector2(-kr, -4f)); p.LineTo(aim + new Vector2(-kr - 8f, -4f));
+                p.MoveTo(aim + new Vector2( kr, -4f)); p.LineTo(aim + new Vector2( kr + 8f, -4f));
+                p.MoveTo(aim + new Vector2(-kr,  4f)); p.LineTo(aim + new Vector2(-kr - 8f,  4f));
+                p.MoveTo(aim + new Vector2( kr,  4f)); p.LineTo(aim + new Vector2( kr + 8f,  4f));
+                p.Stroke();
+            }
+
+            // 4i. Nearby Explosion Concussion Glare + Hacking Drone Breach Pulse
+            if (BlastGlare01 > 0.03f)
+            {
+                float edge = Mathf.Lerp(8f, 26f, BlastGlare01);
+                p.fillColor = new Color(BlastGlareColor.r, BlastGlareColor.g, BlastGlareColor.b, BlastGlare01 * 0.22f);
+                p.BeginPath();
+                p.MoveTo(Vector2.zero); p.LineTo(new Vector2(r.width, 0f)); p.LineTo(new Vector2(r.width, edge)); p.LineTo(new Vector2(0f, edge)); p.ClosePath();
+                p.Fill();
+                p.BeginPath();
+                p.MoveTo(new Vector2(0f, r.height - edge)); p.LineTo(new Vector2(r.width, r.height - edge)); p.LineTo(new Vector2(r.width, r.height)); p.LineTo(new Vector2(0f, r.height)); p.ClosePath();
+                p.Fill();
+            }
+
+            if (CyberHack01 > 0.03f)
+            {
+                float a = CyberHack01 * 0.45f;
+                p.strokeColor = new Color(0.95f, 0.24f, 1f, a);
+                p.lineWidth = 1.5f;
+                p.BeginPath();
+                for (int i = 0; i < 4; i++)
+                {
+                    float y = r.height * (0.16f + ((TimeSec * 1.9f + i * 0.23f) % 0.68f));
+                    p.MoveTo(new Vector2(18f, y)); p.LineTo(new Vector2(96f, y));
+                    p.MoveTo(new Vector2(r.width - 96f, y)); p.LineTo(new Vector2(r.width - 18f, y));
+                }
+                p.Stroke();
             }
         }
 

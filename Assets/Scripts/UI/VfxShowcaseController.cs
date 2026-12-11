@@ -45,6 +45,44 @@ namespace AirCroft.UI
         private Texture2D _panelBgTex;
         private Texture2D _btnBgTex;
         private Texture2D _btnActiveTex;
+        private Texture2D _whitePixelTex;
+
+        // Live Phase 6C.3 HUD Visor FX preview state in VfxShowcase.unity!
+        private bool _previewHudFx = true;
+        private float _empArcs01;
+        private float _warpSnap01;
+        private Color _warpColor = new Color(0.36f, 0.96f, 1f);
+        private float _chronoRewind01;
+        private float _cobraGForce01;
+        private float _weaponKick01;
+        private Color _weaponColor = new Color(0.36f, 0.96f, 1f);
+        private float _blastGlare01;
+        private Color _blastColor = new Color(1f, 0.45f, 0.12f);
+        private float _cyberHack01;
+
+        private void OnEnable()
+        {
+            LocalVisualEffectRunner.VisorFxTriggered += HandleShowcaseVisorFx;
+        }
+
+        private void OnDisable()
+        {
+            LocalVisualEffectRunner.VisorFxTriggered -= HandleShowcaseVisorFx;
+        }
+
+        private void HandleShowcaseVisorFx(HudVisorFxKind kind, Vector3 worldPos, Color color, float radius)
+        {
+            switch (kind)
+            {
+                case HudVisorFxKind.EmpArcs:       _empArcs01 = 1f; break;
+                case HudVisorFxKind.WarpSnap:      _warpSnap01 = 1f; _warpColor = color; break;
+                case HudVisorFxKind.ChronoRewind:  _chronoRewind01 = 1f; break;
+                case HudVisorFxKind.CobraGForce:   _cobraGForce01 = 1f; break;
+                case HudVisorFxKind.WeaponKick:    _weaponKick01 = 1f; _weaponColor = color; break;
+                case HudVisorFxKind.BlastGlare:    _blastGlare01 = 0.85f; _blastColor = color; break;
+                case HudVisorFxKind.CyberHack:     _cyberHack01 = 1f; break;
+            }
+        }
 
         private void Start()
         {
@@ -99,6 +137,15 @@ namespace AirCroft.UI
 
             HandleCameraInput();
             HandleHotkeys();
+
+            float dt = Time.unscaledDeltaTime;
+            _empArcs01      = Mathf.MoveTowards(_empArcs01,      0f, dt * 1.35f);
+            _warpSnap01     = Mathf.MoveTowards(_warpSnap01,     0f, dt * 3.1f);
+            _chronoRewind01 = Mathf.MoveTowards(_chronoRewind01, 0f, dt * 2.1f);
+            _cobraGForce01  = Mathf.MoveTowards(_cobraGForce01,  0f, dt * 2.4f);
+            _weaponKick01   = Mathf.MoveTowards(_weaponKick01,   0f, dt * 6.5f);
+            _blastGlare01   = Mathf.MoveTowards(_blastGlare01,   0f, dt * 2.6f);
+            _cyberHack01    = Mathf.MoveTowards(_cyberHack01,    0f, dt * 1.9f);
         }
 
         private void HandleCameraInput()
@@ -344,6 +391,7 @@ namespace AirCroft.UI
             _panelBgTex   = MakeSolidTex(new Color(0.04f, 0.05f, 0.09f, 0.86f));
             _btnBgTex     = MakeSolidTex(new Color(0.10f, 0.13f, 0.22f, 0.92f));
             _btnActiveTex = MakeSolidTex(new Color(0.08f, 0.48f, 0.58f, 0.96f));
+            _whitePixelTex = MakeSolidTex(Color.white);
 
             _panelStyle = new GUIStyle(GUI.skin.box) { normal = { background = _panelBgTex }, padding = new RectOffset(10, 10, 10, 10) };
             _headerStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold, normal = { textColor = new Color(0.28f, 0.96f, 1f) } };
@@ -363,10 +411,14 @@ namespace AirCroft.UI
         private void OnGUI()
         {
             EnsureGuiStyles();
+            if (_previewHudFx)
+                DrawShowcaseVisorOverlay();
 
             GUILayout.BeginArea(new Rect(14, 14, 290, Screen.height - 28), _panelStyle);
             GUILayout.Label("AIRCROFT // PHASE 6C VFX LAB", _headerStyle);
             GUILayout.Label("Right-Drag: Orbit | Scroll: Zoom | WASD: Pan", GUI.skin.label);
+            if (GUILayout.Button(_previewHudFx ? "HUD Visor FX Preview: ON" : "HUD Visor FX Preview: OFF", _previewHudFx ? _activeBtnStyle : _btnStyle))
+                _previewHudFx = !_previewHudFx;
             GUILayout.Space(4);
             _panelScroll = GUILayout.BeginScrollView(_panelScroll);
 
@@ -421,11 +473,108 @@ namespace AirCroft.UI
             GUILayout.EndArea();
         }
 
+        private void DrawShowcaseVisorOverlay()
+        {
+            if (_whitePixelTex == null) return;
+            float w = Screen.width, h = Screen.height;
+            Color prev = GUI.color;
+
+            // Continuous Kamikaze amber edge ticks / Stealth silver perimeter / Afterburner cyan streaks
+            if (_currentMode == ThrusterVisualMode.Kamikaze)
+            {
+                float p = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 14f);
+                GUI.color = new Color(1f, 0.45f, 0.08f, 0.42f * p);
+                for (int i = 0; i < 6; i++)
+                {
+                    float y = h * (0.20f + i * 0.12f);
+                    GUI.DrawTexture(new Rect(w - 22f, y, 14f, 4f), _whitePixelTex);
+                    GUI.DrawTexture(new Rect(312f, y, 14f, 4f), _whitePixelTex);
+                }
+            }
+            else if (_currentMode == ThrusterVisualMode.StealthOwner)
+            {
+                GUI.color = new Color(0.92f, 0.95f, 0.98f, 0.24f);
+                GUI.DrawTexture(new Rect(0, 4, w, 2), _whitePixelTex);
+                GUI.DrawTexture(new Rect(0, h - 6, w, 2), _whitePixelTex);
+                GUI.DrawTexture(new Rect(w - 6, 4, 2, h - 8), _whitePixelTex);
+            }
+            else if (_currentMode == ThrusterVisualMode.Afterburner)
+            {
+                GUI.color = new Color(0.32f, 0.94f, 1f, 0.28f);
+                for (int i = 0; i < 7; i++)
+                {
+                    float ph = (Time.unscaledTime * 3.8f + i * 0.31f) % 1f;
+                    float y = h * (0.14f + i * 0.12f);
+                    GUI.DrawTexture(new Rect(w - 64f - ph * 18f, y, 42f, 2f), _whitePixelTex);
+                }
+            }
+
+            // One-shot peripheral HUD visor reactions (EMP arcs, Warp snap, Chrono sweep, Cobra G, Weapon kick, Blast glare, Hack)
+            if (_empArcs01 > 0.03f)
+            {
+                GUI.color = new Color(0.30f, 0.96f, 1f, _empArcs01 * 0.65f);
+                for (int i = 0; i < 6; i++)
+                {
+                    float y = h * (0.08f + ((Mathf.Sin(Time.unscaledTime * 48f + i * 7.3f) * 0.5f + 0.5f) * 0.84f));
+                    GUI.DrawTexture(new Rect(w - 140f, y, 130f, 2f), _whitePixelTex);
+                    GUI.DrawTexture(new Rect(310f, y + 4f, 110f, 2f), _whitePixelTex);
+                }
+            }
+            if (_warpSnap01 > 0.03f)
+            {
+                GUI.color = new Color(_warpColor.r, _warpColor.g, _warpColor.b, _warpSnap01 * 0.45f);
+                float band = Mathf.Lerp(12f, 60f, _warpSnap01);
+                GUI.DrawTexture(new Rect(0, 0, w, band * 0.3f), _whitePixelTex);
+                GUI.DrawTexture(new Rect(0, h - band * 0.3f, w, band * 0.3f), _whitePixelTex);
+                GUI.DrawTexture(new Rect(w - band, 0, band, h), _whitePixelTex);
+            }
+            if (_chronoRewind01 > 0.03f)
+            {
+                float sy = h * _chronoRewind01;
+                GUI.color = new Color(1f, 0.88f, 0.18f, _chronoRewind01 * 0.25f);
+                GUI.DrawTexture(new Rect(0, sy - 10f, w, 20f), _whitePixelTex);
+                GUI.color = new Color(0.35f, 0.96f, 1f, _chronoRewind01 * 0.72f);
+                GUI.DrawTexture(new Rect(0, sy, w, 2.5f), _whitePixelTex);
+            }
+            if (_cobraGForce01 > 0.03f)
+            {
+                float inset = Mathf.Lerp(14f, 70f, _cobraGForce01);
+                GUI.color = new Color(0.32f, 0.95f, 1f, _cobraGForce01 * 0.52f);
+                GUI.DrawTexture(new Rect(315f + inset, h * 0.35f, 4f, h * 0.30f), _whitePixelTex);
+                GUI.DrawTexture(new Rect(w - inset - 14f, h * 0.35f, 4f, h * 0.30f), _whitePixelTex);
+            }
+            if (_weaponKick01 > 0.03f)
+            {
+                float kr = Mathf.Lerp(18f, 40f, 1f - _weaponKick01);
+                GUI.color = new Color(_weaponColor.r, _weaponColor.g, _weaponColor.b, _weaponKick01 * 0.65f);
+                GUI.DrawTexture(new Rect(w * 0.5f - kr - 12f, h * 0.5f - 2f, 12f, 4f), _whitePixelTex);
+                GUI.DrawTexture(new Rect(w * 0.5f + kr, h * 0.5f - 2f, 12f, 4f), _whitePixelTex);
+            }
+            if (_blastGlare01 > 0.03f)
+            {
+                float edge = Mathf.Lerp(8f, 28f, _blastGlare01);
+                GUI.color = new Color(_blastColor.r, _blastColor.g, _blastColor.b, _blastGlare01 * 0.28f);
+                GUI.DrawTexture(new Rect(0, 0, w, edge), _whitePixelTex);
+                GUI.DrawTexture(new Rect(0, h - edge, w, edge), _whitePixelTex);
+            }
+            if (_cyberHack01 > 0.03f)
+            {
+                GUI.color = new Color(0.95f, 0.24f, 1f, _cyberHack01 * 0.45f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float y = h * (0.18f + ((Time.unscaledTime * 1.9f + i * 0.22f) % 0.64f));
+                    GUI.DrawTexture(new Rect(w - 110f, y, 90f, 2f), _whitePixelTex);
+                }
+            }
+            GUI.color = prev;
+        }
+
         private void OnDestroy()
         {
             if (_panelBgTex != null) Destroy(_panelBgTex);
             if (_btnBgTex != null) Destroy(_btnBgTex);
             if (_btnActiveTex != null) Destroy(_btnActiveTex);
+            if (_whitePixelTex != null) Destroy(_whitePixelTex);
         }
     }
 }

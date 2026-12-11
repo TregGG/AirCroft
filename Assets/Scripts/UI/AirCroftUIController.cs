@@ -210,6 +210,18 @@ namespace AirCroft.UI
                 _connectionUi = FindFirstObjectByType<ConnectionUI>();
         }
 
+        // Phase 6C.3: Reactive peripheral ability & VFX visor timers
+        private float _empArcs01;
+        private float _warpSnap01;
+        private Color _warpSnapColor = Cyan;
+        private float _chronoRewind01;
+        private float _cobraGForce01;
+        private float _weaponKick01;
+        private Color _weaponKickColor = Cyan;
+        private float _blastGlare01;
+        private Color _blastGlareColor = new Color(1f, 0.45f, 0.12f, 1f);
+        private float _cyberHack01;
+
         private void OnEnable()
         {
             if (_connectionUi == null)
@@ -232,12 +244,55 @@ namespace AirCroft.UI
             BuildHudSlots();
             TryBuildLoadoutAndPauseMenus();
             ConnectionUI.KillConfirmed += HandleKillConfirmed;
+            LocalVisualEffectRunner.VisorFxTriggered += HandleWorldVisorFx;
         }
 
         private void OnDisable()
         {
             ConnectionUI.KillConfirmed -= HandleKillConfirmed;
+            LocalVisualEffectRunner.VisorFxTriggered -= HandleWorldVisorFx;
             ConnectionUI.SetExternalUiState(false, false, false);
+        }
+
+        private void HandleWorldVisorFx(HudVisorFxKind kind, Vector3 worldPos, Color color, float radius)
+        {
+            NetworkAircraft local = _cachedOwner;
+            if (local == null)
+                return;
+
+            float dist = Vector3.Distance(local.VisualTarget.position, worldPos);
+            float maxRange = Mathf.Max(26f, radius);
+            if (dist > maxRange)
+                return;
+
+            float atten = Mathf.Clamp01(1f - (dist / maxRange) * 0.75f);
+            switch (kind)
+            {
+                case HudVisorFxKind.EmpArcs:
+                    _empArcs01 = Mathf.Max(_empArcs01, Mathf.Clamp01(atten * 1.1f));
+                    break;
+                case HudVisorFxKind.WarpSnap:
+                    _warpSnap01 = 1f;
+                    _warpSnapColor = color;
+                    break;
+                case HudVisorFxKind.ChronoRewind:
+                    _chronoRewind01 = 1f;
+                    break;
+                case HudVisorFxKind.CobraGForce:
+                    _cobraGForce01 = 1f;
+                    break;
+                case HudVisorFxKind.WeaponKick:
+                    _weaponKick01 = 1f;
+                    _weaponKickColor = color;
+                    break;
+                case HudVisorFxKind.BlastGlare:
+                    _blastGlare01 = Mathf.Max(_blastGlare01, atten * 0.9f);
+                    _blastGlareColor = color;
+                    break;
+                case HudVisorFxKind.CyberHack:
+                    _cyberHack01 = Mathf.Max(_cyberHack01, atten);
+                    break;
+            }
         }
 
         private void BindElements()
@@ -2418,11 +2473,23 @@ namespace AirCroft.UI
             if (_bottomDock != null)
                 _bottomDock.style.translate = new Translate(_parallaxOffset.x * 0.55f, _parallaxOffset.y * 0.45f);
 
+            // Decay Phase 6C.3 light peripheral ability visor timers
+            _empArcs01      = Mathf.MoveTowards(_empArcs01,      0f, dt * 1.35f);
+            _warpSnap01     = Mathf.MoveTowards(_warpSnap01,     0f, dt * 3.1f);
+            _chronoRewind01 = Mathf.MoveTowards(_chronoRewind01, 0f, dt * 2.1f);
+            _cobraGForce01  = Mathf.MoveTowards(_cobraGForce01,  0f, dt * 2.4f);
+            _weaponKick01   = Mathf.MoveTowards(_weaponKick01,   0f, dt * 6.5f);
+            _blastGlare01   = Mathf.MoveTowards(_blastGlare01,   0f, dt * 2.6f);
+            _cyberHack01    = Mathf.MoveTowards(_cyberHack01,    0f, dt * 1.9f);
+
             // Feed reactive state into KiroshiVisorElement
             if (_visor != null)
             {
                 bool empShock = local != null && local.HasFlightModifier("emp_shock");
                 bool boostMod = local != null && (local.HasFlightModifier("afterburner") || local.HasFlightModifier("overdrive"));
+                bool overdriveMod = local != null && local.HasFlightModifier("overdrive");
+                bool kamikazeMod = local != null && local.IsKamikazeActive;
+                bool stealthMod = local != null && local.IsStealthed;
                 float throttleBoost = local != null ? Mathf.InverseLerp(0.84f, 1f, local.CurrentState.Throttle) : 0f;
                 float lowHull = (!isDead && hpFrac < 0.30f)
                     ? (0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7.5f)))
@@ -2433,6 +2500,20 @@ namespace AirCroft.UI
                 _visor.LowHullPulse01 = lowHull;
                 _visor.BoostIntensity01 = isDead ? 0f : Mathf.Clamp01(boostMod ? 1f : throttleBoost * 0.65f);
                 _visor.JamStatic01 = isDead ? 0f : ((radarHacked || empShock) ? 1f : 0f);
+
+                _visor.EmpArcs01 = isDead ? 0f : Mathf.Max(_empArcs01, empShock ? 0.65f : 0f);
+                _visor.WarpSnap01 = isDead ? 0f : _warpSnap01;
+                _visor.WarpSnapColor = _warpSnapColor;
+                _visor.ChronoRewind01 = isDead ? 0f : _chronoRewind01;
+                _visor.CobraGForce01 = isDead ? 0f : _cobraGForce01;
+                _visor.KamikazeOverlay01 = isDead ? 0f : (kamikazeMod ? 1f : 0f);
+                _visor.StealthOverlay01 = isDead ? 0f : (stealthMod ? 1f : 0f);
+                _visor.OverdriveOverlay01 = isDead ? 0f : (overdriveMod ? 1f : 0f);
+                _visor.WeaponKick01 = isDead ? 0f : _weaponKick01;
+                _visor.WeaponKickColor = _weaponKickColor;
+                _visor.BlastGlare01 = isDead ? 0f : _blastGlare01;
+                _visor.BlastGlareColor = _blastGlareColor;
+                _visor.CyberHack01 = isDead ? 0f : Mathf.Max(_cyberHack01, radarHacked ? 0.55f : 0f);
                 _visor.TimeSec = Time.unscaledTime;
             }
         }

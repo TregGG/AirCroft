@@ -4,6 +4,19 @@ using UnityEngine.Rendering;
 
 namespace AirCroft.Abilities
 {
+    public enum HudVisorFxKind
+    {
+        EmpArcs = 0,
+        WarpSnap = 1,
+        ChronoRewind = 2,
+        CobraGForce = 3,
+        OverdrivePulse = 4,
+        CloakWave = 5,
+        WeaponKick = 6,
+        BlastGlare = 7,
+        CyberHack = 8
+    }
+
     /// <summary>
     /// Local-only Cyberpunk VFX engine for tracers, multi-layer explosions, Fresnel EMP shockwaves,
     /// Railgun plasma beams, Warp Rifts, and muzzle flashes. Uses Resources/VFX templates so all
@@ -11,6 +24,16 @@ namespace AirCroft.Abilities
     /// </summary>
     public class LocalVisualEffectRunner : MonoBehaviour
     {
+        /// <summary>
+        /// Decoupled event bridge notifying local HUD visor overlays (AirCroftUIController & VfxShowcaseController)
+        /// when a world VFX fires. Arguments: (kind, worldPos, tintColor, effectRadius).
+        /// </summary>
+        public static event System.Action<HudVisorFxKind, Vector3, Color, float> VisorFxTriggered;
+
+        private static void EmitVisorFx(HudVisorFxKind kind, Vector3 worldPos, Color color, float radius)
+        {
+            VisorFxTriggered?.Invoke(kind, worldPos, color, radius);
+        }
         private const string HeadMaterialResourcePath  = "VFX/AirCroft_TracerHead";
         private const string TrailMaterialResourcePath = "VFX/AirCroft_TracerTrail";
         private const string DomeMaterialResourcePath  = "VFX/AirCroft_ShockwaveDome";
@@ -154,6 +177,7 @@ namespace AirCroft.Abilities
         public static void SpawnExplosion(Vector3 center, float blastRadius, Color primaryColor, bool withSmoke = true)
         {
             float r = Mathf.Clamp(blastRadius, 5f, 95f);
+            EmitVisorFx(HudVisorFxKind.BlastGlare, center, primaryColor, r * 3.2f);
             float scaleFactor = Mathf.Clamp(r / 18f, 0.45f, 3.2f);
             Color hotCore = Color.Lerp(primaryColor, new Color(1f, 0.95f, 0.78f), 0.65f);
 
@@ -188,6 +212,7 @@ namespace AirCroft.Abilities
         public static void SpawnEmpShockwave(Vector3 center, float maxRadius, Color color)
         {
             float r = Mathf.Clamp(maxRadius, 20f, 260f);
+            EmitVisorFx(HudVisorFxKind.EmpArcs, center, color, r * 1.25f);
             float dur = Mathf.Clamp(0.65f + r / 360f, 0.65f, 1.15f);
             Color iceWhite = new Color(0.85f, 0.98f, 1.0f);
             Color elecViolet = new Color(0.42f, 0.35f, 1.0f);
@@ -225,6 +250,7 @@ namespace AirCroft.Abilities
         public static void SpawnShockImpact(Vector3 center, float radius, Color color)
         {
             float r = Mathf.Clamp(radius, 10f, 55f);
+            EmitVisorFx(HudVisorFxKind.EmpArcs, center, color, r * 1.6f);
             Color iceWhite = new Color(0.85f, 0.98f, 1.0f);
             SpawnAnimatedShockwaveRing(center, Quaternion.Euler(Random.Range(0f, 180f), Random.Range(0f, 180f), 0f), 2f, r * 2.0f, 0.42f, color * 4.2f);
             SpawnAnimatedShockwaveDome(center, 2f, r * 1.15f, 0.28f, iceWhite * 3.2f, 3.6f, lightIntensity: 18f, lightRange: r * 2.8f);
@@ -242,6 +268,7 @@ namespace AirCroft.Abilities
         /// </summary>
         public static void SpawnMissileLaunch(Vector3 pylonPos, Vector3 launchDir, Color color, bool isHeavy = false)
         {
+            EmitVisorFx(HudVisorFxKind.WeaponKick, pylonPos, color, isHeavy ? 32f : 24f);
             Vector3 fwd = launchDir.sqrMagnitude > 0.001f ? launchDir.normalized : Vector3.forward;
             Vector3 back = -fwd;
             float scale = isHeavy ? 1.35f : 1.0f;
@@ -437,6 +464,7 @@ namespace AirCroft.Abilities
         // =========================================================================
         public static void SpawnRailgunBeam(Vector3 origin, Vector3 direction, float range, Color color)
         {
+            EmitVisorFx(HudVisorFxKind.WeaponKick, origin, color, 34f);
             Vector3 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
             float len = Mathf.Clamp(range, 30f, 900f);
 
@@ -552,6 +580,7 @@ namespace AirCroft.Abilities
         // =========================================================================
         public static void SpawnCobraVortex(Vector3 origin, Vector3 forward, Vector3 up, Color color)
         {
+            EmitVisorFx(HudVisorFxKind.CobraGForce, origin, color, 26f);
             Vector3 fwd = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
             Vector3 u = up.sqrMagnitude > 0.001f ? up.normalized : Vector3.up;
             Vector3 right = Vector3.Cross(u, fwd).normalized;
@@ -569,6 +598,7 @@ namespace AirCroft.Abilities
 
         public static void SpawnPhaseBlink(Vector3 startPos, Vector3 endPos, Color startColor, Color endColor)
         {
+            EmitVisorFx(HudVisorFxKind.WarpSnap, endPos, endColor, 34f);
             // Departure implosion rift + arrival expansion rift
             SpawnWarpRift(startPos, startColor, 14f);
             SpawnWarpRift(endPos, endColor, 18f);
@@ -592,6 +622,8 @@ namespace AirCroft.Abilities
 
         public static void SpawnSpatialSwitch(Vector3 posA, Vector3 posB, Color colorA, Color colorB)
         {
+            EmitVisorFx(HudVisorFxKind.WarpSnap, posA, colorA, 34f);
+            EmitVisorFx(HudVisorFxKind.WarpSnap, posB, colorB, 34f);
             // Dual counter-colored portal rifts at BOTH swapped aircraft
             SpawnWarpRift(posA, colorA, 18f);
             SpawnWarpRift(posB, colorB, 18f);
@@ -606,6 +638,7 @@ namespace AirCroft.Abilities
 
         public static void SpawnTemporalRewind(Vector3 fromPos, Vector3 anchorPos, Color colorA, Color colorB)
         {
+            EmitVisorFx(HudVisorFxKind.ChronoRewind, anchorPos, colorA, 40f);
             // Glowing golden-cyan chrono-rewind ribbon + 4 receding time rings streaking back to saved anchor!
             SpawnWarpRift(fromPos, colorA, 14f);
             SpawnWarpRift(anchorPos, colorB, 20f);
@@ -628,6 +661,7 @@ namespace AirCroft.Abilities
 
         public static void SpawnOverdriveSurge(Vector3 origin, Vector3 forward, Color color)
         {
+            EmitVisorFx(HudVisorFxKind.OverdrivePulse, origin, color, 30f);
             Vector3 fwd = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
             Quaternion ringRot = Quaternion.LookRotation(fwd, Vector3.up);
 
@@ -641,6 +675,7 @@ namespace AirCroft.Abilities
 
         public static void SpawnCloakWave(Vector3 origin, Color color)
         {
+            EmitVisorFx(HudVisorFxKind.CloakWave, origin, color, 26f);
             // Sleek silver-white optical refraction dome + vertical scan-ring matching StealthCloak shader
             Color silver = Color.Lerp(color, new Color(0.92f, 0.96f, 1.0f), 0.72f);
             SpawnAnimatedShockwaveDome(origin, 2f, 24f, 0.42f, silver * 2.6f, 3.2f);
@@ -669,6 +704,7 @@ namespace AirCroft.Abilities
         public static void SpawnCyberHack(Vector3 origin, float radius, Color color)
         {
             float r = Mathf.Clamp(radius, 12f, 75f);
+            EmitVisorFx(HudVisorFxKind.CyberHack, origin, color, r * 1.4f);
             // Digital glitch breach dome + crossed vertical/horizontal cyber rings + data spark cloud
             SpawnAnimatedShockwaveDome(origin, 2f, r * 1.8f, 0.48f, color * 3.6f, 2.8f, lightIntensity: 16f, lightRange: r * 2.2f);
             SpawnAnimatedShockwaveRing(origin, Quaternion.Euler(90f, 0f, 0f), 2f, r * 2.1f, 0.50f, color * 4.0f);
