@@ -1,0 +1,3987 @@
+{
+  "version": 1,
+  "name": "Victoria Bay — Natural Cyberpunk Metropolis",
+  "baseWater": true,
+  "randomAirSpawn": true,
+  "spawn": {
+    "x": 0,
+    "z": 0,
+    "y": 160,
+    "yaw": 0
+  },
+  "landmasses": [
+    {
+      "name": "CentralPeninsula",
+      "district": 0,
+      "pts": [
+        [
+          -280,
+          1600
+        ],
+        [
+          420,
+          1620
+        ],
+        [
+          1120,
+          1560
+        ],
+        [
+          1640,
+          1380
+        ],
+        [
+          1760,
+          980
+        ],
+        [
+          1620,
+          620
+        ],
+        [
+          1340,
+          440
+        ],
+        [
+          1040,
+          410
+        ],
+        [
+          820,
+          310
+        ],
+        [
+          640,
+          140
+        ],
+        [
+          450,
+          20
+        ],
+        [
+          290,
+          -180
+        ],
+        [
+          160,
+          -340
+        ],
+        [
+          10,
+          -380
+        ],
+        [
+          -150,
+          -310
+        ],
+        [
+          -260,
+          -140
+        ],
+        [
+          -230,
+          80
+        ],
+        [
+          -140,
+          320
+        ],
+        [
+          -110,
+          620
+        ],
+        [
+          -210,
+          940
+        ],
+        [
+          -350,
+          1280
+        ]
+      ]
+    },
+    {
+      "name": "KowloonWestbank",
+      "district": 1,
+      "pts": [
+        [
+          -1800,
+          1520
+        ],
+        [
+          -920,
+          1580
+        ],
+        [
+          -640,
+          1460
+        ],
+        [
+          -560,
+          1180
+        ],
+        [
+          -450,
+          880
+        ],
+        [
+          -400,
+          560
+        ],
+        [
+          -470,
+          280
+        ],
+        [
+          -640,
+          60
+        ],
+        [
+          -840,
+          -100
+        ],
+        [
+          -1080,
+          -160
+        ],
+        [
+          -1280,
+          -240
+        ],
+        [
+          -1540,
+          -220
+        ],
+        [
+          -1780,
+          -60
+        ],
+        [
+          -1840,
+          380
+        ],
+        [
+          -1820,
+          980
+        ]
+      ]
+    },
+    {
+      "name": "WatsonPort",
+      "district": 2,
+      "pts": [
+        [
+          920,
+          80
+        ],
+        [
+          1440,
+          60
+        ],
+        [
+          1780,
+          -160
+        ],
+        [
+          1840,
+          -640
+        ],
+        [
+          1760,
+          -1180
+        ],
+        [
+          1440,
+          -1520
+        ],
+        [
+          840,
+          -1560
+        ],
+        [
+          340,
+          -1420
+        ],
+        [
+          200,
+          -1240
+        ],
+        [
+          180,
+          -1040
+        ],
+        [
+          380,
+          -1020
+        ],
+        [
+          400,
+          -880
+        ],
+        [
+          180,
+          -860
+        ],
+        [
+          180,
+          -680
+        ],
+        [
+          420,
+          -660
+        ],
+        [
+          440,
+          -520
+        ],
+        [
+          260,
+          -500
+        ],
+        [
+          260,
+          -320
+        ],
+        [
+          560,
+          -300
+        ],
+        [
+          620,
+          -140
+        ],
+        [
+          760,
+          -40
+        ]
+      ]
+    },
+    {
+      "name": "HeywoodBayIsland",
+      "district": 3,
+      "pts": [
+        [
+          -1520,
+          -540
+        ],
+        [
+          -1160,
+          -450
+        ],
+        [
+          -820,
+          -510
+        ],
+        [
+          -560,
+          -640
+        ],
+        [
+          -320,
+          -760
+        ],
+        [
+          -210,
+          -960
+        ],
+        [
+          -260,
+          -1240
+        ],
+        [
+          -520,
+          -1460
+        ],
+        [
+          -940,
+          -1540
+        ],
+        [
+          -1380,
+          -1440
+        ],
+        [
+          -1660,
+          -1160
+        ],
+        [
+          -1700,
+          -820
+        ]
+      ]
+    },
+    {
+      "name": "HarborLightIsle",
+      "district": 0,
+      "pts": [
+        [
+          -840,
+          -260
+        ],
+        [
+          -660,
+          -230
+        ],
+        [
+          -560,
+          -310
+        ],
+        [
+          -610,
+          -400
+        ],
+        [
+          -780,
+          -410
+        ],
+        [
+          -870,
+          -330
+        ]
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "kind": "bridge",
+      "width": 28,
+      "district": 0,
+      "pts": [
+        [
+          -220,
+          960
+        ],
+        [
+          -480,
+          920
+        ]
+      ]
+    },
+    {
+      "kind": "bridge",
+      "width": 30,
+      "district": 1,
+      "pts": [
+        [
+          -170,
+          240
+        ],
+        [
+          -510,
+          260
+        ]
+      ]
+    },
+    {
+      "kind": "bridge",
+      "width": 28,
+      "district": 2,
+      "pts": [
+        [
+          580,
+          120
+        ],
+        [
+          820,
+          -40
+        ]
+      ]
+    },
+    {
+      "kind": "bridge",
+      "width": 32,
+      "district": 0,
+      "pts": [
+        [
+          -120,
+          -300
+        ],
+        [
+          -420,
+          -700
+        ]
+      ]
+    },
+    {
+      "kind": "bridge",
+      "width": 28,
+      "district": 3,
+      "pts": [
+        [
+          -230,
+          -1100
+        ],
+        [
+          220,
+          -1120
+        ]
+      ]
+    },
+    {
+      "kind": "highway",
+      "width": 24,
+      "district": 0,
+      "pts": [
+        [
+          -170,
+          240
+        ],
+        [
+          -190,
+          -100
+        ],
+        [
+          -120,
+          -300
+        ],
+        [
+          100,
+          -290
+        ],
+        [
+          340,
+          -40
+        ],
+        [
+          580,
+          120
+        ],
+        [
+          920,
+          340
+        ],
+        [
+          1420,
+          560
+        ],
+        [
+          1600,
+          960
+        ],
+        [
+          1360,
+          1340
+        ]
+      ]
+    },
+    {
+      "kind": "highway",
+      "width": 24,
+      "district": 1,
+      "pts": [
+        [
+          -840,
+          1460
+        ],
+        [
+          -620,
+          1180
+        ],
+        [
+          -480,
+          920
+        ],
+        [
+          -460,
+          560
+        ],
+        [
+          -510,
+          260
+        ],
+        [
+          -740,
+          20
+        ],
+        [
+          -1160,
+          -110
+        ],
+        [
+          -1560,
+          -80
+        ]
+      ]
+    },
+    {
+      "kind": "highway",
+      "width": 24,
+      "district": 2,
+      "pts": [
+        [
+          820,
+          -40
+        ],
+        [
+          1360,
+          -60
+        ],
+        [
+          1660,
+          -320
+        ],
+        [
+          1680,
+          -860
+        ],
+        [
+          1420,
+          -1340
+        ],
+        [
+          860,
+          -1400
+        ],
+        [
+          380,
+          -1260
+        ],
+        [
+          220,
+          -1120
+        ]
+      ]
+    },
+    {
+      "kind": "highway",
+      "width": 22,
+      "district": 3,
+      "pts": [
+        [
+          -1480,
+          -660
+        ],
+        [
+          -1120,
+          -540
+        ],
+        [
+          -740,
+          -600
+        ],
+        [
+          -420,
+          -700
+        ],
+        [
+          -280,
+          -940
+        ],
+        [
+          -230,
+          -1100
+        ],
+        [
+          -540,
+          -1360
+        ],
+        [
+          -1120,
+          -1400
+        ],
+        [
+          -1540,
+          -1060
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 28,
+      "district": 0,
+      "pts": [
+        [
+          20,
+          -290
+        ],
+        [
+          80,
+          260
+        ],
+        [
+          180,
+          740
+        ],
+        [
+          240,
+          1120
+        ],
+        [
+          280,
+          1500
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 0,
+      "pts": [
+        [
+          580,
+          120
+        ],
+        [
+          680,
+          660
+        ],
+        [
+          740,
+          1040
+        ],
+        [
+          820,
+          1480
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 22,
+      "district": 0,
+      "pts": [
+        [
+          1120,
+          440
+        ],
+        [
+          1200,
+          880
+        ],
+        [
+          1260,
+          1380
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 0,
+      "pts": [
+        [
+          -170,
+          240
+        ],
+        [
+          360,
+          200
+        ],
+        [
+          880,
+          320
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 0,
+      "pts": [
+        [
+          -100,
+          640
+        ],
+        [
+          200,
+          700
+        ],
+        [
+          680,
+          660
+        ],
+        [
+          1160,
+          740
+        ],
+        [
+          1560,
+          860
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 0,
+      "pts": [
+        [
+          -220,
+          960
+        ],
+        [
+          240,
+          1120
+        ],
+        [
+          740,
+          1040
+        ],
+        [
+          1220,
+          1120
+        ],
+        [
+          1520,
+          1180
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 22,
+      "district": 0,
+      "pts": [
+        [
+          -240,
+          1380
+        ],
+        [
+          300,
+          1400
+        ],
+        [
+          860,
+          1400
+        ],
+        [
+          1340,
+          1360
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 26,
+      "district": 1,
+      "pts": [
+        [
+          -1680,
+          1160
+        ],
+        [
+          -1260,
+          1040
+        ],
+        [
+          -840,
+          960
+        ],
+        [
+          -480,
+          920
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 26,
+      "district": 1,
+      "pts": [
+        [
+          -1700,
+          560
+        ],
+        [
+          -1240,
+          420
+        ],
+        [
+          -840,
+          320
+        ],
+        [
+          -510,
+          260
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 1,
+      "pts": [
+        [
+          -1520,
+          1420
+        ],
+        [
+          -1400,
+          960
+        ],
+        [
+          -1300,
+          460
+        ],
+        [
+          -1200,
+          -80
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 1,
+      "pts": [
+        [
+          -1020,
+          1460
+        ],
+        [
+          -940,
+          960
+        ],
+        [
+          -880,
+          460
+        ],
+        [
+          -820,
+          40
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 22,
+      "district": 1,
+      "pts": [
+        [
+          -1720,
+          840
+        ],
+        [
+          -1340,
+          720
+        ],
+        [
+          -920,
+          680
+        ],
+        [
+          -460,
+          620
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 2,
+      "pts": [
+        [
+          300,
+          -400
+        ],
+        [
+          860,
+          -420
+        ],
+        [
+          1600,
+          -460
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 2,
+      "pts": [
+        [
+          240,
+          -760
+        ],
+        [
+          880,
+          -780
+        ],
+        [
+          1620,
+          -820
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 2,
+      "pts": [
+        [
+          220,
+          -1120
+        ],
+        [
+          880,
+          -1140
+        ],
+        [
+          1480,
+          -1140
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 2,
+      "pts": [
+        [
+          820,
+          -40
+        ],
+        [
+          880,
+          -600
+        ],
+        [
+          900,
+          -1380
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 22,
+      "district": 2,
+      "pts": [
+        [
+          1280,
+          -100
+        ],
+        [
+          1300,
+          -680
+        ],
+        [
+          1280,
+          -1320
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 26,
+      "district": 3,
+      "pts": [
+        [
+          -1560,
+          -980
+        ],
+        [
+          -1080,
+          -1020
+        ],
+        [
+          -620,
+          -1060
+        ],
+        [
+          -230,
+          -1100
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 3,
+      "pts": [
+        [
+          -1160,
+          -560
+        ],
+        [
+          -1100,
+          -1020
+        ],
+        [
+          -1040,
+          -1380
+        ]
+      ]
+    },
+    {
+      "kind": "avenue",
+      "width": 24,
+      "district": 3,
+      "pts": [
+        [
+          -720,
+          -620
+        ],
+        [
+          -660,
+          -1060
+        ],
+        [
+          -640,
+          -1360
+        ]
+      ]
+    },
+    {
+      "kind": "skybridge",
+      "width": 20,
+      "district": 0,
+      "pts": [
+        [
+          300,
+          420
+        ],
+        [
+          450,
+          480
+        ]
+      ]
+    },
+    {
+      "kind": "skybridge",
+      "width": 20,
+      "district": 0,
+      "pts": [
+        [
+          300,
+          420
+        ],
+        [
+          -5,
+          460
+        ]
+      ]
+    },
+    {
+      "kind": "skybridge",
+      "width": 20,
+      "district": 0,
+      "pts": [
+        [
+          840,
+          760
+        ],
+        [
+          920,
+          560
+        ]
+      ]
+    },
+    {
+      "kind": "skybridge",
+      "width": 20,
+      "district": 1,
+      "pts": [
+        [
+          -745,
+          585
+        ],
+        [
+          -720,
+          790
+        ]
+      ]
+    },
+    {
+      "kind": "skybridge",
+      "width": 20,
+      "district": 2,
+      "pts": [
+        [
+          1080,
+          -600
+        ],
+        [
+          1080,
+          -940
+        ]
+      ]
+    },
+    {
+      "kind": "skybridge",
+      "width": 20,
+      "district": 3,
+      "pts": [
+        [
+          -750,
+          -850
+        ],
+        [
+          -500,
+          -860
+        ]
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "model": "CantileverArch",
+      "x": 55,
+      "z": 20,
+      "rot": 6,
+      "sx": 1.08,
+      "sy": 1.08,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "CantileverArch",
+      "x": 780,
+      "z": 1240,
+      "rot": 10,
+      "sx": 1.04,
+      "sy": 1.02,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "CantileverArch",
+      "x": -1100,
+      "z": 1005,
+      "rot": 101,
+      "sx": 1.05,
+      "sy": 1.02,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "CantileverArch",
+      "x": -850,
+      "z": -1040,
+      "rot": 95,
+      "sx": 1.04,
+      "sy": 1,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "ApexSupertall",
+      "x": 300,
+      "z": 420,
+      "rot": -10,
+      "sx": 1.08,
+      "sy": 1.06,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": 450,
+      "z": 480,
+      "rot": -10,
+      "sx": 1.06,
+      "sy": 1.08,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": 230,
+      "z": 560,
+      "rot": -10,
+      "sx": 1.04,
+      "sy": 1.08,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": 480,
+      "z": 310,
+      "rot": -10,
+      "sx": 1.04,
+      "sy": 1.06,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": -5,
+      "z": 460,
+      "rot": -10,
+      "sx": 1,
+      "sy": 1.04,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": 180,
+      "z": 320,
+      "rot": -10,
+      "sx": 0.98,
+      "sy": 1.02,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": 390,
+      "z": 590,
+      "rot": -10,
+      "sx": 0.98,
+      "sy": 1,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "ApexSupertall",
+      "x": 840,
+      "z": 760,
+      "rot": -10,
+      "sx": 0.96,
+      "sy": 0.96,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": 920,
+      "z": 560,
+      "rot": -10,
+      "sx": 1.02,
+      "sy": 1.04,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": 860,
+      "z": 930,
+      "rot": -10,
+      "sx": 1,
+      "sy": 1.02,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": 1050,
+      "z": 785,
+      "rot": -10,
+      "sx": 0.96,
+      "sy": 0.98,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "TwinCrown",
+      "x": 260,
+      "z": 110,
+      "rot": -10,
+      "sx": 1.02,
+      "sy": 1.06,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": -35,
+      "z": 140,
+      "rot": -10,
+      "sx": 0.96,
+      "sy": 0.96,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -40,
+      "z": -120,
+      "rot": -10,
+      "sx": 0.96,
+      "sy": 1,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": 60,
+      "z": 860,
+      "rot": -10,
+      "sx": 1,
+      "sy": 1.06,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": 70,
+      "z": 990,
+      "rot": -10,
+      "sx": 0.96,
+      "sy": 0.98,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "TwinCrown",
+      "x": 500,
+      "z": 1210,
+      "rot": -10,
+      "sx": 1.02,
+      "sy": 1.02,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": 640,
+      "z": 1240,
+      "rot": -10,
+      "sx": 0.94,
+      "sy": 0.94,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "ApexSupertall",
+      "x": -745,
+      "z": 585,
+      "rot": 16,
+      "sx": 0.94,
+      "sy": 0.94,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": -720,
+      "z": 790,
+      "rot": 16,
+      "sx": 0.98,
+      "sy": 1.02,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -710,
+      "z": 410,
+      "rot": 16,
+      "sx": 1.04,
+      "sy": 1.12,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": -1060,
+      "z": 800,
+      "rot": 16,
+      "sx": 0.98,
+      "sy": 1,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "TwinCrown",
+      "x": -1140,
+      "z": 300,
+      "rot": 16,
+      "sx": 1,
+      "sy": 1.02,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": -800,
+      "z": 1140,
+      "rot": 16,
+      "sx": 0.96,
+      "sy": 0.96,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": -1165,
+      "z": 615,
+      "rot": 16,
+      "sx": 0.94,
+      "sy": 0.94,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 380,
+      "z": -455,
+      "rot": 0,
+      "sx": 0.86,
+      "sy": 1,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 305,
+      "z": -815,
+      "rot": 0,
+      "sx": 0.86,
+      "sy": 1,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 710,
+      "z": -200,
+      "rot": 0,
+      "sx": 0.96,
+      "sy": 1,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 1100,
+      "z": -180,
+      "rot": 0,
+      "sx": 0.98,
+      "sy": 1.05,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 590,
+      "z": -580,
+      "rot": 0,
+      "sx": 0.94,
+      "sy": 1,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "SteppedZiggurat",
+      "x": 1080,
+      "z": -600,
+      "rot": -4,
+      "sx": 1.06,
+      "sy": 1.12,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "ArcologyPyramid",
+      "x": 1080,
+      "z": -940,
+      "rot": -4,
+      "sx": 0.98,
+      "sy": 1.02,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": 1220,
+      "z": -640,
+      "rot": -4,
+      "sx": 0.96,
+      "sy": 0.98,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "SteppedZiggurat",
+      "x": 1440,
+      "z": -620,
+      "rot": -4,
+      "sx": 0.96,
+      "sy": 0.98,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 700,
+      "z": -960,
+      "rot": -4,
+      "sx": 1.02,
+      "sy": 1.06,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "TwinCrown",
+      "x": 1080,
+      "z": -280,
+      "rot": -4,
+      "sx": 0.96,
+      "sy": 0.98,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": -500,
+      "z": -860,
+      "rot": 6,
+      "sx": 0.98,
+      "sy": 1.02,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": -880,
+      "z": -1200,
+      "rot": 6,
+      "sx": 0.96,
+      "sy": 0.98,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": -480,
+      "z": -1200,
+      "rot": 6,
+      "sx": 1,
+      "sy": 1.02,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1260,
+      "z": -820,
+      "rot": 6,
+      "sx": 0.98,
+      "sy": 1.02,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": -710,
+      "z": -320,
+      "rot": 15,
+      "sx": 0.78,
+      "sy": 0.62,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 205,
+      "z": 445,
+      "rot": 80,
+      "sx": 0.86,
+      "sy": 1,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "DiagridSail",
+      "x": 380,
+      "z": 335,
+      "rot": -10,
+      "sx": 1.02,
+      "sy": 0.87,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 270,
+      "z": 320,
+      "rot": -10,
+      "sx": 1,
+      "sy": 1.03,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 765,
+      "z": 550,
+      "rot": -10,
+      "sx": 0.86,
+      "sy": 0.96,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1000,
+      "z": 860,
+      "rot": -10,
+      "sx": 0.89,
+      "sy": 1.01,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 955,
+      "z": 975,
+      "rot": -100,
+      "sx": 1.03,
+      "sy": 0.81,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": 75,
+      "z": 570,
+      "rot": -10,
+      "sx": 0.9,
+      "sy": 0.97,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "DiagridSail",
+      "x": 530,
+      "z": 395,
+      "rot": 170,
+      "sx": 1.01,
+      "sy": 0.93,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1030,
+      "z": 590,
+      "rot": -10,
+      "sx": 0.89,
+      "sy": 1.01,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 140,
+      "z": 155,
+      "rot": -100,
+      "sx": 0.86,
+      "sy": 0.83,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1125,
+      "z": 855,
+      "rot": -100,
+      "sx": 0.89,
+      "sy": 0.83,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 15,
+      "z": 295,
+      "rot": -10,
+      "sx": 0.92,
+      "sy": 0.8,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": 480,
+      "z": 610,
+      "rot": 80,
+      "sx": 1.03,
+      "sy": 0.97,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -15,
+      "z": 545,
+      "rot": -10,
+      "sx": 0.88,
+      "sy": 0.99,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 795,
+      "z": 420,
+      "rot": -10,
+      "sx": 0.97,
+      "sy": 1,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -30,
+      "z": 375,
+      "rot": -10,
+      "sx": 0.85,
+      "sy": 1.01,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1045,
+      "z": 470,
+      "rot": -10,
+      "sx": 0.97,
+      "sy": 0.87,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": 1080,
+      "z": 975,
+      "rot": -10,
+      "sx": 0.97,
+      "sy": 0.93,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 435,
+      "z": 100,
+      "rot": 80,
+      "sx": 0.84,
+      "sy": 1.03,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 920,
+      "z": 435,
+      "rot": 80,
+      "sx": 0.88,
+      "sy": 1.03,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 185,
+      "z": 35,
+      "rot": -10,
+      "sx": 1,
+      "sy": 1.01,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 45,
+      "z": 785,
+      "rot": -10,
+      "sx": 0.91,
+      "sy": 0.95,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": 650,
+      "z": 1160,
+      "rot": -10,
+      "sx": 0.96,
+      "sy": 0.85,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1070,
+      "z": 1140,
+      "rot": 170,
+      "sx": 0.86,
+      "sy": 0.89,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": 555,
+      "z": 1140,
+      "rot": -10,
+      "sx": 0.86,
+      "sy": 0.91,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -110,
+      "z": 130,
+      "rot": -100,
+      "sx": 0.94,
+      "sy": 0.94,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 210,
+      "z": -70,
+      "rot": -100,
+      "sx": 0.94,
+      "sy": 0.88,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -80,
+      "z": 790,
+      "rot": 80,
+      "sx": 0.97,
+      "sy": 0.81,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 150,
+      "z": 970,
+      "rot": 80,
+      "sx": 0.9,
+      "sy": 1.07,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1030,
+      "z": 1240,
+      "rot": 80,
+      "sx": 0.97,
+      "sy": 0.76,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1340,
+      "z": 1035,
+      "rot": -10,
+      "sx": 0.92,
+      "sy": 1.04,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1375,
+      "z": 915,
+      "rot": 80,
+      "sx": 0.87,
+      "sy": 0.95,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -75,
+      "z": 0,
+      "rot": -10,
+      "sx": 0.97,
+      "sy": 0.9,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 400,
+      "z": 1155,
+      "rot": 170,
+      "sx": 0.86,
+      "sy": 0.93,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 885,
+      "z": 1330,
+      "rot": -100,
+      "sx": 1,
+      "sy": 0.98,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 500,
+      "z": 1280,
+      "rot": -10,
+      "sx": 0.89,
+      "sy": 0.83,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1175,
+      "z": 1275,
+      "rot": -10,
+      "sx": 0.98,
+      "sy": 1.07,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1460,
+      "z": 1055,
+      "rot": -10,
+      "sx": 0.89,
+      "sy": 0.85,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 370,
+      "z": 1255,
+      "rot": 170,
+      "sx": 0.95,
+      "sy": 0.78,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -115,
+      "z": 895,
+      "rot": 170,
+      "sx": 0.85,
+      "sy": 0.93,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1555,
+      "z": 675,
+      "rot": -100,
+      "sx": 0.96,
+      "sy": 0.85,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 880,
+      "z": 1470,
+      "rot": -10,
+      "sx": 0.9,
+      "sy": 0.79,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1315,
+      "z": 1285,
+      "rot": 170,
+      "sx": 0.96,
+      "sy": 0.89,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1505,
+      "z": 940,
+      "rot": 80,
+      "sx": 0.86,
+      "sy": 0.75,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1115,
+      "z": 1505,
+      "rot": -10,
+      "sx": 0.95,
+      "sy": 0.76,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -40,
+      "z": -240,
+      "rot": -10,
+      "sx": 0.9,
+      "sy": 0.84,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -125,
+      "z": 1055,
+      "rot": -10,
+      "sx": 0.99,
+      "sy": 0.92,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": 1010,
+      "z": 1485,
+      "rot": -10,
+      "sx": 0.97,
+      "sy": 1.1,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": 710,
+      "z": 1545,
+      "rot": -100,
+      "sx": 1,
+      "sy": 0.79,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": 100,
+      "z": 1215,
+      "rot": -10,
+      "sx": 1.02,
+      "sy": 0.81,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1650,
+      "z": 955,
+      "rot": -10,
+      "sx": 0.92,
+      "sy": 0.81,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1650,
+      "z": 840,
+      "rot": 170,
+      "sx": 0.93,
+      "sy": 0.95,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1610,
+      "z": 1070,
+      "rot": 80,
+      "sx": 0.92,
+      "sy": 0.92,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1390,
+      "z": 1410,
+      "rot": -100,
+      "sx": 0.87,
+      "sy": 1.02,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -15,
+      "z": 1185,
+      "rot": -100,
+      "sx": 0.96,
+      "sy": 0.97,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 595,
+      "z": 1560,
+      "rot": 170,
+      "sx": 0.89,
+      "sy": 0.84,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 465,
+      "z": 1525,
+      "rot": -100,
+      "sx": 1,
+      "sy": 0.87,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": 1595,
+      "z": 1195,
+      "rot": -100,
+      "sx": 0.89,
+      "sy": 0.96,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -145,
+      "z": 1170,
+      "rot": -10,
+      "sx": 1.01,
+      "sy": 0.96,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 105,
+      "z": 1330,
+      "rot": -100,
+      "sx": 1.01,
+      "sy": 0.8,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 335,
+      "z": 1500,
+      "rot": -10,
+      "sx": 0.86,
+      "sy": 0.98,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1550,
+      "z": 1335,
+      "rot": -100,
+      "sx": 0.87,
+      "sy": 0.85,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": -55,
+      "z": 1300,
+      "rot": 80,
+      "sx": 0.88,
+      "sy": 1.04,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -165,
+      "z": 1290,
+      "rot": -10,
+      "sx": 0.89,
+      "sy": 0.97,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": 175,
+      "z": 1505,
+      "rot": 170,
+      "sx": 0.99,
+      "sy": 0.76,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -280,
+      "z": 1260,
+      "rot": 170,
+      "sx": 0.89,
+      "sy": 0.83,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -55,
+      "z": 1440,
+      "rot": -10,
+      "sx": 0.87,
+      "sy": 0.89,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 60,
+      "z": 1465,
+      "rot": 80,
+      "sx": 0.87,
+      "sy": 0.82,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 35,
+      "z": 1565,
+      "rot": 80,
+      "sx": 0.9,
+      "sy": 1,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -95,
+      "z": 1530,
+      "rot": -10,
+      "sx": 0.84,
+      "sy": 0.95,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -220,
+      "z": 1535,
+      "rot": 80,
+      "sx": 1.01,
+      "sy": 0.84,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -790,
+      "z": 720,
+      "rot": 16,
+      "sx": 0.94,
+      "sy": 0.91,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -580,
+      "z": 485,
+      "rot": 16,
+      "sx": 0.9,
+      "sy": 1.04,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -625,
+      "z": 785,
+      "rot": 16,
+      "sx": 0.91,
+      "sy": 0.89,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "BladeSpire",
+      "x": -620,
+      "z": 365,
+      "rot": 106,
+      "sx": 0.9,
+      "sy": 0.89,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -540,
+      "z": 745,
+      "rot": 16,
+      "sx": 0.96,
+      "sy": 0.84,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -855,
+      "z": 845,
+      "rot": 16,
+      "sx": 0.9,
+      "sy": 1.04,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -615,
+      "z": 875,
+      "rot": -74,
+      "sx": 0.88,
+      "sy": 0.8,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -780,
+      "z": 255,
+      "rot": 16,
+      "sx": 0.92,
+      "sy": 1.04,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -665,
+      "z": 230,
+      "rot": 16,
+      "sx": 0.87,
+      "sy": 0.86,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -705,
+      "z": 165,
+      "rot": -164,
+      "sx": 0.86,
+      "sy": 0.82,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -1050,
+      "z": 250,
+      "rot": 106,
+      "sx": 0.98,
+      "sy": 1.1,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -705,
+      "z": 1050,
+      "rot": 106,
+      "sx": 1.02,
+      "sy": 0.93,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -945,
+      "z": 215,
+      "rot": 16,
+      "sx": 0.88,
+      "sy": 0.76,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1015,
+      "z": 875,
+      "rot": 16,
+      "sx": 0.93,
+      "sy": 0.79,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -825,
+      "z": 1065,
+      "rot": -164,
+      "sx": 0.87,
+      "sy": 0.92,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -1165,
+      "z": 795,
+      "rot": -164,
+      "sx": 0.95,
+      "sy": 0.92,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -1150,
+      "z": 895,
+      "rot": 106,
+      "sx": 0.96,
+      "sy": 0.99,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -1245,
+      "z": 540,
+      "rot": 16,
+      "sx": 1.03,
+      "sy": 1.09,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -975,
+      "z": 80,
+      "rot": 16,
+      "sx": 0.91,
+      "sy": 1.09,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1295,
+      "z": 825,
+      "rot": 106,
+      "sx": 0.86,
+      "sy": 0.75,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1100,
+      "z": 130,
+      "rot": 16,
+      "sx": 1.02,
+      "sy": 1.01,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "BladeSpire",
+      "x": -1055,
+      "z": 1155,
+      "rot": 16,
+      "sx": 0.99,
+      "sy": 0.93,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -760,
+      "z": 1210,
+      "rot": 16,
+      "sx": 0.95,
+      "sy": 0.91,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": -1265,
+      "z": 950,
+      "rot": -74,
+      "sx": 0.96,
+      "sy": 0.87,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -1140,
+      "z": 0,
+      "rot": 16,
+      "sx": 0.9,
+      "sy": 0.96,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -905,
+      "z": 1235,
+      "rot": 16,
+      "sx": 0.85,
+      "sy": 0.81,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1345,
+      "z": 200,
+      "rot": 16,
+      "sx": 1,
+      "sy": 0.89,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1225,
+      "z": 1095,
+      "rot": -74,
+      "sx": 0.92,
+      "sy": 0.97,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1065,
+      "z": 1280,
+      "rot": 106,
+      "sx": 1.01,
+      "sy": 0.84,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1445,
+      "z": 340,
+      "rot": 16,
+      "sx": 0.9,
+      "sy": 0.81,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1490,
+      "z": 615,
+      "rot": 106,
+      "sx": 0.84,
+      "sy": 0.72,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1185,
+      "z": 1185,
+      "rot": 16,
+      "sx": 0.95,
+      "sy": 0.94,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1320,
+      "z": 1120,
+      "rot": 16,
+      "sx": 0.94,
+      "sy": 0.79,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1485,
+      "z": 220,
+      "rot": 106,
+      "sx": 0.9,
+      "sy": 0.85,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1160,
+      "z": 1320,
+      "rot": -74,
+      "sx": 0.91,
+      "sy": 0.9,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -720,
+      "z": 1445,
+      "rot": 106,
+      "sx": 0.87,
+      "sy": 0.94,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1605,
+      "z": 665,
+      "rot": 16,
+      "sx": 0.89,
+      "sy": 0.74,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1500,
+      "z": 105,
+      "rot": -74,
+      "sx": 1,
+      "sy": 1.09,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1525,
+      "z": 1030,
+      "rot": 16,
+      "sx": 0.86,
+      "sy": 0.79,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1315,
+      "z": 1220,
+      "rot": -74,
+      "sx": 0.91,
+      "sy": 0.85,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1545,
+      "z": 900,
+      "rot": 16,
+      "sx": 1,
+      "sy": 0.81,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1565,
+      "z": 385,
+      "rot": -164,
+      "sx": 0.93,
+      "sy": 0.85,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1410,
+      "z": -30,
+      "rot": 16,
+      "sx": 0.83,
+      "sy": 0.86,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1285,
+      "z": 1350,
+      "rot": 16,
+      "sx": 0.86,
+      "sy": 0.96,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1605,
+      "z": 275,
+      "rot": -74,
+      "sx": 0.92,
+      "sy": 0.91,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1130,
+      "z": 1435,
+      "rot": -74,
+      "sx": 1,
+      "sy": 0.83,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1415,
+      "z": 1280,
+      "rot": -74,
+      "sx": 0.89,
+      "sy": 0.84,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1320,
+      "z": -195,
+      "rot": 16,
+      "sx": 0.82,
+      "sy": 0.87,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1635,
+      "z": 150,
+      "rot": -74,
+      "sx": 0.89,
+      "sy": 0.82,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1670,
+      "z": 940,
+      "rot": 106,
+      "sx": 0.84,
+      "sy": 0.82,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1435,
+      "z": -170,
+      "rot": 16,
+      "sx": 0.98,
+      "sy": 1.04,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1715,
+      "z": 300,
+      "rot": -74,
+      "sx": 0.99,
+      "sy": 0.81,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1650,
+      "z": 1065,
+      "rot": -74,
+      "sx": 0.85,
+      "sy": 0.82,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1535,
+      "z": -10,
+      "rot": 106,
+      "sx": 0.89,
+      "sy": 0.93,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -1250,
+      "z": 1465,
+      "rot": -164,
+      "sx": 0.89,
+      "sy": 0.84,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1740,
+      "z": 710,
+      "rot": -74,
+      "sx": 0.89,
+      "sy": 0.77,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": -1415,
+      "z": 1380,
+      "rot": -164,
+      "sx": 1.03,
+      "sy": 0.85,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1575,
+      "z": 1300,
+      "rot": -164,
+      "sx": 0.93,
+      "sy": 0.88,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1780,
+      "z": 575,
+      "rot": -74,
+      "sx": 0.9,
+      "sy": 0.96,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1580,
+      "z": 1185,
+      "rot": 106,
+      "sx": 0.84,
+      "sy": 0.81,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1360,
+      "z": 1505,
+      "rot": 16,
+      "sx": 0.89,
+      "sy": 1.01,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1575,
+      "z": -140,
+      "rot": -164,
+      "sx": 0.92,
+      "sy": 0.82,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1780,
+      "z": 450,
+      "rot": -74,
+      "sx": 0.9,
+      "sy": 0.96,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1660,
+      "z": 10,
+      "rot": -74,
+      "sx": 0.98,
+      "sy": 0.73,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1770,
+      "z": 975,
+      "rot": 106,
+      "sx": 0.85,
+      "sy": 0.89,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1750,
+      "z": 180,
+      "rot": -164,
+      "sx": 0.97,
+      "sy": 0.77,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1755,
+      "z": 1100,
+      "rot": -164,
+      "sx": 0.94,
+      "sy": 0.75,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1725,
+      "z": 1210,
+      "rot": -74,
+      "sx": 0.9,
+      "sy": 0.93,
+      "district": 1,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": 1190,
+      "z": -995,
+      "rot": 86,
+      "sx": 0.98,
+      "sy": 0.89,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 1055,
+      "z": -850,
+      "rot": -4,
+      "sx": 0.88,
+      "sy": 0.89,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 1045,
+      "z": -725,
+      "rot": -4,
+      "sx": 0.93,
+      "sy": 0.84,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": 1175,
+      "z": -860,
+      "rot": 86,
+      "sx": 0.88,
+      "sy": 0.82,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": 1165,
+      "z": -730,
+      "rot": 86,
+      "sx": 0.99,
+      "sy": 0.85,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": 950,
+      "z": -1020,
+      "rot": -4,
+      "sx": 0.93,
+      "sy": 1.07,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1020,
+      "z": -485,
+      "rot": -4,
+      "sx": 0.98,
+      "sy": 1.01,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1155,
+      "z": -490,
+      "rot": -4,
+      "sx": 0.87,
+      "sy": 0.79,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 915,
+      "z": -480,
+      "rot": -4,
+      "sx": 0.83,
+      "sy": 0.92,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "SteppedZiggurat",
+      "x": 980,
+      "z": -345,
+      "rot": 176,
+      "sx": 0.96,
+      "sy": 0.86,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": 1345,
+      "z": -990,
+      "rot": 176,
+      "sx": 0.98,
+      "sy": 0.84,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": 1135,
+      "z": -350,
+      "rot": -4,
+      "sx": 0.92,
+      "sy": 0.83,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": 1345,
+      "z": -1085,
+      "rot": -4,
+      "sx": 0.95,
+      "sy": 0.86,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": 1070,
+      "z": -1265,
+      "rot": -4,
+      "sx": 1.02,
+      "sy": 0.84,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 765,
+      "z": -640,
+      "rot": -4,
+      "sx": 0.9,
+      "sy": 0.95,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 800,
+      "z": -1025,
+      "rot": 86,
+      "sx": 1.02,
+      "sy": 0.95,
+      "district": 1,
+      "billboard": true
+    },
+    {
+      "model": "SteppedZiggurat",
+      "x": 745,
+      "z": -505,
+      "rot": -94,
+      "sx": 0.94,
+      "sy": 0.92,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "SteppedZiggurat",
+      "x": 970,
+      "z": -1265,
+      "rot": -4,
+      "sx": 0.9,
+      "sy": 0.93,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 785,
+      "z": -890,
+      "rot": -94,
+      "sx": 0.89,
+      "sy": 0.8,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "SteppedZiggurat",
+      "x": 1210,
+      "z": -1240,
+      "rot": 176,
+      "sx": 0.87,
+      "sy": 0.97,
+      "district": 0,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1350,
+      "z": -1235,
+      "rot": -94,
+      "sx": 1,
+      "sy": 0.9,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1455,
+      "z": -865,
+      "rot": -4,
+      "sx": 0.85,
+      "sy": 0.76,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 625,
+      "z": -650,
+      "rot": 176,
+      "sx": 0.96,
+      "sy": 0.92,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 1475,
+      "z": -975,
+      "rot": -4,
+      "sx": 0.91,
+      "sy": 1,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1440,
+      "z": -720,
+      "rot": -4,
+      "sx": 0.99,
+      "sy": 1.07,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": 650,
+      "z": -1045,
+      "rot": 176,
+      "sx": 1.01,
+      "sy": 0.8,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1475,
+      "z": -1085,
+      "rot": -4,
+      "sx": 1.01,
+      "sy": 0.98,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 810,
+      "z": -1265,
+      "rot": -4,
+      "sx": 0.9,
+      "sy": 0.81,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1010,
+      "z": -205,
+      "rot": -94,
+      "sx": 0.99,
+      "sy": 0.79,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 735,
+      "z": -355,
+      "rot": -94,
+      "sx": 0.95,
+      "sy": 0.79,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": 1580,
+      "z": -580,
+      "rot": -4,
+      "sx": 1.01,
+      "sy": 0.85,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 650,
+      "z": -1195,
+      "rot": -4,
+      "sx": 0.91,
+      "sy": 1.07,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 1580,
+      "z": -710,
+      "rot": -4,
+      "sx": 0.98,
+      "sy": 1.01,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": 685,
+      "z": -1280,
+      "rot": -4,
+      "sx": 0.95,
+      "sy": 1.07,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": 520,
+      "z": -1040,
+      "rot": -94,
+      "sx": 0.94,
+      "sy": 1.05,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "BrutalistMegablock",
+      "x": 1400,
+      "z": -195,
+      "rot": -4,
+      "sx": 0.86,
+      "sy": 1.05,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": 1545,
+      "z": -310,
+      "rot": -4,
+      "sx": 0.9,
+      "sy": 0.98,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 980,
+      "z": -100,
+      "rot": 176,
+      "sx": 0.95,
+      "sy": 0.97,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1100,
+      "z": -1495,
+      "rot": -94,
+      "sx": 0.88,
+      "sy": 1.01,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1490,
+      "z": -1360,
+      "rot": -4,
+      "sx": 0.83,
+      "sy": 0.97,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 480,
+      "z": -650,
+      "rot": 176,
+      "sx": 0.85,
+      "sy": 1.01,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 880,
+      "z": -110,
+      "rot": -94,
+      "sx": 1,
+      "sy": 0.8,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": 1625,
+      "z": -1110,
+      "rot": -4,
+      "sx": 0.97,
+      "sy": 1.07,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 1230,
+      "z": -1490,
+      "rot": -4,
+      "sx": 0.87,
+      "sy": 0.82,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 495,
+      "z": -915,
+      "rot": 86,
+      "sx": 0.92,
+      "sy": 0.93,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 970,
+      "z": -1500,
+      "rot": -4,
+      "sx": 0.91,
+      "sy": 0.96,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1735,
+      "z": -835,
+      "rot": 176,
+      "sx": 0.86,
+      "sy": 1.04,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 520,
+      "z": -1185,
+      "rot": 86,
+      "sx": 0.88,
+      "sy": 1.02,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1725,
+      "z": -425,
+      "rot": -94,
+      "sx": 0.98,
+      "sy": 0.99,
+      "district": 0,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 745,
+      "z": -115,
+      "rot": 86,
+      "sx": 1.03,
+      "sy": 0.94,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1720,
+      "z": -560,
+      "rot": 86,
+      "sx": 0.94,
+      "sy": 0.98,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 1710,
+      "z": -310,
+      "rot": 86,
+      "sx": 0.94,
+      "sy": 0.9,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 670,
+      "z": -1415,
+      "rot": 176,
+      "sx": 0.92,
+      "sy": 0.94,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 825,
+      "z": -1510,
+      "rot": -4,
+      "sx": 0.85,
+      "sy": 0.84,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": 1630,
+      "z": -1225,
+      "rot": -4,
+      "sx": 1.03,
+      "sy": 0.8,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1380,
+      "z": -1485,
+      "rot": -4,
+      "sx": 0.86,
+      "sy": 0.86,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 560,
+      "z": -1415,
+      "rot": 86,
+      "sx": 0.86,
+      "sy": 0.82,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": 975,
+      "z": 35,
+      "rot": -94,
+      "sx": 0.91,
+      "sy": 0.89,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 400,
+      "z": -1175,
+      "rot": -4,
+      "sx": 0.89,
+      "sy": 0.97,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1740,
+      "z": -965,
+      "rot": -4,
+      "sx": 0.86,
+      "sy": 0.87,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1520,
+      "z": -60,
+      "rot": -94,
+      "sx": 0.99,
+      "sy": 0.93,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 1730,
+      "z": -1065,
+      "rot": 176,
+      "sx": 0.9,
+      "sy": 1.04,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 370,
+      "z": -1060,
+      "rot": -4,
+      "sx": 0.97,
+      "sy": 0.96,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "HarborTerminal",
+      "x": 1680,
+      "z": -175,
+      "rot": 86,
+      "sx": 0.88,
+      "sy": 1,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": 375,
+      "z": -1325,
+      "rot": -4,
+      "sx": 0.91,
+      "sy": 0.8,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -850,
+      "z": -730,
+      "rot": 6,
+      "sx": 1.01,
+      "sy": 0.86,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "BladeSpire",
+      "x": -750,
+      "z": -850,
+      "rot": 96,
+      "sx": 0.98,
+      "sy": 0.86,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -990,
+      "z": -620,
+      "rot": 96,
+      "sx": 0.99,
+      "sy": 0.8,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "DiagridSail",
+      "x": -975,
+      "z": -705,
+      "rot": 6,
+      "sx": 0.86,
+      "sy": 0.92,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -835,
+      "z": -640,
+      "rot": 96,
+      "sx": 0.88,
+      "sy": 0.84,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "TwinCrown",
+      "x": -1010,
+      "z": -960,
+      "rot": 6,
+      "sx": 0.94,
+      "sy": 0.93,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": -750,
+      "z": -995,
+      "rot": 6,
+      "sx": 0.97,
+      "sy": 1.08,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -600,
+      "z": -760,
+      "rot": -174,
+      "sx": 0.86,
+      "sy": 0.91,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -610,
+      "z": -885,
+      "rot": 6,
+      "sx": 1.01,
+      "sy": 0.88,
+      "district": 2,
+      "billboard": true
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1010,
+      "z": -1090,
+      "rot": -174,
+      "sx": 0.91,
+      "sy": 0.9,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -600,
+      "z": -995,
+      "rot": 96,
+      "sx": 0.84,
+      "sy": 1,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -755,
+      "z": -1110,
+      "rot": 6,
+      "sx": 0.92,
+      "sy": 0.94,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1090,
+      "z": -595,
+      "rot": -174,
+      "sx": 0.9,
+      "sy": 0.79,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1235,
+      "z": -690,
+      "rot": 96,
+      "sx": 0.98,
+      "sy": 0.78,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1260,
+      "z": -940,
+      "rot": -84,
+      "sx": 0.98,
+      "sy": 1.02,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -465,
+      "z": -1015,
+      "rot": 6,
+      "sx": 1.01,
+      "sy": 0.98,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1150,
+      "z": -1085,
+      "rot": -84,
+      "sx": 0.94,
+      "sy": 0.97,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -460,
+      "z": -775,
+      "rot": -174,
+      "sx": 0.92,
+      "sy": 0.88,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "CurvedDrum",
+      "x": -1175,
+      "z": -1215,
+      "rot": 6,
+      "sx": 0.99,
+      "sy": 0.93,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "HexCore",
+      "x": -490,
+      "z": -1125,
+      "rot": 96,
+      "sx": 0.9,
+      "sy": 0.98,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -780,
+      "z": -1250,
+      "rot": 6,
+      "sx": 0.92,
+      "sy": 0.94,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": -1005,
+      "z": -1215,
+      "rot": 6,
+      "sx": 0.9,
+      "sy": 1.05,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "StepResidential",
+      "x": -375,
+      "z": -915,
+      "rot": 96,
+      "sx": 0.91,
+      "sy": 0.87,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1370,
+      "z": -690,
+      "rot": 6,
+      "sx": 0.88,
+      "sy": 0.79,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1395,
+      "z": -935,
+      "rot": 6,
+      "sx": 1.01,
+      "sy": 0.89,
+      "district": 2,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1275,
+      "z": -1185,
+      "rot": 96,
+      "sx": 1.01,
+      "sy": 0.86,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1360,
+      "z": -550,
+      "rot": -84,
+      "sx": 0.91,
+      "sy": 0.78,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": -355,
+      "z": -1035,
+      "rot": -174,
+      "sx": 1.02,
+      "sy": 0.8,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -390,
+      "z": -1135,
+      "rot": 96,
+      "sx": 0.96,
+      "sy": 0.91,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1420,
+      "z": -1045,
+      "rot": -174,
+      "sx": 0.87,
+      "sy": 0.98,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -530,
+      "z": -1260,
+      "rot": 6,
+      "sx": 0.85,
+      "sy": 0.85,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1530,
+      "z": -905,
+      "rot": 6,
+      "sx": 0.9,
+      "sy": 1.03,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "HexCore",
+      "x": -1315,
+      "z": -1325,
+      "rot": 6,
+      "sx": 0.86,
+      "sy": 1.1,
+      "district": 3,
+      "billboard": true
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1050,
+      "z": -1470,
+      "rot": 6,
+      "sx": 0.94,
+      "sy": 0.88,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -930,
+      "z": -1470,
+      "rot": 6,
+      "sx": 0.86,
+      "sy": 0.84,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "LowRisePlaza",
+      "x": -1520,
+      "z": -790,
+      "rot": 6,
+      "sx": 0.92,
+      "sy": 0.94,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "StepResidential",
+      "x": -1565,
+      "z": -1150,
+      "rot": 6,
+      "sx": 0.94,
+      "sy": 0.82,
+      "district": 3,
+      "billboard": false
+    },
+    {
+      "model": "MidRiseOffice",
+      "x": -1440,
+      "z": -1305,
+      "rot": -84,
+      "sx": 0.83,
+      "sy": 0.91,
+      "district": 3,
+      "billboard": false
+    }
+  ]
+}
