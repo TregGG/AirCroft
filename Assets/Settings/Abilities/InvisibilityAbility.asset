@@ -36,7 +36,7 @@ MonoBehaviour:
     ProjectileSpeed: 320
     ProjectileCount: 1
     SpreadDeg: 1.2
-    DurationSeconds: 7
+    DurationSeconds: 15
     SpeedMultiplier: 1
     TurnMultiplier: 1
     RollMultiplier: 1

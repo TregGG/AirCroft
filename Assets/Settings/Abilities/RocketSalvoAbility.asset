@@ -24,23 +24,23 @@ MonoBehaviour:
   _aimMode: 0
   _baseParams:
     CooldownSeconds: 0.35
-    MaxCharges: 3
-    ChargeRegenSeconds: 4.5
+    MaxCharges: 4
+    ChargeRegenSeconds: 3.5
     HeatPerUse: 0.08
     HeatCoolRate: 0.28
     OverheatPenaltySeconds: 2.5
     UltCost: 100
     UltPassivePerSecond: 4
     FireRatePerSecond: 8
-    Damage: 40
-    ProjectileSpeed: 240
+    Damage: 45
+    ProjectileSpeed: 400
     ProjectileCount: 2
-    SpreadDeg: 2.2
+    SpreadDeg: 0.35
     DurationSeconds: 3
     SpeedMultiplier: 1.5
     TurnMultiplier: 0.85
     RollMultiplier: 1.05
-    Range: 750
+    Range: 950
     HitRadius: 2.2
-    BlastRadius: 14
+    BlastRadius: 18
   _rocketPrefab: {fileID: 2779015021415505670, guid: 1042e074aee16e24fb4c1d8ee7677fb3, type: 3}

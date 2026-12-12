@@ -273,6 +273,9 @@ namespace AirCroft.Abilities
             if (IsSlotLockedByForm(slotIndex) || IsSlotRadarJammed(def))
                 return false;
 
+            if (def is PhaseBlinkAbilitySO && _aircraft != null && _aircraft.IsEmpShocked)
+                return false;
+
             if (GetCooldownRemainingSeconds(slotIndex) > 0.02f)
                 return false;
 
@@ -618,6 +621,9 @@ namespace AirCroft.Abilities
             uint tick)
         {
             if (IsSlotLockedByForm(slotIndex) || IsSlotRadarJammed(def))
+                return false;
+
+            if (def is PhaseBlinkAbilitySO && _aircraft != null && _aircraft.IsEmpShocked)
                 return false;
 
             if (tick < state.CooldownEndTick)

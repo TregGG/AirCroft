@@ -29,7 +29,12 @@ namespace AirCroft.Abilities
                     EffectiveParams.RollMultiplier,
                     currentTick + durationTicks);
 
-                Context.Aircraft.AddOrRefreshFlightModifier(boost);
+                bool isCobra = (Definition != null && Definition.AbilityId != null && Definition.AbilityId.ToLowerInvariant().Contains("cobra"))
+                               || EffectiveParams.SpeedMultiplier < 0.98f;
+                if (isCobra)
+                    Context.Aircraft.BeginCobraTurnServer(boost);
+                else
+                    Context.Aircraft.AddOrRefreshFlightModifier(boost);
             }
 
             protected override void OnClientPlayEffects(Vector3 origin, Vector3 direction)

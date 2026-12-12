@@ -21,6 +21,14 @@ namespace AirCroft.Abilities
 
         private sealed class Runtime : AbilityRuntimeBase
         {
+            public override bool CanActivateServer(uint currentTick, in AbilitySlotNetState netState)
+            {
+                // Disable Phase Blink while under EMP / Shock stun so stun cannot be bypassed or glitch speed recovery.
+                if (Context.Aircraft != null && Context.Aircraft.IsEmpShocked)
+                    return false;
+                return true;
+            }
+
             protected override void OnServerActivate(uint currentTick, Vector3 origin, Vector3 direction)
             {
                 PhaseBlinkAbilitySO def = Definition as PhaseBlinkAbilitySO;

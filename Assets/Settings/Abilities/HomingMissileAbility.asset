@@ -24,7 +24,7 @@ MonoBehaviour:
   _aimMode: 0
   _baseParams:
     CooldownSeconds: 1.2
-    MaxCharges: 2
+    MaxCharges: 4
     ChargeRegenSeconds: 6.5
     HeatPerUse: 0.08
     HeatCoolRate: 0.28

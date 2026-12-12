@@ -32,7 +32,7 @@ MonoBehaviour:
     UltCost: 100
     UltPassivePerSecond: 4
     FireRatePerSecond: 10
-    Damage: 15
+    Damage: 10
     ProjectileSpeed: 780
     ProjectileCount: 1
     SpreadDeg: 0.4

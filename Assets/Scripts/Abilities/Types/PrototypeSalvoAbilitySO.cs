@@ -32,19 +32,25 @@ namespace AirCroft.Abilities
 
                 int count = Mathf.Max(1, EffectiveParams.ProjectileCount);
                 float rocketSpeed = Mathf.Max(60f, EffectiveParams.ProjectileSpeed) + Mathf.Max(0f, shooter.CurrentState.Speed);
-                float spread = Mathf.Max(1f, EffectiveParams.SpreadDeg);
+                float spread = Mathf.Max(0f, EffectiveParams.SpreadDeg);
                 float range = Mathf.Max(150f, EffectiveParams.Range);
                 float lifetime = range / rocketSpeed;
 
                 Vector3 baseDir = direction.sqrMagnitude > 0.001f ? direction.normalized : shooter.transform.forward;
+                Vector3 right = shooter.transform.right;
+                Vector3 convergencePoint = origin + baseDir * Mathf.Min(280f, range * 0.5f);
 
                 for (int i = 0; i < count; i++)
                 {
-                    float yawOffset = count == 1 ? 0f : Mathf.Lerp(-spread, spread, i / (float)(count - 1));
-                    Vector3 shotDir = (Quaternion.AngleAxis(yawOffset, shooter.transform.up) * baseDir).normalized;
+                    float frac = count == 1 ? 0f : Mathf.Lerp(-1f, 1f, i / (float)(count - 1));
+                    Vector3 lateralOffset = right * (frac * 1.35f);
+                    Vector3 spawnPos = origin + lateralOffset + baseDir * 4.5f;
 
-                    // Lead spawn slightly ahead of the predicted aircraft position so fast jets don't clip their own rockets.
-                    Vector3 spawnPos = origin + shotDir * 4.5f;
+                    // Converge twin pylon rockets cleanly onto the pilot's crosshair with razor-tight accuracy.
+                    Vector3 aimVec = (convergencePoint - spawnPos).normalized;
+                    Vector3 shotDir = spread > 0.01f
+                        ? (Quaternion.AngleAxis(frac * spread, shooter.transform.up) * aimVec).normalized
+                        : aimVec;
                     Quaternion spawnRot = Quaternion.LookRotation(shotDir, shooter.transform.up);
 
                     NetworkObject nob = shooter.NetworkManager.GetPooledInstantiated(def._rocketPrefab, spawnPos, spawnRot, true);
@@ -53,15 +59,18 @@ namespace AirCroft.Abilities
                     NetworkRocketProjectile rocket = nob.GetComponent<NetworkRocketProjectile>();
                     if (rocket != null)
                     {
-                        rocket.InitializeServer(
-                            shotDir * rocketSpeed,
-                            shooter.Owner,
-                            shooter.OwnerId,
-                            shooter.PlayerName,
-                            def.AbilityId,
-                            EffectiveParams.Damage,
-                            EffectiveParams.BlastRadius,
-                            lifetime);
+                        rocket.InitializeServer(new RocketLaunchConfig
+                        {
+                            Velocity = shotDir * rocketSpeed,
+                            AttackerConnection = shooter.Owner,
+                            AttackerClientId = shooter.OwnerId,
+                            AttackerName = shooter.PlayerName,
+                            SourceAbilityId = def.AbilityId,
+                            Damage = EffectiveParams.Damage,
+                            BlastRadius = EffectiveParams.BlastRadius,
+                            MaxLifetimeSeconds = lifetime,
+                            ProximityRadiusOverride = 5.5f
+                        });
                     }
                 }
             }

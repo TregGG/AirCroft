@@ -62,6 +62,17 @@ namespace AirCroft.Aircraft
                 aimDirection = Vector3.Slerp(aimDirection, toCenter, returnBlend).normalized;
             }
 
+            // Soft upper altitude ceiling pitch-level guard (gently eases upward aim level approaching MaxAltitude).
+            float maxAlt = stats.MaxAltitude > 100f ? stats.MaxAltitude : 2000f;
+            float softCeilStart = maxAlt - 120f;
+            if (state.Position.y > softCeilStart && aimDirection.y > 0f)
+            {
+                float ceilT = Mathf.Clamp01((state.Position.y - softCeilStart) / 120f);
+                Vector3 levelAim = new Vector3(aimDirection.x, 0f, aimDirection.z);
+                if (levelAim.sqrMagnitude > 0.0001f)
+                    aimDirection = Vector3.Slerp(aimDirection, levelAim.normalized, ceilT).normalized;
+            }
+
             // 2. Smoothly damped pitch/yaw steering toward cursor aim direction.
             float effectiveTurnSpeed = maxTurnSpeedDeg * turnMult;
             float angleToAim = Vector3.Angle(forward, aimDirection);
@@ -173,6 +184,21 @@ namespace AirCroft.Aircraft
             {
                 // Deep emergency safety net beneath the ocean floor.
                 state.Position.y = -30f;
+            }
+
+            // 7. Hard upper operational ceiling (2 km default) so aircraft cannot climb into orbit.
+            if (state.Position.y > maxAlt)
+            {
+                state.Position.y = maxAlt;
+                if (newForward.y > 0f)
+                {
+                    Vector3 flatForward = new Vector3(newForward.x, 0f, newForward.z);
+                    if (flatForward.sqrMagnitude > 0.0001f)
+                    {
+                        Quaternion levelDelta = Quaternion.FromToRotation(newForward, flatForward.normalized);
+                        state.Rotation = Quaternion.Normalize(levelDelta * state.Rotation);
+                    }
+                }
             }
 
             return state;

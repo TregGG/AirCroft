@@ -32,19 +32,19 @@ MonoBehaviour:
     OverheatPenaltySeconds: 2.5
     UltCost: 100
     UltPassivePerSecond: 8
-    FireRatePerSecond: 4.5
-    Damage: 7
+    FireRatePerSecond: 3
+    Damage: 4
     ProjectileSpeed: 950
     ProjectileCount: 2
     SpreadDeg: 1.2
-    DurationSeconds: 8.5
+    DurationSeconds: 6.5
     SpeedMultiplier: 1
     TurnMultiplier: 1
     RollMultiplier: 1
     Range: 800
-    HitRadius: 3.8
+    HitRadius: 2.4
     BlastRadius: 14
   _wingmanPrefab: {fileID: 9147991297632383302, guid: 476b607d5f71da9479d6fa5cd3bd02a4, type: 3}
   _formationOffsetLeft: {x: -18, y: 2.5, z: -9}
   _formationOffsetRight: {x: 18, y: 2.5, z: -9}
-  _fireConeHalfAngleDeg: 65
+  _fireConeHalfAngleDeg: 50

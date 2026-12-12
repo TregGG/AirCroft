@@ -106,6 +106,7 @@ namespace AirCroft.Aircraft
 
         public bool IsStealthed => _loadout != null && _loadout.IsStealthed;
         public bool IsKamikazeActive => _loadout != null && _loadout.IsKamikazeActive;
+        public bool IsEmpShocked => HasFlightModifier("emp_shock");
         public float StealthRemainingSeconds => _loadout != null ? _loadout.StealthRemainingSeconds : 0f;
         public float KamikazeRemainingSeconds => _loadout != null ? _loadout.KamikazeRemainingSeconds : 0f;
 
@@ -125,6 +126,7 @@ namespace AirCroft.Aircraft
         private bool _announcedJoin;
         private int _appliedVisualMode = -1;
         private bool _appliedHiddenState;
+        private float _cobraSavedSpeed = -1f;
 
         private static Material s_cachedStealthMat;
         private static Material s_cachedKamikazeMat;
@@ -519,7 +521,8 @@ namespace AirCroft.Aircraft
         {
             _state.Position = position;
             _state.Rotation = Quaternion.Normalize(rotation);
-            if (speedOverride > 0f)
+            bool hasSpeedOverride = speedOverride > 0f;
+            if (hasSpeedOverride)
                 _state.Speed = speedOverride;
             if (clearAngularVelocity)
                 _state.AngularVelocity = Vector3.zero;
@@ -527,17 +530,18 @@ namespace AirCroft.Aircraft
             CurrentAimDirection = _state.Rotation * Vector3.forward;
             ApplyStateToTransform();
             ClearTrails();
-            TeleportObserversRpc(_state.Position, _state.Rotation, _state.Speed, clearAngularVelocity);
+            TeleportObserversRpc(_state.Position, _state.Rotation, _state.Speed, hasSpeedOverride, clearAngularVelocity);
         }
 
         [ObserversRpc]
-        private void TeleportObserversRpc(Vector3 position, Quaternion rotation, float speed, bool clearAngularVelocity)
+        private void TeleportObserversRpc(Vector3 position, Quaternion rotation, float speed, bool hasSpeedOverride, bool clearAngularVelocity)
         {
             if (!IsServerStarted)
             {
                 _state.Position = position;
                 _state.Rotation = Quaternion.Normalize(rotation);
-                _state.Speed = speed;
+                if (hasSpeedOverride)
+                    _state.Speed = speed;
                 if (clearAngularVelocity)
                     _state.AngularVelocity = Vector3.zero;
                 CurrentAimDirection = _state.Rotation * Vector3.forward;
@@ -663,8 +667,24 @@ namespace AirCroft.Aircraft
         public void ServerRespawnAt(Vector3 position, Quaternion rotation)
         {
             _flightModifiers.Clear();
+            _cobraSavedSpeed = -1f;
             ApplyRespawnFlightState(position, rotation);
             ResetFlightStateObserversRpc(position, rotation);
+        }
+
+        /// <summary>
+        /// Activates Cobra Snap-Turn while remembering the pilot's pre-turn airspeed so original
+        /// speed is cleanly restored the instant the snap-turn completes.
+        /// </summary>
+        [Server]
+        public void BeginCobraTurnServer(FlightModifier modifier)
+        {
+            if (!IsEmpShocked && _cobraSavedSpeed < 0f)
+            {
+                float minSpd = _stats != null ? _stats.MinSpeed : 28f;
+                _cobraSavedSpeed = Mathf.Max(_state.Speed, minSpd);
+            }
+            AddOrRefreshFlightModifier(modifier);
         }
 
         [ObserversRpc]
@@ -739,21 +759,35 @@ namespace AirCroft.Aircraft
 
         private void PruneExpiredModifiers(uint currentTick)
         {
+            uint checkTick = currentTick > 0 ? currentTick : (TimeManager != null ? TimeManager.Tick : 0);
+            bool cobraExpired = false;
             for (int i = _flightModifiers.Count - 1; i >= 0; i--)
             {
-                uint expire = _flightModifiers[i].ExpireTick;
-                if (expire != 0 && currentTick >= expire)
+                FlightModifier mod = _flightModifiers[i];
+                if (mod.ExpireTick != 0 && checkTick >= mod.ExpireTick)
+                {
+                    if (mod.Id == "tactical_boost" && _cobraSavedSpeed > 0f)
+                        cobraExpired = true;
                     _flightModifiers.RemoveAt(i);
+                }
+            }
+
+            if (cobraExpired)
+            {
+                if (!IsEmpShocked)
+                    _state.Speed = Mathf.Max(_state.Speed, _cobraSavedSpeed);
+                _cobraSavedSpeed = -1f;
             }
         }
 
         private FlightModifier GetCombinedModifier(uint currentTick)
         {
+            uint checkTick = currentTick > 0 ? currentTick : (TimeManager != null ? TimeManager.Tick : 0);
             FlightModifier combined = FlightModifier.Identity;
             for (int i = 0; i < _flightModifiers.Count; i++)
             {
                 FlightModifier mod = _flightModifiers[i];
-                if (mod.ExpireTick != 0 && currentTick >= mod.ExpireTick)
+                if (mod.ExpireTick != 0 && checkTick >= mod.ExpireTick)
                     continue;
 
                 combined.SpeedMultiplier *= mod.SpeedMultiplier > 0f ? mod.SpeedMultiplier : 1f;

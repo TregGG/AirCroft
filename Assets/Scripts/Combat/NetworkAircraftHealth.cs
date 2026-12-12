@@ -111,13 +111,12 @@ namespace AirCroft.Combat
             if (info.AttackerClientId == OwnerId)
                 return;
 
-            if (_aircraft != null && _aircraft.IsKamikazeActive)
-                return;
-
             if (TimeManager != null && TimeManager.Tick < _spawnProtectionEndTick.Value)
                 return;
 
             float dmgMultiplier = NetworkHackingDrone.GetIncomingDamageMultiplier(_aircraft);
+            if (_aircraft != null && _aircraft.IsKamikazeActive)
+                dmgMultiplier *= 0.40f; // 60% incoming damage reduction while in Kamikaze form.
             float effectiveAmount = info.Amount * dmgMultiplier;
             float newHealth = Mathf.Max(0f, _currentHealth.Value - effectiveAmount);
             _currentHealth.Value = newHealth;

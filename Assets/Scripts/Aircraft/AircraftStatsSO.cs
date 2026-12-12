@@ -87,6 +87,10 @@ namespace AirCroft.Aircraft
         [Tooltip("Minimum altitude when EnforceMinAltitudeFloor is enabled.")]
         public float MinAltitude = 4f;
 
+        [Tooltip("Maximum operational flight ceiling (units/meters, e.g. 2000 = 2 km).")]
+        [Min(100f)]
+        public float MaxAltitude = 2000f;
+
         [Tooltip("Enable server-authoritative crash explosions when colliding with buildings, islands, bridges, or water.")]
         public bool EnableEnvironmentCollision = true;
 

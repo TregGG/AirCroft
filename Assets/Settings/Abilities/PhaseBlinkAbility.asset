@@ -23,7 +23,7 @@ MonoBehaviour:
   _hardpointType: 2
   _aimMode: 1
   _baseParams:
-    CooldownSeconds: 8.5
+    CooldownSeconds: 4
     MaxCharges: 1
     ChargeRegenSeconds: 4
     HeatPerUse: 0.08
