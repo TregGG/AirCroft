@@ -29,7 +29,11 @@ MonoBehaviour:
   AutoRollSpeedDeg: 75
   ManualRollSpeedDeg: 165
   ManualRollOverrideCooldown: 0.35
+  EnforceMinAltitudeFloor: 0
   MinAltitude: 4
+  EnableEnvironmentCollision: 1
+  EnvironmentCollisionRadius: 2.6
+  CrashKillCreditWindowSeconds: 6
   MaxHealth: 100
   RespawnDelaySeconds: 3.5
   SpawnProtectionSeconds: 2

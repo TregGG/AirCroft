@@ -155,8 +155,8 @@ namespace AirCroft.Aircraft
             Vector3 newForward = state.Rotation * Vector3.forward;
             state.Position += newForward * (state.Speed * dt);
 
-            // 6. Soft floor guard for Step 1 test arena so planes don't clip underground.
-            if (state.Position.y < stats.MinAltitude)
+            // 6. Optional soft floor guard (disabled in Victoria Bay so diving into water/land crashes cleanly).
+            if (stats.EnforceMinAltitudeFloor && state.Position.y < stats.MinAltitude)
             {
                 state.Position.y = stats.MinAltitude;
                 if (newForward.y < 0f)
@@ -168,6 +168,11 @@ namespace AirCroft.Aircraft
                         state.Rotation = Quaternion.Normalize(levelDelta * state.Rotation);
                     }
                 }
+            }
+            else if (state.Position.y < -30f)
+            {
+                // Deep emergency safety net beneath the ocean floor.
+                state.Position.y = -30f;
             }
 
             return state;

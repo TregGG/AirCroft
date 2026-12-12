@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AirCroft.Combat;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -55,6 +56,8 @@ namespace AirCroft.Abilities
         private float _stopMovingAt;
         private float _destroyAt;
         private bool _headHidden;
+        private bool _collideWithEnvironment;
+        private Color _boltImpactColor = new Color(1f, 0.82f, 0.25f);
         private Renderer _headRenderer;
         private TrailRenderer _trailRenderer;
         private readonly List<Material> _ownedMaterials = new List<Material>(4);
@@ -467,6 +470,17 @@ namespace AirCroft.Abilities
             EmitVisorFx(HudVisorFxKind.WeaponKick, origin, color, 34f);
             Vector3 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
             float len = Mathf.Clamp(range, 30f, 900f);
+
+            // Clamp railgun beam cleanly at the first solid map obstacle and spark on the wall!
+            bool hitWall = Physics.Raycast(origin, dir, out RaycastHit envHit, len, AirCroftLayers.EnvironmentMask, QueryTriggerInteraction.Ignore);
+            if (hitWall)
+            {
+                len = Mathf.Max(2f, envHit.distance);
+                Vector3 impactPt = envHit.point + envHit.normal * 0.45f;
+                Quaternion wallRot = Quaternion.LookRotation(envHit.normal, Vector3.up);
+                SpawnAnimatedShockwaveRing(impactPt, wallRot, 1.0f, 14f, 0.34f, color * 4.4f);
+                SpawnSparkBurst(impactPt, color, 22, 34f, 0.42f, 0.55f, gravity: 0.25f);
+            }
 
             // 1. Blinding decaying HDR LineRenderer rail beam
             GameObject beamGo = new GameObject("RailgunPlasmaBeamFX");
@@ -1118,6 +1132,8 @@ namespace AirCroft.Abilities
             LocalVisualEffectRunner runner = go.AddComponent<LocalVisualEffectRunner>();
             runner._headRenderer = runner.ApplyUnlitColor(go, color);
             runner._velocity = go.transform.forward * speed;
+            runner._collideWithEnvironment = true;
+            runner._boltImpactColor = color;
             runner._startTime = Time.time;
             runner._stopMovingAt = Time.time + flightLifetime;
             runner._destroyAt = runner._stopMovingAt + Mathf.Max(0f, tailFadeTime);
@@ -1221,7 +1237,25 @@ namespace AirCroft.Abilities
             }
 
             if (_velocity.sqrMagnitude > 0.001f)
-                transform.position += _velocity * Time.deltaTime;
+            {
+                Vector3 step = _velocity * Time.deltaTime;
+                if (_collideWithEnvironment)
+                {
+                    float dist = step.magnitude;
+                    if (dist > 0.001f && Physics.Raycast(transform.position, step / dist, out RaycastHit envHit, dist, AirCroftLayers.EnvironmentMask, QueryTriggerInteraction.Ignore))
+                    {
+                        transform.position = envHit.point;
+                        _headHidden = true;
+                        _velocity = Vector3.zero;
+                        _stopMovingAt = now;
+                        if (_headRenderer != null) _headRenderer.enabled = false;
+                        if (_trailRenderer != null) _trailRenderer.emitting = false;
+                        SpawnSparkBurst(envHit.point + envHit.normal * 0.35f, _boltImpactColor, 6, 16f, 0.22f, 0.32f, gravity: 0.35f);
+                        return;
+                    }
+                }
+                transform.position += step;
+            }
 
             if (_scaleRate > 0.001f)
                 transform.localScale += Vector3.one * (_scaleRate * Time.deltaTime);

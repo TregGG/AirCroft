@@ -22,9 +22,15 @@ namespace AirCroft.Combat
         private readonly SyncVar<int> _kills = new SyncVar<int>();
         private readonly SyncVar<int> _deaths = new SyncVar<int>();
         private readonly SyncVar<string> _lastAttackerName = new SyncVar<string>();
+        private readonly SyncVar<bool> _suppressDefaultDeathVfx = new SyncVar<bool>();
 
         private NetworkAircraft _aircraft;
         private Collider _hitbox;
+        private FishNet.Connection.NetworkConnection _recentAttackerConnection;
+        private int _recentAttackerClientId = -1;
+        private string _recentAttackerName;
+        private string _recentAttackerAbilityId;
+        private uint _recentAttackerTick;
 
         public float CurrentHealth => _currentHealth.Value;
         public float MaxHealth => _aircraft != null && _aircraft.Stats != null ? _aircraft.Stats.MaxHealth : 100f;
@@ -72,8 +78,10 @@ namespace AirCroft.Combat
         {
             base.OnStartServer();
             _currentHealth.Value = MaxHealth;
+            _suppressDefaultDeathVfx.Value = false;
             _isAlive.Value = true;
             _lastAttackerName.Value = string.Empty;
+            ClearRecentAttacker();
             GrantSpawnProtectionServer();
             ApplyAliveVisuals(true);
         }
@@ -114,11 +122,124 @@ namespace AirCroft.Combat
             float newHealth = Mathf.Max(0f, _currentHealth.Value - effectiveAmount);
             _currentHealth.Value = newHealth;
 
+            RecordRecentAttacker(info);
+
             bool isKill = newHealth <= 0f;
             NotifyAttackerHit(info, isKill);
 
             if (isKill)
                 HandleDeathServer(info);
+        }
+
+        /// <summary>
+        /// Server-authoritative terrain/building/ocean crash death.
+        /// Awards kill credit to the last enemy attacker if damaged within CrashKillCreditWindowSeconds.
+        /// </summary>
+        [Server]
+        public void KillByEnvironmentServer(Vector3 impactPoint, string causeLabel = "TERRAIN IMPACT", bool spawnDefaultExplosion = true)
+        {
+            if (!_isAlive.Value)
+                return;
+
+            _currentHealth.Value = 0f;
+            _suppressDefaultDeathVfx.Value = true;
+
+            float creditWindow = _aircraft != null && _aircraft.Stats != null
+                ? Mathf.Max(0f, _aircraft.Stats.CrashKillCreditWindowSeconds)
+                : 6f;
+
+            bool hasRecentAttacker = false;
+            if (creditWindow > 0.01f && _recentAttackerClientId >= 0 && _recentAttackerClientId != OwnerId && TimeManager != null)
+            {
+                double elapsed = TimeManager.Tick >= _recentAttackerTick
+                    ? (TimeManager.Tick - _recentAttackerTick) * TimeManager.TickDelta
+                    : 0.0;
+                hasRecentAttacker = elapsed <= creditWindow;
+            }
+
+            if (hasRecentAttacker)
+            {
+                string killer = string.IsNullOrWhiteSpace(_recentAttackerName)
+                    ? $"Pilot-{_recentAttackerClientId}"
+                    : _recentAttackerName;
+
+                DamageInfo creditInfo = new DamageInfo
+                {
+                    Amount = MaxHealth,
+                    AttackerConnection = _recentAttackerConnection,
+                    AttackerClientId = _recentAttackerClientId,
+                    AttackerName = killer,
+                    SourceAbilityId = string.IsNullOrEmpty(_recentAttackerAbilityId)
+                        ? "TERRAIN CRASH"
+                        : _recentAttackerAbilityId,
+                    HitPoint = impactPoint,
+                    IsSplash = false
+                };
+
+                NotifyAttackerHit(creditInfo, isKill: true);
+
+                _isAlive.Value = false;
+                _deaths.Value++;
+                _lastAttackerName.Value = $"{killer} (TERRAIN)";
+
+                float delay = _aircraft != null && _aircraft.Stats != null ? _aircraft.Stats.RespawnDelaySeconds : 3.5f;
+                _respawnEndTick.Value = TimeManager.Tick + (uint)Mathf.Max(1, Mathf.CeilToInt(delay / (float)TimeManager.TickDelta));
+
+                NetworkMatchFeed feed = FindFirstObjectByType<NetworkMatchFeed>();
+                if (feed != null)
+                    feed.BroadcastSystemMessageServer($"{killer} forced {_aircraft.PlayerName} into terrain", NetworkMatchFeed.FeedCategory.Kill);
+            }
+            else
+            {
+                string reason = string.IsNullOrWhiteSpace(causeLabel) ? "TERRAIN IMPACT" : causeLabel;
+
+                _isAlive.Value = false;
+                _deaths.Value++;
+                _lastAttackerName.Value = reason;
+
+                float delay = _aircraft != null && _aircraft.Stats != null ? _aircraft.Stats.RespawnDelaySeconds : 3.5f;
+                _respawnEndTick.Value = TimeManager.Tick + (uint)Mathf.Max(1, Mathf.CeilToInt(delay / (float)TimeManager.TickDelta));
+
+                NetworkMatchFeed feed = FindFirstObjectByType<NetworkMatchFeed>();
+                if (feed != null)
+                {
+                    string msg = reason.Contains("KAMIKAZE")
+                        ? $"{_aircraft.PlayerName} detonated on terrain"
+                        : $"{_aircraft.PlayerName} crashed into Victoria Bay";
+                    feed.BroadcastSystemMessageServer(msg, NetworkMatchFeed.FeedCategory.Kill);
+                }
+            }
+
+            ClearRecentAttacker();
+            if (spawnDefaultExplosion)
+                PlayCrashExplosionObserversRpc(impactPoint);
+        }
+
+        [ObserversRpc]
+        private void PlayCrashExplosionObserversRpc(Vector3 impactPoint)
+        {
+            LocalVisualEffectRunner.SpawnExplosion(impactPoint, 30f, new Color(1f, 0.42f, 0.08f), withSmoke: true);
+        }
+
+        private void RecordRecentAttacker(in DamageInfo info)
+        {
+            if (info.AttackerClientId < 0 || info.AttackerClientId == OwnerId)
+                return;
+
+            _recentAttackerConnection = info.AttackerConnection;
+            _recentAttackerClientId = info.AttackerClientId;
+            _recentAttackerName = info.AttackerName;
+            _recentAttackerAbilityId = info.SourceAbilityId;
+            _recentAttackerTick = TimeManager != null ? TimeManager.Tick : 0;
+        }
+
+        private void ClearRecentAttacker()
+        {
+            _recentAttackerConnection = null;
+            _recentAttackerClientId = -1;
+            _recentAttackerName = string.Empty;
+            _recentAttackerAbilityId = string.Empty;
+            _recentAttackerTick = 0;
         }
 
         [Server]
@@ -188,6 +309,7 @@ namespace AirCroft.Combat
 
         private void HandleDeathServer(DamageInfo info)
         {
+            _suppressDefaultDeathVfx.Value = false;
             _isAlive.Value = false;
             _deaths.Value++;
 
@@ -213,6 +335,8 @@ namespace AirCroft.Combat
 
             _currentHealth.Value = MaxHealth;
             _lastAttackerName.Value = string.Empty;
+            ClearRecentAttacker();
+            _suppressDefaultDeathVfx.Value = false;
             _isAlive.Value = true;
             GrantSpawnProtectionServer();
         }
@@ -271,10 +395,14 @@ namespace AirCroft.Combat
         {
             ApplyAliveVisuals(next);
 
-            if (prev && !next && !asServer)
-                LocalVisualEffectRunner.SpawnExplosion(transform.position, 24f, new Color(1f, 0.42f, 0.1f), withSmoke: true);
-            else if (prev && !next && IsServerOnlyStarted())
-                LocalVisualEffectRunner.SpawnExplosion(transform.position, 24f, new Color(1f, 0.42f, 0.1f), withSmoke: true);
+            if (prev && !next)
+            {
+                if (_suppressDefaultDeathVfx.Value)
+                    return;
+
+                if (!asServer || IsServerOnlyStarted())
+                    LocalVisualEffectRunner.SpawnExplosion(transform.position, 24f, new Color(1f, 0.42f, 0.1f), withSmoke: true);
+            }
         }
 
         private bool IsServerOnlyStarted() => IsServerStarted && !IsClientStarted;

@@ -80,9 +80,23 @@ namespace AirCroft.Aircraft
         [Min(0f)]
         public float ManualRollOverrideCooldown = 0.35f;
 
-        [Header("Arena Bounds (Soft Guard)")]
-        [Tooltip("Minimum altitude above ground plane to prevent falling below the test floor.")]
+        [Header("Arena Bounds & Environment Collision")]
+        [Tooltip("If enabled, keeps aircraft above MinAltitude instead of colliding with water/ground.")]
+        public bool EnforceMinAltitudeFloor = false;
+
+        [Tooltip("Minimum altitude when EnforceMinAltitudeFloor is enabled.")]
         public float MinAltitude = 4f;
+
+        [Tooltip("Enable server-authoritative crash explosions when colliding with buildings, islands, bridges, or water.")]
+        public bool EnableEnvironmentCollision = true;
+
+        [Tooltip("Forgiving fuselage sphere-cast radius (units) for environment crash detection so tight canyon weaves feel fair.")]
+        [Range(0.8f, 6f)]
+        public float EnvironmentCollisionRadius = 2.6f;
+
+        [Tooltip("Seconds after taking enemy damage during which a terrain crash awards kill credit to the last attacker.")]
+        [Range(0f, 15f)]
+        public float CrashKillCreditWindowSeconds = 6f;
 
         [Header("Combat & Health")]
         [Min(1f)]

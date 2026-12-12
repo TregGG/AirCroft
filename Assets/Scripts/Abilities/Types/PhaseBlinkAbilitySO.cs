@@ -57,25 +57,12 @@ namespace AirCroft.Abilities
 
             private static float FindSafeBlinkDistance(Vector3 origin, Vector3 dir, float maxDist)
             {
-                RaycastHit[] hits = Physics.SphereCastAll(origin, 2.5f, dir, maxDist, ~0, QueryTriggerInteraction.Ignore);
-                float safeDist = maxDist;
+                // Query only solid Environment colliders so Phase Blink passes cleanly past aircraft/drones
+                // and always stops safely clear of buildings, bridges, islands, and ocean water.
+                if (Physics.SphereCast(origin, 2.8f, dir, out RaycastHit hit, maxDist, AirCroftLayers.EnvironmentMask, QueryTriggerInteraction.Ignore))
+                    return Mathf.Max(0f, hit.distance - 10f);
 
-                for (int i = 0; i < hits.Length; i++)
-                {
-                    RaycastHit h = hits[i];
-                    if (h.collider == null || h.distance <= 0.1f)
-                        continue;
-
-                    // Allow blinking cleanly past aircraft, missiles, and drones; stop only for static terrain/world walls.
-                    if (h.collider.GetComponentInParent<NetworkAircraft>() != null
-                        || h.collider.GetComponentInParent<IDamageable>() != null)
-                        continue;
-
-                    if (h.distance < safeDist)
-                        safeDist = Mathf.Max(0f, h.distance - 10f);
-                }
-
-                return safeDist;
+                return maxDist;
             }
         }
     }

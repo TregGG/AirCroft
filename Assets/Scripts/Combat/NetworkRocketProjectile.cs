@@ -52,6 +52,10 @@ namespace AirCroft.Combat
 
         [Header("Prefab Defaults")]
         [SerializeField] private float _proximityRadius = 3.5f;
+        [Tooltip("Tight hull radius used against Environment (buildings/bridges/ground) so missiles can thread narrow alleys without premature mid-air blasts.")]
+        [SerializeField] private float _environmentCollisionRadius = 0.75f;
+        [Tooltip("When enabled, actively homing missiles probe ahead and steer around Victoria Bay skyscrapers/terrain.")]
+        [SerializeField] private bool _enableObstacleAvoidance = true;
         [SerializeField] private Color _explosionColor = new Color(1f, 0.45f, 0.1f);
 
         private NetworkConnection _attackerConnection;
@@ -340,12 +344,30 @@ namespace AirCroft.Combat
             if (dist > 0.0001f)
             {
                 Vector3 dir = step / dist;
-                RaycastHit[] hits = Physics.SphereCastAll(transform.position, _activeProximityRadius, dir, dist, ~0, QueryTriggerInteraction.Ignore);
+                int envMask = AirCroftLayers.EnvironmentMask;
+                float envRadius = Mathf.Clamp(_environmentCollisionRadius, 0.25f, 2.0f);
+
                 float nearest = float.MaxValue;
                 bool hitSomething = false;
                 Vector3 hitPoint = transform.position + step;
                 NetworkAircraft directHitAc = null;
 
+                // 1. Tight hull swept check against solid map geometry (buildings, bridges, islands, ocean).
+                if (Physics.SphereCast(transform.position, envRadius, dir, out RaycastHit envHit, dist, envMask, QueryTriggerInteraction.Ignore))
+                {
+                    nearest = envHit.distance;
+                    hitPoint = envHit.distance > 0f ? envHit.point : transform.position;
+                    hitSomething = true;
+                }
+                else if (Physics.CheckSphere(transform.position, envRadius * 0.85f, envMask, QueryTriggerInteraction.Ignore))
+                {
+                    nearest = 0f;
+                    hitPoint = transform.position;
+                    hitSomething = true;
+                }
+
+                // 2. Proximity fuse swept check against enemy aircraft, drones, and holo-clones (non-environment layers).
+                RaycastHit[] hits = Physics.SphereCastAll(transform.position, _activeProximityRadius, dir, dist, ~envMask, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < hits.Length; i++)
                 {
                     RaycastHit h = hits[i];
@@ -467,9 +489,119 @@ namespace AirCroft.Combat
 
             Vector3 currentDir = vel / speed;
             Vector3 desiredDir = (aimPoint - transform.position).normalized;
-            float maxRad = _homingTurnRateDeg * Mathf.Deg2Rad * dt;
+            float effectiveTurnRateDeg = _homingTurnRateDeg;
+
+            if (_enableObstacleAvoidance)
+            {
+                desiredDir = ComputeBuildingAvoidanceDirectionServer(
+                    transform.position,
+                    currentDir,
+                    desiredDir,
+                    speed,
+                    distToTarget,
+                    ref effectiveTurnRateDeg);
+            }
+
+            float maxRad = effectiveTurnRateDeg * Mathf.Deg2Rad * dt;
             Vector3 nextDir = Vector3.RotateTowards(currentDir, desiredDir, maxRad, 0f);
             _velocity.Value = nextDir * speed;
+        }
+
+        /// <summary>
+        /// Probes ahead for Victoria Bay skyscrapers, bridges, islands, and water so homing missiles
+        /// actively curve around buildings while remaining physically dodgeable around sharp corners.
+        /// </summary>
+        [Server]
+        private static Vector3 ComputeBuildingAvoidanceDirectionServer(
+            Vector3 pos,
+            Vector3 currentDir,
+            Vector3 desiredDir,
+            float speed,
+            float distToTarget,
+            ref float effectiveTurnRateDeg)
+        {
+            int envMask = AirCroftLayers.EnvironmentMask;
+            float lookahead = Mathf.Clamp(speed * 0.45f, 34f, 108f);
+            float checkDist = Mathf.Min(lookahead, Mathf.Max(8f, distToTarget - 6f));
+            if (checkDist <= 8f)
+                return desiredDir;
+
+            const float probeRadius = 2.1f;
+            bool blockedAhead = Physics.SphereCast(pos, probeRadius, currentDir, out RaycastHit fwdHit, checkDist, envMask, QueryTriggerInteraction.Ignore);
+            bool blockedDesired = false;
+            RaycastHit desHit = default;
+
+            if (!blockedAhead)
+            {
+                float desiredCheckDist = Mathf.Min(checkDist * 0.85f, distToTarget - 6f);
+                if (desiredCheckDist > 8f)
+                    blockedDesired = Physics.SphereCast(pos, probeRadius * 0.9f, desiredDir, out desHit, desiredCheckDist, envMask, QueryTriggerInteraction.Ignore);
+            }
+
+            if (!blockedAhead && !blockedDesired)
+                return desiredDir;
+
+            RaycastHit activeHit = blockedAhead ? fwdHit : desHit;
+            Vector3 right = Vector3.Cross(Vector3.up, currentDir);
+            if (right.sqrMagnitude < 0.001f)
+                right = Vector3.Cross(Vector3.right, currentDir);
+            right.Normalize();
+            Vector3 up = Vector3.Cross(currentDir, right).normalized;
+
+            // Tangent slide along the struck facade + 10 radial escape rays (climbing over roofs & banking around towers).
+            Vector3 tangentSlide = Vector3.ProjectOnPlane(desiredDir, activeHit.normal);
+            if (tangentSlide.sqrMagnitude < 0.01f)
+                tangentSlide = Vector3.ProjectOnPlane(up, activeHit.normal);
+            tangentSlide = tangentSlide.sqrMagnitude > 0.001f ? tangentSlide.normalized : up;
+
+            Vector3[] candidates =
+            {
+                tangentSlide,
+                (currentDir + right * 0.65f).normalized,
+                (currentDir - right * 0.65f).normalized,
+                (currentDir + up * 0.60f).normalized,
+                (currentDir + up * 1.15f).normalized,
+                (currentDir + right * 1.30f).normalized,
+                (currentDir - right * 1.30f).normalized,
+                (currentDir + (up + right) * 0.72f).normalized,
+                (currentDir + (up - right) * 0.72f).normalized,
+                (currentDir + (-up * 0.45f + right * 0.85f)).normalized,
+                (currentDir + (-up * 0.45f - right * 0.85f)).normalized,
+            };
+
+            float probeDist = Mathf.Max(22f, checkDist * 0.92f);
+            Vector3 bestDir = tangentSlide;
+            float bestScore = float.NegativeInfinity;
+            bool lowAltitude = pos.y < 48f;
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                Vector3 cand = candidates[i];
+                bool candBlocked = Physics.SphereCast(pos, probeRadius * 0.85f, cand, out RaycastHit cHit, probeDist, envMask, QueryTriggerInteraction.Ignore);
+                float clearanceScore = candBlocked ? cHit.distance : (probeDist * 2.3f);
+                float targetAlignScore = Vector3.Dot(cand, desiredDir) * 34f;
+                float altitudeScore = lowAltitude ? (cand.y * 32f) : (cand.y * 5f);
+                float total = clearanceScore + targetAlignScore + altitudeScore;
+
+                if (total > bestScore)
+                {
+                    bestScore = total;
+                    bestDir = cand;
+                }
+            }
+
+            if (blockedAhead)
+            {
+                float urgency = Mathf.Clamp01(1.15f - (fwdHit.distance / Mathf.Max(1f, checkDist)));
+                effectiveTurnRateDeg *= Mathf.Lerp(1.05f, 1.48f, urgency);
+                return Vector3.Slerp(desiredDir, bestDir, Mathf.Lerp(0.55f, 1.0f, urgency)).normalized;
+            }
+            else
+            {
+                float urgency = Mathf.Clamp01(1.0f - (desHit.distance / Mathf.Max(1f, checkDist)));
+                effectiveTurnRateDeg *= Mathf.Lerp(1.0f, 1.25f, urgency);
+                return Vector3.Slerp(desiredDir, bestDir, Mathf.Lerp(0.42f, 0.85f, urgency)).normalized;
+            }
         }
 
         [Server]

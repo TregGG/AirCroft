@@ -443,6 +443,7 @@ namespace AirCroft.Aircraft
             if (IsServerStarted)
                 PruneExpiredModifiers(rd.GetTick());
 
+            Vector3 prevPosition = _state.Position;
             FlightModifier activeModifiers = GetCombinedModifier(rd.GetTick());
 
             _state = AircraftFlightMath.Step(
@@ -458,6 +459,56 @@ namespace AirCroft.Aircraft
                 activeModifiers);
 
             ApplyStateToTransform();
+
+            if (IsServerStarted && !state.ContainsReplayed())
+                CheckEnvironmentCollisionServer(prevPosition, _state.Position);
+        }
+
+        [Server]
+        private void CheckEnvironmentCollisionServer(Vector3 prevPos, Vector3 nextPos)
+        {
+            if (_stats == null || !_stats.EnableEnvironmentCollision || _health == null || !_health.IsAlive)
+                return;
+
+            float radius = Mathf.Clamp(_stats.EnvironmentCollisionRadius, 0.8f, 6f);
+            int envMask = AirCroftLayers.EnvironmentMask;
+            Vector3 delta = nextPos - prevPos;
+            float dist = delta.magnitude;
+
+            bool crashed = false;
+            Vector3 impactPoint = nextPos;
+
+            if (dist > 0.0001f)
+            {
+                if (Physics.SphereCast(prevPos, radius, delta / dist, out RaycastHit hit, dist, envMask, QueryTriggerInteraction.Ignore))
+                {
+                    crashed = true;
+                    impactPoint = hit.distance > 0.0001f ? hit.point : prevPos;
+                }
+            }
+
+            if (!crashed && Physics.CheckSphere(nextPos, radius * 0.85f, envMask, QueryTriggerInteraction.Ignore))
+            {
+                crashed = true;
+                impactPoint = nextPos;
+            }
+
+            if (!crashed)
+                return;
+
+            _state.Position = impactPoint;
+            ApplyStateToTransform();
+
+            if (IsKamikazeActive && _loadout != null)
+            {
+                // Slamming into a building/ground during Kamikaze detonates the massive Kamikaze AoE blast AND kills/respawns the pilot.
+                _loadout.DetonateKamikazeServer(null);
+                _health.KillByEnvironmentServer(impactPoint, "KAMIKAZE IMPACT", spawnDefaultExplosion: false);
+            }
+            else
+            {
+                _health.KillByEnvironmentServer(impactPoint, "TERRAIN IMPACT", spawnDefaultExplosion: true);
+            }
         }
 
         [Server]

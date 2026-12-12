@@ -198,9 +198,19 @@ namespace AirCroft.Combat
             _rotation.Value = Quaternion.Normalize(rot);
             _velocity.Value = vel;
 
-            Vector3 nextPos = transform.position + vel * dt;
+            Vector3 prevPos = transform.position;
+            Vector3 nextPos = prevPos + vel * dt;
             if (nextPos.y < 10f)
                 nextPos.y = 10f;
+
+            Vector3 stepDelta = nextPos - prevPos;
+            float stepDist = stepDelta.magnitude;
+            if (stepDist > 0.001f && Physics.SphereCast(prevPos, 2.2f, stepDelta / stepDist, out RaycastHit envHit, stepDist, AirCroftLayers.EnvironmentMask, QueryTriggerInteraction.Ignore))
+            {
+                transform.position = envHit.distance > 0f ? envHit.point : prevPos;
+                DestroyCloneServer(false);
+                return;
+            }
 
             transform.SetPositionAndRotation(nextPos, _rotation.Value);
         }
