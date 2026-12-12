@@ -23,9 +23,16 @@ namespace AirCroft.Aircraft
     {
         private const string PlumeMaterialResourcePath = "VFX/AirCroft_ThrusterPlume";
 
-        // Placed right inside the copper exhaust nozzle mouth so volumetric plasma engulfs the engine exits seamlessly
-        private static readonly Vector3 LeftNozzleLocal  = new Vector3(-0.23f, -0.39f, -3.72f);
-        private static readonly Vector3 RightNozzleLocal = new Vector3( 0.23f, -0.39f, -3.72f);
+        // Placed right inside the exhaust nozzle mouth so volumetric plasma engulfs the engine exits seamlessly
+        [Header("Twin Exhaust Nozzle Sockets (Local to VisualTarget)")]
+        [SerializeField] private Vector3 _leftNozzleLocal  = new Vector3(-0.23f, -0.39f, -3.72f);
+        [SerializeField] private Vector3 _rightNozzleLocal = new Vector3( 0.23f, -0.39f, -3.72f);
+
+        public void ConfigureNozzles(Vector3 leftLocal, Vector3 rightLocal)
+        {
+            _leftNozzleLocal = leftLocal;
+            _rightNozzleLocal = rightLocal;
+        }
 
         private static Mesh s_sharedPlumeMesh;
         private static Material s_cachedPlumeTemplate;
@@ -287,10 +294,10 @@ namespace AirCroft.Aircraft
             rootGo.transform.localRotation = Quaternion.identity;
             _plumeRoot = rootGo.transform;
 
-            _leftOuter  = CreateConeChild("LeftPlume_Outer",  _plumeRoot, LeftNozzleLocal,  _outerMat);
-            _leftInner  = CreateConeChild("LeftPlume_Inner",  _plumeRoot, LeftNozzleLocal,  _innerMat);
-            _rightOuter = CreateConeChild("RightPlume_Outer", _plumeRoot, RightNozzleLocal, _outerMat);
-            _rightInner = CreateConeChild("RightPlume_Inner", _plumeRoot, RightNozzleLocal, _innerMat);
+            _leftOuter  = CreateConeChild("LeftPlume_Outer",  _plumeRoot, _leftNozzleLocal,  _outerMat);
+            _leftInner  = CreateConeChild("LeftPlume_Inner",  _plumeRoot, _leftNozzleLocal,  _innerMat);
+            _rightOuter = CreateConeChild("RightPlume_Outer", _plumeRoot, _rightNozzleLocal, _outerMat);
+            _rightInner = CreateConeChild("RightPlume_Inner", _plumeRoot, _rightNozzleLocal, _innerMat);
         }
 
         private Transform CreateConeChild(string name, Transform parent, Vector3 localPos, Material mat)

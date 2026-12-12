@@ -590,6 +590,7 @@ GameObject:
   - component: {fileID: 4692156414437535899}
   - component: {fileID: 9065894805832629791}
   - component: {fileID: 7299025974207866289}
+  - component: {fileID: 6685092139414025444}
   m_Layer: 0
   m_Name: Aircraft
   m_TagString: Untagged
@@ -799,6 +800,20 @@ MonoBehaviour:
   _secondaryFireSlot: {fileID: 11400000, guid: 3e482d3381108784b87ce1a8924cd531, type: 2}
   _tacticalSlot: {fileID: 11400000, guid: 5b257f6da52ebd64b93e4d474b89a669, type: 2}
   _ultimateSlot: {fileID: 11400000, guid: 09a012476897d18408f36f1b5153d6d3, type: 2}
+--- !u!114 &6685092139414025444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2763027305325710527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efa555077b0ea32418e08dfe642f2f1f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Aircraft.AircraftThrusterVfx
+  _leftNozzleLocal: {x: -0.23, y: -0.39, z: -3.72}
+  _rightNozzleLocal: {x: 0.23, y: -0.39, z: -3.72}
 --- !u!1 &3515409352297444561
 GameObject:
   m_ObjectHideFlags: 0

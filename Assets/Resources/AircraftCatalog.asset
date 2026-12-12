@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dc164e43b8e7824cbae4c76c08b09ba, type: 3}
+  m_Name: AircraftCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Aircraft.AircraftCatalogSO
+  Jets:
+  - JetId: cyberjet
+    DisplayName: CYBERJET MK.I
+    Designation: ARASAKA // CRIMSON-GOLD
+    Description: Crimson titanium delta-wing frame with gilded solar canopy and twin
+      amber plasma thrusters.
+    AccentColor: {r: 1, g: 0.24, b: 0.36, a: 1}
+    SecondaryColor: {r: 0.99, g: 0.93, b: 0.04, a: 1}
+    Prefab: {fileID: 4059256986010817296, guid: b731d4cef329df34886f508e6bf3274f, type: 3}
+  - JetId: cyberjet_mk2
+    DisplayName: CYBERJET MK-II
+    Designation: MILITECH // CERAMIC-TEAL
+    Description: Pearl-ceramic air superiority frame with cyan optical canopy and
+      magenta afterburner exhaust.
+    AccentColor: {r: 0.18, g: 0.96, b: 1, a: 1}
+    SecondaryColor: {r: 1, g: 0.18, b: 0.62, a: 1}
+    Prefab: {fileID: 4059256986010817296, guid: 5615fdb03809c0e46a68e0694a0670b7, type: 3}
+  - JetId: stealth_wing
+    DisplayName: STEALTH WING
+    Designation: NETWATCH // OBSIDIAN-BLUE
+    Description: Low-profile faceted flying-wing silhouette finished in matte carbon
+      and electric cobalt trim.
+    AccentColor: {r: 0.3, g: 0.68, b: 1, a: 1}
+    SecondaryColor: {r: 0.18, g: 0.92, b: 1, a: 1}
+    Prefab: {fileID: 4059256986010817296, guid: 1059e9c5e124eaf45916db44332b6a72, type: 3}
