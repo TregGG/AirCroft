@@ -2396,7 +2396,7 @@ namespace AirCroft.UI
             bool radarJammed,
             NetworkHackingDrone activeHacker)
         {
-            const float edgeMargin = 44f;
+            const float edgeMargin = 52f;
 
             // Temporal Anchor marker
             if (_cachedLoadout != null && _cachedLoadout.HasActiveTemporalAnchor)
@@ -2520,8 +2520,8 @@ namespace AirCroft.UI
             float dist = Vector3.Distance(local.VisualTarget.position, worldPos);
             ProjectToPanel(cam, panel, panelSize, panelCenter, worldPos, edgeMargin, out Vector2 mPos, out bool onScreen, out Vector2 rawPos);
             float distFactor = Mathf.Clamp01(dist / 2500f);
-            float size = onScreen ? Mathf.Lerp(22f, 12f, distFactor) : 16f;
-            Color col = marked ? new Color(0.95f, 0.35f, 1f, 0.96f) : (isLocked ? Crimson : new Color(1f, 0.45f, 0.3f, 0.9f));
+            float size = onScreen ? Mathf.Lerp(32f, 20f, distFactor) : (isLocked ? 28f : 24f);
+            Color col = marked ? new Color(1f, 0.32f, 1f, 1f) : (isLocked ? Crimson : new Color(1f, 0.32f, 0.22f, 1f));
 
             bool showRangeGauge = false;
             bool weaponInRange = false;
@@ -2552,11 +2552,21 @@ namespace AirCroft.UI
             });
 
             string labelTitle = bonusPct > 0 ? $"{targetName} [+{bonusPct}%]" : targetName;
-            PlaceVisorLabel(mPos + new Vector2(0f, -(size * 0.5f + 16f)), labelTitle, col, 180f);
+            Vector2 labelAnchor = mPos;
+            if (!onScreen)
+            {
+                labelAnchor.x = Mathf.Clamp(labelAnchor.x, 96f, Mathf.Max(96f, panelSize.x - 96f));
+                labelAnchor.y = Mathf.Clamp(labelAnchor.y, 34f, Mathf.Max(34f, panelSize.y - 34f));
+            }
+            float topOffset = onScreen ? (size * 0.5f + (isLocked ? 26f : 20f)) : (size * 0.5f + 16f);
+            float botOffset = onScreen ? (size * 0.5f + (showRangeGauge ? 29f : 24f)) : (size * 0.5f + 16f);
+            Color distColor = dist <= 700f ? Yellow : new Color(0.95f, 0.97f, 1f, 0.98f);
+
+            PlaceVisorLabel(labelAnchor + new Vector2(0f, -topOffset), labelTitle, col, 210f);
             if (isLocked && onScreen && showRangeGauge)
-                PlaceVisorLabel(mPos + new Vector2(0f, size * 0.5f + 22f), lockRangeText, lockRangeColor, 240f);
+                PlaceVisorLabel(labelAnchor + new Vector2(0f, botOffset), lockRangeText, lockRangeColor, 260f);
             else
-                PlaceVisorLabel(mPos + new Vector2(0f, size * 0.5f + 18f), $"{Mathf.RoundToInt(dist)}m", Muted, 90f);
+                PlaceVisorLabel(labelAnchor + new Vector2(0f, botOffset), $"{Mathf.RoundToInt(dist)}m", distColor, 110f);
 
             if (isLocked && onScreen && dist <= leadRange)
             {

@@ -1506,10 +1506,13 @@
 /* World-space HUD floating labels (non-blocking) */
 .visor-label {
     position: absolute;
-    font-size: 11px;
+    font-size: 13px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
     -unity-text-align: middle-center;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+    -unity-text-outline-width: 1.4px;
+    -unity-text-outline-color: rgba(5, 3, 10, 0.96);
+    text-shadow: 0px 1px 4px rgba(0, 0, 0, 0.98);
+    letter-spacing: 0.4px;
 }
 
 /* Custom sleek CP2077 crimson-cyan dark scrollbars */

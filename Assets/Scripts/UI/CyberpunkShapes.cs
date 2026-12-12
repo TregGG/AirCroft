@@ -1117,10 +1117,28 @@ namespace AirCroft.UI
         private void DrawDiamondMarker(Painter2D p, DiamondMarker m, Vector2 center)
         {
             float half = m.Size * 0.5f;
+            Color darkHalo = new Color(0.03f, 0.02f, 0.06f, 0.92f);
+
             if (m.OnScreen)
             {
+                float strokeW = m.LockedStyle ? 3.2f : 2.5f;
+
+                // Subtle dark translucent fill + crisp outer contrast halo so markers pop on bright day sky and neon towers alike
+                p.BeginPath();
+                p.MoveTo(m.ScreenPos + new Vector2(0f, -half));
+                p.LineTo(m.ScreenPos + new Vector2(half, 0f));
+                p.LineTo(m.ScreenPos + new Vector2(0f, half));
+                p.LineTo(m.ScreenPos + new Vector2(-half, 0f));
+                p.ClosePath();
+                p.fillColor = new Color(0.04f, 0.02f, 0.07f, m.LockedStyle ? 0.42f : 0.32f);
+                p.Fill();
+                p.strokeColor = darkHalo;
+                p.lineWidth = strokeW + 3.2f;
+                p.Stroke();
+
+                // Bright neon diamond
                 p.strokeColor = m.Color;
-                p.lineWidth = m.LockedStyle ? 2f : 1.5f;
+                p.lineWidth = strokeW;
                 p.BeginPath();
                 p.MoveTo(m.ScreenPos + new Vector2(0f, -half));
                 p.LineTo(m.ScreenPos + new Vector2(half, 0f));
@@ -1129,13 +1147,75 @@ namespace AirCroft.UI
                 p.ClosePath();
                 p.Stroke();
 
+                // High-contrast center pip + outer vertex ticks for hostile aircraft / clones
+                if (m.ShowHealthBar)
+                {
+                    float tickLen = m.LockedStyle ? 5.5f : 4.5f;
+                    p.strokeColor = darkHalo;
+                    p.lineWidth = 4.2f;
+                    p.BeginPath();
+                    p.MoveTo(m.ScreenPos + new Vector2(0f, -half - 1.5f));
+                    p.LineTo(m.ScreenPos + new Vector2(0f, -half - 1.5f - tickLen));
+                    p.MoveTo(m.ScreenPos + new Vector2(0f, half + 1.5f));
+                    p.LineTo(m.ScreenPos + new Vector2(0f, half + 1.5f + tickLen));
+                    p.MoveTo(m.ScreenPos + new Vector2(-half - 1.5f, 0f));
+                    p.LineTo(m.ScreenPos + new Vector2(-half - 1.5f - tickLen, 0f));
+                    p.MoveTo(m.ScreenPos + new Vector2(half + 1.5f, 0f));
+                    p.LineTo(m.ScreenPos + new Vector2(half + 1.5f + tickLen, 0f));
+                    p.Stroke();
+
+                    p.strokeColor = m.Color;
+                    p.lineWidth = 2.0f;
+                    p.BeginPath();
+                    p.MoveTo(m.ScreenPos + new Vector2(0f, -half - 1.5f));
+                    p.LineTo(m.ScreenPos + new Vector2(0f, -half - 1.5f - tickLen));
+                    p.MoveTo(m.ScreenPos + new Vector2(0f, half + 1.5f));
+                    p.LineTo(m.ScreenPos + new Vector2(0f, half + 1.5f + tickLen));
+                    p.MoveTo(m.ScreenPos + new Vector2(-half - 1.5f, 0f));
+                    p.LineTo(m.ScreenPos + new Vector2(-half - 1.5f - tickLen, 0f));
+                    p.MoveTo(m.ScreenPos + new Vector2(half + 1.5f, 0f));
+                    p.LineTo(m.ScreenPos + new Vector2(half + 1.5f + tickLen, 0f));
+                    p.Stroke();
+
+                    p.BeginPath();
+                    p.Arc(m.ScreenPos, 3.6f, 0f, 360f);
+                    p.ClosePath();
+                    p.fillColor = darkHalo;
+                    p.Fill();
+
+                    p.BeginPath();
+                    p.Arc(m.ScreenPos, 2.2f, 0f, 360f);
+                    p.ClosePath();
+                    p.fillColor = new Color(1f, 0.96f, 0.92f, 0.98f);
+                    p.Fill();
+                }
+
                 if (m.DrawLockBrackets)
                 {
-                    float bHalf = half + 9f;
-                    float leg = Mathf.Max(6f, bHalf * 0.45f);
+                    float bHalf = half + 10f;
+                    float leg = Mathf.Max(8f, bHalf * 0.48f);
                     Color bracketCol = LocalRadarJammed ? Yellow : (m.LockedStyle ? Crimson : m.Color);
+
+                    // Dark contrast halo behind lock brackets
+                    p.strokeColor = darkHalo;
+                    p.lineWidth = 5.4f;
+                    p.BeginPath();
+                    p.MoveTo(m.ScreenPos + new Vector2(-bHalf, -bHalf + leg));
+                    p.LineTo(m.ScreenPos + new Vector2(-bHalf, -bHalf));
+                    p.LineTo(m.ScreenPos + new Vector2(-bHalf + leg, -bHalf));
+                    p.MoveTo(m.ScreenPos + new Vector2(bHalf - leg, -bHalf));
+                    p.LineTo(m.ScreenPos + new Vector2(bHalf, -bHalf));
+                    p.LineTo(m.ScreenPos + new Vector2(bHalf, -bHalf + leg));
+                    p.MoveTo(m.ScreenPos + new Vector2(-bHalf, bHalf - leg));
+                    p.LineTo(m.ScreenPos + new Vector2(-bHalf, bHalf));
+                    p.LineTo(m.ScreenPos + new Vector2(-bHalf + leg, bHalf));
+                    p.MoveTo(m.ScreenPos + new Vector2(bHalf - leg, bHalf));
+                    p.LineTo(m.ScreenPos + new Vector2(bHalf, bHalf));
+                    p.LineTo(m.ScreenPos + new Vector2(bHalf, bHalf - leg));
+                    p.Stroke();
+
                     p.strokeColor = bracketCol;
-                    p.lineWidth = 2.2f;
+                    p.lineWidth = 2.8f;
                     p.BeginPath();
                     // Top-left
                     p.MoveTo(m.ScreenPos + new Vector2(-bHalf, -bHalf + leg));
@@ -1157,30 +1237,30 @@ namespace AirCroft.UI
 
                     if (m.LockedStyle)
                     {
-                        Color readyGreen = new Color(0.18f, 0.9f, 0.62f, 0.92f);
+                        Color readyGreen = new Color(0.18f, 0.96f, 0.65f, 0.98f);
                         Color spinCol = LocalRadarJammed
                             ? Yellow
                             : (m.ShowRangeGauge
-                                ? (m.WeaponInRange ? readyGreen : (m.WeaponOffBore ? Yellow : new Color(Crimson.r, Crimson.g, Crimson.b, 0.55f)))
-                                : new Color(Cyan.r, Cyan.g, Cyan.b, 0.65f));
-                        DrawRotatedBrackets(p, m.ScreenPos, bHalf + 7f, LockSpinDegrees, spinCol);
+                                ? (m.WeaponInRange ? readyGreen : (m.WeaponOffBore ? Yellow : new Color(Crimson.r, Crimson.g, Crimson.b, 0.82f)))
+                                : new Color(Cyan.r, Cyan.g, Cyan.b, 0.85f));
+                        DrawRotatedBrackets(p, m.ScreenPos, bHalf + 8f, LockSpinDegrees, spinCol);
 
                         // Vertical lock-range gauge on right side of locked target bracket
                         if (m.ShowRangeGauge && !LocalRadarJammed)
                         {
-                            float gx = m.ScreenPos.x + bHalf + 11f;
+                            float gx = m.ScreenPos.x + bHalf + 12f;
                             float gyTop = m.ScreenPos.y - bHalf;
                             float gyBot = m.ScreenPos.y + bHalf;
                             float gHeight = gyBot - gyTop;
                             float fill01 = Mathf.Clamp01(m.RangeProximity01);
-                            Color gaugeCol = m.WeaponInRange ? readyGreen : (m.WeaponOffBore ? Yellow : new Color(1f, 0.35f, 0.25f, 0.85f));
+                            Color gaugeCol = m.WeaponInRange ? readyGreen : (m.WeaponOffBore ? Yellow : new Color(1f, 0.35f, 0.25f, 0.95f));
 
                             // Track
                             p.BeginPath();
                             p.MoveTo(new Vector2(gx, gyTop));
                             p.LineTo(new Vector2(gx, gyBot));
-                            p.strokeColor = new Color(0.08f, 0.12f, 0.18f, 0.85f);
-                            p.lineWidth = 4f;
+                            p.strokeColor = new Color(0.05f, 0.06f, 0.1f, 0.92f);
+                            p.lineWidth = 5.5f;
                             p.Stroke();
 
                             // Fill from bottom up (fuller = deeper inside weapon range)
@@ -1190,18 +1270,18 @@ namespace AirCroft.UI
                                 p.MoveTo(new Vector2(gx, gyBot));
                                 p.LineTo(new Vector2(gx, gyBot - gHeight * fill01));
                                 p.strokeColor = gaugeCol;
-                                p.lineWidth = 3f;
+                                p.lineWidth = 3.5f;
                                 p.Stroke();
                             }
 
                             // Top/bottom cap ticks
                             p.BeginPath();
-                            p.MoveTo(new Vector2(gx - 3f, gyTop));
-                            p.LineTo(new Vector2(gx + 3f, gyTop));
-                            p.MoveTo(new Vector2(gx - 3f, gyBot));
-                            p.LineTo(new Vector2(gx + 3f, gyBot));
+                            p.MoveTo(new Vector2(gx - 3.5f, gyTop));
+                            p.LineTo(new Vector2(gx + 3.5f, gyTop));
+                            p.MoveTo(new Vector2(gx - 3.5f, gyBot));
+                            p.LineTo(new Vector2(gx + 3.5f, gyBot));
                             p.strokeColor = gaugeCol;
-                            p.lineWidth = 1.4f;
+                            p.lineWidth = 1.8f;
                             p.Stroke();
                         }
                     }
@@ -1209,19 +1289,20 @@ namespace AirCroft.UI
 
                 if (m.ShowHealthBar)
                 {
-                    float barW = Mathf.Clamp(m.Size * 1.9f, 34f, 58f);
-                    float barY = m.ScreenPos.y + half + 5f;
+                    float barW = Mathf.Clamp(m.Size * 2.1f, 44f, 68f);
+                    float barY = m.ScreenPos.y + half + 9f;
                     float xL = m.ScreenPos.x - barW * 0.5f;
                     p.BeginPath();
-                    p.MoveTo(new Vector2(xL, barY));
-                    p.LineTo(new Vector2(xL + barW, barY));
-                    p.lineWidth = 3.5f;
-                    p.strokeColor = new Color(0.08f, 0.1f, 0.15f, 0.9f);
+                    p.MoveTo(new Vector2(xL - 1.5f, barY));
+                    p.LineTo(new Vector2(xL + barW + 1.5f, barY));
+                    p.lineWidth = 6.5f;
+                    p.strokeColor = darkHalo;
                     p.Stroke();
 
                     p.BeginPath();
                     p.MoveTo(new Vector2(xL, barY));
                     p.LineTo(new Vector2(xL + barW * Mathf.Clamp01(m.HealthFraction), barY));
+                    p.lineWidth = 3.8f;
                     p.strokeColor = m.LockedStyle ? Crimson : m.Color;
                     p.Stroke();
                 }
@@ -1232,35 +1313,53 @@ namespace AirCroft.UI
                 if (dir.sqrMagnitude < 0.001f)
                     dir = Vector2.down;
                 Vector2 perp = new Vector2(-dir.y, dir.x);
-                float tip = half * 0.9f;
-                float tail = half * 0.7f;
-                float wing = half * 0.65f;
+                float tip = half * 1.15f;
+                float tail = half * 0.85f;
+                float wing = half * 0.82f;
 
+                // Bold off-screen chevron with dark high-contrast outline halo
                 p.BeginPath();
                 p.MoveTo(m.ScreenPos + dir * tip);
                 p.LineTo(m.ScreenPos - dir * tail + perp * wing);
-                p.LineTo(m.ScreenPos - dir * (tail * 0.35f));
+                p.LineTo(m.ScreenPos - dir * (tail * 0.32f));
                 p.LineTo(m.ScreenPos - dir * tail - perp * wing);
                 p.ClosePath();
+                p.strokeColor = darkHalo;
+                p.lineWidth = 4.4f;
+                p.Stroke();
                 p.fillColor = m.Color;
+                p.Fill();
+
+                // Crisp bright inner core chevron so off-screen hostiles pop against bright sky or city edge
+                p.BeginPath();
+                p.MoveTo(m.ScreenPos + dir * (tip * 0.55f));
+                p.LineTo(m.ScreenPos - dir * (tail * 0.45f) + perp * (wing * 0.42f));
+                p.LineTo(m.ScreenPos - dir * (tail * 0.16f));
+                p.LineTo(m.ScreenPos - dir * (tail * 0.45f) - perp * (wing * 0.42f));
+                p.ClosePath();
+                p.fillColor = new Color(1f, 0.96f, 0.92f, 0.82f);
                 p.Fill();
             }
         }
 
         private static void DrawRotatedBrackets(Painter2D p, Vector2 center, float radius, float deg, Color col)
         {
-            p.strokeColor = col;
-            p.lineWidth = 1.2f;
             float rad = deg * Mathf.Deg2Rad;
-            for (int i = 0; i < 4; i++)
+            Color halo = new Color(0.03f, 0.02f, 0.06f, 0.85f);
+            for (int pass = 0; pass < 2; pass++)
             {
-                float a0 = rad + i * (Mathf.PI * 0.5f) - 0.28f;
-                float a1 = a0 + 0.56f;
-                p.BeginPath();
-                p.MoveTo(center + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * radius);
-                p.LineTo(center + new Vector2(Mathf.Cos((a0 + a1) * 0.5f), Mathf.Sin((a0 + a1) * 0.5f)) * (radius + 2f));
-                p.LineTo(center + new Vector2(Mathf.Cos(a1), Mathf.Sin(a1)) * radius);
-                p.Stroke();
+                p.strokeColor = pass == 0 ? halo : col;
+                p.lineWidth = pass == 0 ? 3.8f : 1.8f;
+                for (int i = 0; i < 4; i++)
+                {
+                    float a0 = rad + i * (Mathf.PI * 0.5f) - 0.30f;
+                    float a1 = a0 + 0.60f;
+                    p.BeginPath();
+                    p.MoveTo(center + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * radius);
+                    p.LineTo(center + new Vector2(Mathf.Cos((a0 + a1) * 0.5f), Mathf.Sin((a0 + a1) * 0.5f)) * (radius + 2.5f));
+                    p.LineTo(center + new Vector2(Mathf.Cos(a1), Mathf.Sin(a1)) * radius);
+                    p.Stroke();
+                }
             }
         }
 
