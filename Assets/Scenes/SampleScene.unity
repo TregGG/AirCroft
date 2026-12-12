@@ -1671,7 +1671,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 153715637}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 211a9f6ec51ddc14f908f5acc0cd0423, type: 3}
   m_Name: 
@@ -7406,6 +7406,7 @@ GameObject:
   - component: {fileID: 680111951}
   - component: {fileID: 680111950}
   - component: {fileID: 680111949}
+  - component: {fileID: 680111953}
   m_Layer: 0
   m_Name: MatchFeed
   m_TagString: Untagged
@@ -7516,6 +7517,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &680111953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 680111948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0962cb1c04fb06045b38a74c015106d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Networking.NetworkMatchLobby
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 680111951}
+  _networkObjectCache: {fileID: 0}
 --- !u!1 &688993266
 GameObject:
   m_ObjectHideFlags: 0

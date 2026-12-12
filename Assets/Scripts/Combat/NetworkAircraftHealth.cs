@@ -350,45 +350,7 @@ namespace AirCroft.Combat
 
         private void SelectBestSpawnPoint(out Vector3 pos, out Quaternion rot)
         {
-            PlayerSpawner spawner = FindFirstObjectByType<PlayerSpawner>();
-            Transform[] spawns = spawner != null ? spawner.Spawns : null;
-            if (spawns == null || spawns.Length == 0)
-            {
-                pos = new Vector3(Random.Range(-60f, 60f), 85f, -60f);
-                rot = Quaternion.identity;
-                return;
-            }
-
-            Transform best = spawns[0];
-            float bestMinEnemyDist = -1f;
-
-            for (int i = 0; i < spawns.Length; i++)
-            {
-                Transform candidate = spawns[i];
-                if (candidate == null) continue;
-
-                float nearestEnemyDist = float.MaxValue;
-                for (int j = 0; j < NetworkAircraft.ActiveAircraft.Count; j++)
-                {
-                    NetworkAircraft other = NetworkAircraft.ActiveAircraft[j];
-                    if (other == null || other == _aircraft) continue;
-                    NetworkAircraftHealth otherHp = other.GetComponent<NetworkAircraftHealth>();
-                    if (otherHp != null && !otherHp.IsAlive) continue;
-
-                    float d = Vector3.Distance(candidate.position, other.transform.position);
-                    if (d < nearestEnemyDist)
-                        nearestEnemyDist = d;
-                }
-
-                if (nearestEnemyDist > bestMinEnemyDist)
-                {
-                    bestMinEnemyDist = nearestEnemyDist;
-                    best = candidate;
-                }
-            }
-
-            pos = best.position;
-            rot = best.rotation;
+            NetworkMatchLobby.SelectSafestSpawnPoint(out pos, out rot);
         }
 
         private void OnAliveChanged(bool prev, bool next, bool asServer)

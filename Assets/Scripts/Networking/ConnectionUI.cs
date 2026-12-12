@@ -24,10 +24,13 @@ namespace AirCroft.Networking
         public const string SceneDay    = "SampleScene_Day";
         public const string SceneSunset = "SampleScene_Sunset";
         private const string PrefSelectedArena = "AirCroft_SelectedArenaScene";
+        private const string PrefSelectedJet   = "AirCroft_SelectedJetId";
 
         public static string LocalPlayerName { get; private set; } = "Pilot";
         public static string SelectedArenaSceneName { get; private set; } = SceneNight;
+        public static string SelectedJetId { get; private set; } = AircraftCatalogSO.JetIdCyberJet;
         public static event System.Action<string> ArenaSelectionChanged;
+        public static event System.Action<string> JetSelectionChanged;
         public static string SelectedSecondaryAbilityId { get; private set; } = string.Empty;
         public static string SelectedTacticalAbilityId { get; private set; } = string.Empty;
         public static string SelectedUltimateAbilityId { get; private set; } = string.Empty;
@@ -167,8 +170,12 @@ namespace AirCroft.Networking
             {
                 _tugboat = _networkManager.GetComponent<Tugboat>();
                 _playerSpawner = _networkManager.GetComponent<PlayerSpawner>();
+                // Deferred Hangar Lobby spawning is handled by NetworkMatchLobby instead of auto-spawning on connect.
+                if (_playerSpawner != null)
+                    _playerSpawner.enabled = false;
             }
 
+            SelectedJetId = PlayerPrefs.GetString(PrefSelectedJet, AircraftCatalogSO.JetIdCyberJet);
             InitializeSelectedArenaFromSceneOrPrefs();
             BindFishNetSceneEvents();
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnUnitySceneLoaded;
@@ -222,6 +229,20 @@ namespace AirCroft.Networking
             }
         }
 
+        public void SetSelectedJetId(string jetId)
+        {
+            if (string.IsNullOrWhiteSpace(jetId))
+                jetId = AircraftCatalogSO.JetIdCyberJet;
+
+            SelectedJetId = jetId;
+            PlayerPrefs.SetString(PrefSelectedJet, jetId);
+            PlayerPrefs.Save();
+            JetSelectionChanged?.Invoke(jetId);
+
+            if (NetworkMatchLobby.Active != null && NetworkMatchLobby.Active.IsClientStarted)
+                NetworkMatchLobby.Active.UpdateLobbyProfileServerRpc(LocalPlayerName, SelectedJetId);
+        }
+
         public void SelectArenaScene(string sceneName, bool previewInLobby = true)
         {
             if (!IsKnownArenaScene(sceneName))
@@ -232,11 +253,15 @@ namespace AirCroft.Networking
             PlayerPrefs.Save();
             ArenaSelectionChanged?.Invoke(sceneName);
 
-            if (!previewInLobby)
-                return;
-
             bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
             if (connected)
+            {
+                if (NetworkMatchLobby.Active != null && NetworkMatchLobby.Active.IsLocalPlayerHost)
+                    NetworkMatchLobby.Active.SetArenaSceneServerRpc(sceneName);
+                return;
+            }
+
+            if (!previewInLobby)
                 return;
 
             string activeName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
@@ -348,6 +373,7 @@ namespace AirCroft.Networking
             BindFishNetSceneEvents();
             LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? "HostPilot" : _playerName.Trim();
             ConfigureTugboat(_address, _port);
+            NetworkMatchLobby.ResetServerSessionCache(SelectedArenaSceneName);
             _pendingHostGlobalScene = true;
             _pendingHostClientConnect = false;
             _networkManager.ServerManager.StartConnection();
@@ -377,7 +403,10 @@ namespace AirCroft.Networking
             if (_networkManager.IsClientStarted)
                 _networkManager.ClientManager.StopConnection();
             if (_networkManager.IsServerStarted)
+            {
                 _networkManager.ServerManager.StopConnection(true);
+                NetworkMatchLobby.ResetServerSessionCache(SelectedArenaSceneName);
+            }
         }
 
         private bool EnsureNetworkRefs()
