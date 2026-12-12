@@ -13,8 +13,273 @@
 }
 
 /* ===========================
-   1. LOBBY & NETRUNNER DECK
+   0. MAIN MENU SCREEN
    =========================== */
+.main-menu-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 4, 12, 0.56);
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 76px;
+}
+
+.main-menu-card {
+    width: 468px;
+    padding: 32px 34px 26px 38px;
+    flex-direction: column;
+}
+
+.main-menu-brand {
+    margin-bottom: 26px;
+}
+
+.main-menu-logo {
+    font-size: 46px;
+    color: var(--accent-yellow);
+    letter-spacing: 5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+    text-shadow: 0px 0px 18px rgba(252, 238, 9, 0.45);
+}
+
+.main-menu-btn-stack {
+    flex-direction: column;
+    margin-bottom: 22px;
+}
+
+.main-menu-btn {
+    height: 46px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    -unity-text-align: middle-left;
+    padding-left: 18px;
+    letter-spacing: 2px;
+}
+
+.main-menu-connect-panel {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background-color: rgba(10, 6, 14, 0.86);
+    border-left-width: 4px;
+    border-left-color: var(--accent-cyan);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-top-color: rgba(94, 246, 255, 0.25);
+    border-right-color: rgba(94, 246, 255, 0.25);
+    border-bottom-color: rgba(94, 246, 255, 0.25);
+}
+
+.main-menu-connect-actions {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.main-menu-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: rgba(255, 59, 92, 0.35);
+}
+
+/* ===========================
+   1. CONNECTED HANGAR LOBBY
+   =========================== */
+.hangar-roster-scroll {
+    flex-grow: 1;
+    min-height: 140px;
+    max-height: 310px;
+    margin-bottom: 12px;
+    padding: 6px;
+    background-color: rgba(9, 5, 13, 0.78);
+    border-width: 1px;
+    border-color: rgba(94, 246, 255, 0.22);
+}
+
+.roster-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    margin-bottom: 5px;
+    background-color: rgba(18, 12, 24, 0.88);
+    border-left-width: 3px;
+    border-left-color: var(--accent-cyan);
+}
+
+.roster-row--local {
+    border-left-color: var(--accent-yellow);
+    background-color: rgba(252, 238, 9, 0.09);
+}
+
+.roster-pilot-col {
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.roster-name-line {
+    flex-direction: row;
+    align-items: center;
+}
+
+.roster-host-tag {
+    font-size: 9px;
+    padding: 1px 5px;
+    margin-left: 6px;
+    color: #09060A;
+    background-color: var(--accent-yellow);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.roster-status-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    color: #5EF6FF;
+    background-color: rgba(94, 246, 255, 0.14);
+    border-width: 1px;
+    border-color: rgba(94, 246, 255, 0.45);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.roster-status-badge--deployed {
+    color: #09060A;
+    background-color: #2EE59D;
+    border-color: #2EE59D;
+}
+
+.hangar-host-panel {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background-color: rgba(20, 10, 18, 0.88);
+    border-left-width: 4px;
+    border-left-color: var(--accent-yellow);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-top-color: rgba(252, 238, 9, 0.30);
+    border-right-color: rgba(252, 238, 9, 0.30);
+    border-bottom-color: rgba(252, 238, 9, 0.30);
+}
+
+.hangar-client-sector-box {
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    background-color: rgba(12, 10, 18, 0.82);
+    border-left-width: 4px;
+    border-left-color: var(--accent-cyan);
+}
+
+.hangar-deploy-stack {
+    margin-top: auto;
+    flex-direction: column;
+}
+
+.hangar-deploy-stack .cp-btn {
+    margin-bottom: 8px;
+}
+
+.cp-btn--spawn {
+    height: 44px;
+    font-size: 13px;
+    letter-spacing: 1.8px;
+    color: #09060A;
+    background-color: #2EE59D;
+    border-color: #FCEE09;
+}
+
+.cp-btn--spawn:hover {
+    background-color: var(--accent-yellow);
+    color: #09060A;
+}
+
+.cp-btn--spawn-locked {
+    color: #8CA2B0;
+    background-color: rgba(34, 26, 38, 0.85);
+    border-color: rgba(140, 162, 176, 0.35);
+}
+
+.cp-btn--spawn-locked:hover {
+    color: #8CA2B0;
+    background-color: rgba(34, 26, 38, 0.85);
+    scale: 1 1;
+}
+
+/* 3-Jet Selector Row */
+.hangar-jet-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.jet-card {
+    flex-grow: 1;
+    flex-basis: 31%;
+    margin-right: 10px;
+    padding: 10px 12px;
+    background-color: rgba(16, 10, 22, 0.88);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 5px;
+    border-color: rgba(94, 246, 255, 0.28);
+    flex-direction: column;
+    transition-property: background-color, border-color, scale;
+    transition-duration: 130ms;
+}
+
+.jet-card--last {
+    margin-right: 0;
+}
+
+.jet-card:hover {
+    background-color: rgba(94, 246, 255, 0.14);
+    border-color: var(--accent-cyan);
+    scale: 1.02 1.02;
+}
+
+.jet-card.is-selected {
+    background-color: rgba(252, 238, 9, 0.15);
+    border-color: var(--accent-yellow);
+    border-bottom-width: 3px;
+}
+
+.jet-card-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.jet-swatch {
+    width: 28px;
+    height: 8px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.jet-card-desc {
+    font-size: 10px;
+    color: #A8BAC8;
+    white-space: normal;
+    margin-top: 3px;
+}
+
+.inspector-card--compact {
+    margin-top: 8px;
+    min-height: 62px;
+    padding: 8px 12px 8px 14px;
+}
+
+.inspector-compact-row {
+    flex-direction: row;
+    align-items: center;
+}
+
 .lobby-screen {
     position: absolute;
     left: 0;

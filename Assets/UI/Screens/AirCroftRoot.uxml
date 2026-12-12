@@ -110,85 +110,148 @@
         </ui:VisualElement>
 
         <!-- ==========================================
-             2. PRE-JOIN LOBBY & NETRUNNER DECK
+             1B. MAIN MENU SCREEN (DISCONNECTED)
              ========================================== -->
-        <ui:VisualElement name="lobby-screen" class="lobby-screen" picking-mode="Position">
+        <ui:VisualElement name="main-menu-screen" class="main-menu-screen" picking-mode="Position">
+            <ac:CyberBackdropElement grid-spacing="72" scanline-opacity="0.06" glow-color="#F2294722" class="screen-root" />
+
+            <ui:VisualElement class="main-menu-card">
+                <ac:ChamferFrameElement cut-size="24" stroke-width="1.8" rail-width="7" stroke-color="#FF3B5CD0" rail-color="#FCEE09" corner-accent-color="#5EF6FF" fill-color="#12070EE6" class="screen-root" />
+
+                <ui:VisualElement class="main-menu-brand">
+                    <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 6px;">
+                        <ui:Label text="OS.77" class="lobby-version-chip" />
+                        <ui:Label text="VICTORIA BAY // AIRSPACE COMBAT" class="cp-micro-bold" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
+                    <ui:Label text="AIRCROFT" class="main-menu-logo" />
+                    <ui:Label text="CYBERNETIC AERIAL INTERCEPTION  //  60HZ SERVER-AUTHORITATIVE" class="cp-micro" style="color: #9FB8C8; margin-top: 2px;" />
+                </ui:VisualElement>
+
+                <!-- Primary 3-Option Menu: HOST / JOIN / QUIT -->
+                <ui:VisualElement name="main-menu-primary" class="main-menu-btn-stack">
+                    <ui:Button name="mm-host-btn" text="01 // HOST MATCH" class="cp-btn cp-btn--yellow main-menu-btn" />
+                    <ui:Button name="mm-join-btn" text="02 // JOIN SERVER" class="cp-btn main-menu-btn" />
+                    <ui:Button name="mm-quit-btn" text="03 // QUIT GAME" class="cp-btn cp-btn--danger main-menu-btn" />
+                </ui:VisualElement>
+
+                <!-- Sub-Panel: Host / Join Connection Details -->
+                <ui:VisualElement name="main-menu-connect-panel" class="main-menu-connect-panel hidden">
+                    <ui:Label name="mm-connect-title" text="/// HOST NEW SERVER" class="lobby-section-title" style="margin-bottom: 10px;" />
+                    <ui:TextField name="lobby-callsign-input" label="CALLSIGN // PILOT ID" max-length="18" class="cp-input-field cp-input-field--cyan" />
+                    <ui:TextField name="lobby-ip-input" label="HOST IP ADDRESS" class="cp-input-field" />
+                    <ui:TextField name="lobby-port-input" label="UDP PORT" class="cp-input-field" />
+                    <ui:VisualElement class="main-menu-connect-actions">
+                        <ui:Button name="mm-confirm-connect-btn" text="LAUNCH SERVER" class="cp-btn cp-btn--yellow" style="flex-grow: 1; margin-right: 10px;" />
+                        <ui:Button name="mm-back-btn" text="BACK" class="cp-btn" style="min-width: 106px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="main-menu-footer">
+                    <ui:Label text="TUGBOAT UDP // KIROSHI MK.IV" class="cp-micro" style="color: #7A92A2;" />
+                    <ui:Label text="3 CHASSIS  |  19 SYSTEMS" class="cp-micro-bold" style="color: #FCEE09;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==========================================
+             2. CONNECTED HANGAR LOBBY (PRE-SPAWN & LATE-JOIN)
+             ========================================== -->
+        <ui:VisualElement name="lobby-screen" class="lobby-screen hidden" picking-mode="Position">
             <ac:CyberBackdropElement grid-spacing="64" scanline-opacity="0.065" glow-color="#F2294726" class="screen-root" />
 
             <ui:VisualElement class="lobby-header">
                 <ui:VisualElement class="lobby-title-block">
                     <ui:VisualElement style="flex-direction: row; align-items: center;">
-                        <ui:Label text="OS.77" class="lobby-version-chip" />
-                        <ui:Label text="AIRCROFT // NETRUNNER FLIGHT DECK" class="cp-title" />
+                        <ui:Label text="HANGAR" class="lobby-version-chip" />
+                        <ui:Label text="AIRCROFT // DEPLOYMENT BAY" class="cp-title" />
                     </ui:VisualElement>
-                    <ui:Label text="KIROSHI OPTICS MK.IV  //  TUGBOAT 60HZ SERVER-AUTHORITATIVE  //  19 MODULAR SYSTEMS" class="cp-micro" style="color: #5EF6FF; margin-top: 2px;" />
+                    <ui:Label text="SELECT CHASSIS &amp; CYBERDECK LOADOUT  //  DEPLOY WHEN CLEARED BY HOST" class="cp-micro" style="color: #5EF6FF; margin-top: 2px;" />
                 </ui:VisualElement>
                 <ui:VisualElement style="flex-direction: row; align-items: center;">
-                    <ui:Label text="NETLINK: READY" class="cp-micro-bold" style="color: #FF3B5C; margin-right: 14px;" />
-                    <ui:Label name="lobby-status-pill" text="STANDBY // PORT 7770" class="lobby-status-pill" />
+                    <ui:Label name="hangar-match-state-label" text="WAITING FOR HOST" class="cp-micro-bold" style="color: #FF3B5C; margin-right: 14px;" />
+                    <ui:Label name="lobby-status-pill" text="NEON NIGHT // PORT 7770" class="lobby-status-pill" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:VisualElement class="lobby-body">
-                <!-- Left Column: Pilot Uplink + Live Ability Telemetry Inspector -->
+                <!-- Left Column: Connected Players Roster + Host Settings + Spawn / Disconnect -->
                 <ui:VisualElement class="lobby-left-panel">
                     <ac:ChamferFrameElement cut-size="20" stroke-width="1.5" rail-width="6" stroke-color="#FF3B5CB8" rail-color="#FF3B5C" corner-accent-color="#FCEE09" fill-color="#14080EE0" class="screen-root" />
-                    <ui:Label text="01 // PILOT &amp; NETLINK UPLINK" class="lobby-section-title" />
 
-                    <ui:TextField name="lobby-callsign-input" label="CALLSIGN // PILOT ID" max-length="18" class="cp-input-field cp-input-field--cyan" />
-                    <ui:TextField name="lobby-ip-input" label="HOST ADDRESS // TUGBOAT" class="cp-input-field" />
-                    <ui:TextField name="lobby-port-input" label="UDP PORT" class="cp-input-field" />
+                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <ui:Label text="01 // CONNECTED PILOTS" class="lobby-section-title" style="margin-bottom: 0;" />
+                        <ui:Label name="hangar-player-count" text="0 ONLINE" class="cp-micro-bold" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
 
-                    <!-- Victoria Bay Time-of-Day Sector Selector -->
-                    <ui:VisualElement class="lobby-arena-block">
-                        <ui:Label text="VICTORIA BAY // SECTOR TIME" class="cp-micro-bold" style="color: #5EF6FF; margin-bottom: 5px;" />
-                        <ui:VisualElement class="lobby-arena-row">
+                    <ui:ScrollView name="hangar-players-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="hangar-roster-scroll" />
+
+                    <!-- Host-Only Arena & Match Control Panel -->
+                    <ui:VisualElement name="hangar-host-panel" class="hangar-host-panel">
+                        <ui:Label text="02 // HOST SECTOR SETTINGS" class="cp-micro-bold" style="color: #FCEE09; margin-bottom: 6px;" />
+                        <ui:VisualElement class="lobby-arena-row" style="margin-bottom: 8px;">
                             <ui:Button name="lobby-arena-night" text="NEON NIGHT" class="arena-chip arena-chip--night" />
                             <ui:Button name="lobby-arena-day" text="COASTAL NOON" class="arena-chip arena-chip--day" />
                             <ui:Button name="lobby-arena-sunset" text="GOLDEN HOUR" class="arena-chip arena-chip--sunset" />
                         </ui:VisualElement>
+                        <ui:Button name="hangar-start-match-btn" text="START MATCH // OPEN AIRSPACE" class="cp-btn cp-btn--yellow" />
                     </ui:VisualElement>
 
-                    <ui:VisualElement class="lobby-btn-stack">
-                        <ui:Button name="lobby-host-btn" text="HOST MATCH // DEPLOY" class="cp-btn cp-btn--yellow" />
-                        <ui:Button name="lobby-join-btn" text="JOIN SERVER BY IP" class="cp-btn" />
-                        <ui:Button name="lobby-quit-btn" text="QUIT GAME" class="cp-btn cp-btn--danger" />
+                    <!-- Client-Only Read-Only Arena Telemetry -->
+                    <ui:VisualElement name="hangar-client-sector-box" class="hangar-client-sector-box hidden">
+                        <ui:Label text="ACTIVE SECTOR (HOST CONTROLLED)" class="cp-micro" style="color: #8BA4B4;" />
+                        <ui:Label name="hangar-client-sector-label" text="VICTORIA BAY // NEON NIGHT" class="cp-micro-bold" style="color: #5EF6FF; margin-top: 2px;" />
                     </ui:VisualElement>
 
-                    <!-- Live Selected/Hovered Ability Telemetry Inspector -->
-                    <ui:VisualElement name="lobby-inspector" class="inspector-card">
-                        <ac:ChamferFrameElement open-bracket-mode="true" cut-size="12" stroke-width="1.3" rail-width="4" stroke-color="#5EF6FFAA" rail-color="#FCEE09" fill-color="#0E070DE0" class="screen-root" />
-                        <ui:VisualElement class="inspector-header">
-                            <ui:VisualElement class="inspector-icon-wrap">
-                                <ac:AbilityGlyphElement name="inspector-glyph" ability-id="proto_rocket_salvo" glyph-color="#5EF6FF" style="width: 34px; height: 34px;" />
-                            </ui:VisualElement>
-                            <ui:VisualElement style="flex-grow: 1;">
-                                <ui:Label name="inspector-slot-tag" text="SYSTEM TELEMETRY // RMB" class="cp-micro-bold" style="color: #FCEE09;" />
-                                <ui:Label name="inspector-name" text="Rocket Salvo" class="cp-heading" style="font-size: 15px; color: #F2FAFF;" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inspector-stats-row">
-                            <ui:Label name="inspector-stat-1" text="DMG --" class="inspector-stat-chip" />
-                            <ui:Label name="inspector-stat-2" text="RNG --" class="inspector-stat-chip" />
-                            <ui:Label name="inspector-stat-3" text="CD --" class="inspector-stat-chip" />
-                        </ui:VisualElement>
-                        <ui:Label name="inspector-desc" text="Hover or click any Cyberdeck system to inspect ballistic telemetry and combat role." class="inspector-desc" />
+                    <!-- Primary Deployment Actions -->
+                    <ui:VisualElement class="hangar-deploy-stack">
+                        <ui:Button name="hangar-spawn-btn" text="WAITING FOR HOST TO START..." class="cp-btn cp-btn--spawn" />
+                        <ui:Button name="hangar-disconnect-btn" text="DISCONNECT // MAIN MENU" class="cp-btn cp-btn--danger" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <!-- Right Column: 3-Slot Modular Cyberdeck Loadout -->
+                <!-- Right Column: 3-Jet Selector + Cyberdeck Loadout Matrix + Telemetry Inspector -->
                 <ui:VisualElement class="lobby-right-panel">
                     <ac:ChamferFrameElement cut-size="22" stroke-width="1.5" rail-width="6" stroke-color="#5EF6FFB0" rail-color="#FCEE09" corner-accent-color="#FF3B5C" fill-color="#12080EDB" class="screen-root" />
-                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <ui:Label text="02 // CYBERDECK LOADOUT MATRIX" class="lobby-section-title" style="color: #5EF6FF; margin-bottom: 0;" />
+
+                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <ui:Label text="02 // SELECT AIRCRAFT CHASSIS" class="lobby-section-title" style="color: #FCEE09; margin-bottom: 0;" />
+                        <ui:Label text="BALANCED FLIGHT PROFILE // 3 MODELS" class="cp-micro-bold" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="hangar-jet-row" class="hangar-jet-row" />
+
+                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; align-items: center; margin-top: 8px; margin-bottom: 8px;">
+                        <ui:Label text="03 // CYBERDECK LOADOUT MATRIX" class="lobby-section-title" style="color: #5EF6FF; margin-bottom: 0;" />
                         <ui:Label text="HOVER TO INSPECT // CLICK TO EQUIP" class="cp-micro-bold" style="color: #FCEE09;" />
                     </ui:VisualElement>
 
                     <ui:ScrollView name="lobby-loadout-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" style="flex-grow: 1;" />
 
+                    <!-- Compact Live Ability Telemetry Inspector -->
+                    <ui:VisualElement name="lobby-inspector" class="inspector-card inspector-card--compact">
+                        <ac:ChamferFrameElement open-bracket-mode="true" cut-size="10" stroke-width="1.2" rail-width="4" stroke-color="#5EF6FFAA" rail-color="#FCEE09" fill-color="#0E070DE0" class="screen-root" />
+                        <ui:VisualElement class="inspector-compact-row">
+                            <ui:VisualElement class="inspector-icon-wrap" style="width: 38px; height: 38px;">
+                                <ac:AbilityGlyphElement name="inspector-glyph" ability-id="proto_rocket_salvo" glyph-color="#5EF6FF" style="width: 28px; height: 28px;" />
+                            </ui:VisualElement>
+                            <ui:VisualElement style="flex-grow: 1; margin-right: 12px;">
+                                <ui:VisualElement style="flex-direction: row; align-items: center;">
+                                    <ui:Label name="inspector-name" text="Rocket Salvo" class="cp-heading" style="font-size: 14px; color: #F2FAFF; margin-right: 10px;" />
+                                    <ui:Label name="inspector-slot-tag" text="SYSTEM TELEMETRY // RMB" class="cp-micro-bold" style="color: #FCEE09;" />
+                                </ui:VisualElement>
+                                <ui:Label name="inspector-desc" text="Hover or click any Cyberdeck system to inspect ballistic telemetry." class="inspector-desc" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="inspector-stats-row" style="margin-bottom: 0;">
+                                <ui:Label name="inspector-stat-1" text="DMG --" class="inspector-stat-chip" />
+                                <ui:Label name="inspector-stat-2" text="RNG --" class="inspector-stat-chip" />
+                                <ui:Label name="inspector-stat-3" text="CD --" class="inspector-stat-chip" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
                     <ui:VisualElement class="lobby-summary-strip">
                         <ui:Label name="lobby-summary-text" text="DECK // AUTOCANNON" class="cp-micro-bold" style="color: #FCEE09;" />
-                        <ui:Label text="DEPLOYMENT ARMED // LMB + MMB + C" class="cp-micro-bold" style="color: #2EE59D;" />
+                        <ui:Label text="LMB + RMB + SPACE + E + MMB LOCK" class="cp-micro-bold" style="color: #2EE59D;" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -280,6 +343,7 @@
 
                     <ui:VisualElement class="pause-actions-row">
                         <ui:Button name="pause-resume-btn" text="RESUME (ESC)" class="cp-btn cp-btn--yellow" />
+                        <ui:Button name="pause-hangar-btn" text="RETURN TO HANGAR" class="cp-btn" />
                         <ui:Button name="pause-cancel-swaps-btn" text="CANCEL SWAPS" class="cp-btn hidden" />
                         <ui:Button name="pause-disconnect-btn" text="DISCONNECT" class="cp-btn cp-btn--danger" />
                         <ui:Button name="pause-quit-btn" text="QUIT GAME" class="cp-btn cp-btn--danger" />

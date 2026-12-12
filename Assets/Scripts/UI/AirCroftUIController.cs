@@ -38,15 +38,38 @@ namespace AirCroft.UI
         private NetworkTargetLock _cachedTargetLock;
         private NetworkObject _lastGuidedTargetSent;
 
-        // Lobby elements
+        // Main Menu elements (Disconnected)
+        private VisualElement _mainMenuScreen;
+        private VisualElement _mmPrimaryStack;
+        private VisualElement _mmConnectPanel;
+        private Label _mmConnectTitle;
+        private Button _mmHostBtn;
+        private Button _mmJoinBtn;
+        private Button _mmQuitBtn;
+        private Button _mmConfirmConnectBtn;
+        private Button _mmBackBtn;
+        private bool _mmHostMode = true;
+
+        // Connected Hangar Lobby elements (Pre-Spawn & Late-Join)
         private VisualElement _lobbyScreen;
         private Label _lobbyStatusPill;
+        private Label _hangarMatchStateLabel;
+        private Label _hangarPlayerCountLabel;
+        private ScrollView _hangarPlayersScroll;
+        private VisualElement _hangarHostPanel;
+        private VisualElement _hangarClientSectorBox;
+        private Label _hangarClientSectorLabel;
+        private Button _hangarStartMatchBtn;
+        private Button _hangarSpawnBtn;
+        private Button _hangarDisconnectBtn;
+        private VisualElement _hangarJetRow;
+        private readonly List<(string JetId, VisualElement Card)> _jetCards = new List<(string, VisualElement)>(3);
+        private string _lastRosterHash = string.Empty;
+        private bool _spawnRequestPending;
+
         private TextField _callsignInput;
         private TextField _ipInput;
         private TextField _portInput;
-        private Button _hostBtn;
-        private Button _joinBtn;
-        private Button _lobbyQuitBtn;
         private Button _arenaNightBtn;
         private Button _arenaDayBtn;
         private Button _arenaSunsetBtn;
@@ -137,6 +160,7 @@ namespace AirCroft.UI
         private VisualElement _pauseScanBeam;
         private ScrollView _pauseSlotsContainer;
         private Button _pauseResumeBtn;
+        private Button _pauseHangarBtn;
         private Button _pauseCancelSwapsBtn;
         private Button _pauseDisconnectBtn;
         private Button _pauseQuitBtn;
@@ -260,6 +284,8 @@ namespace AirCroft.UI
             TryBuildLoadoutAndPauseMenus();
             OnUiSoundCue += PlayUiSoundCue;
             ConnectionUI.ArenaSelectionChanged += HandleArenaSelectionChanged;
+            ConnectionUI.JetSelectionChanged += HandleJetSelectionChanged;
+            NetworkMatchLobby.LobbyStateChanged += HandleLobbyStateChanged;
             ConnectionUI.KillConfirmed += HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered += HandleWorldVisorFx;
         }
@@ -268,6 +294,8 @@ namespace AirCroft.UI
         {
             OnUiSoundCue -= PlayUiSoundCue;
             ConnectionUI.ArenaSelectionChanged -= HandleArenaSelectionChanged;
+            ConnectionUI.JetSelectionChanged -= HandleJetSelectionChanged;
+            NetworkMatchLobby.LobbyStateChanged -= HandleLobbyStateChanged;
             ConnectionUI.KillConfirmed -= HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered -= HandleWorldVisorFx;
             ConnectionUI.SetExternalUiState(false, false, false);
@@ -276,6 +304,17 @@ namespace AirCroft.UI
         private void HandleArenaSelectionChanged(string sceneName)
         {
             RefreshArenaSelectorUi();
+        }
+
+        private void HandleJetSelectionChanged(string jetId)
+        {
+            RefreshJetCardsState();
+        }
+
+        private void HandleLobbyStateChanged()
+        {
+            _lastRosterHash = string.Empty;
+            RefreshHangarLobbyState();
         }
 
         private static void PlayUiSoundCue(string cue)
@@ -334,14 +373,32 @@ namespace AirCroft.UI
 
         private void BindElements()
         {
+            _mainMenuScreen = _root.Q<VisualElement>("main-menu-screen");
+            _mmPrimaryStack = _root.Q<VisualElement>("main-menu-primary");
+            _mmConnectPanel = _root.Q<VisualElement>("main-menu-connect-panel");
+            _mmConnectTitle = _root.Q<Label>("mm-connect-title");
+            _mmHostBtn = _root.Q<Button>("mm-host-btn");
+            _mmJoinBtn = _root.Q<Button>("mm-join-btn");
+            _mmQuitBtn = _root.Q<Button>("mm-quit-btn");
+            _mmConfirmConnectBtn = _root.Q<Button>("mm-confirm-connect-btn");
+            _mmBackBtn = _root.Q<Button>("mm-back-btn");
+
             _lobbyScreen = _root.Q<VisualElement>("lobby-screen");
             _lobbyStatusPill = _root.Q<Label>("lobby-status-pill");
+            _hangarMatchStateLabel = _root.Q<Label>("hangar-match-state-label");
+            _hangarPlayerCountLabel = _root.Q<Label>("hangar-player-count");
+            _hangarPlayersScroll = _root.Q<ScrollView>("hangar-players-scroll");
+            _hangarHostPanel = _root.Q<VisualElement>("hangar-host-panel");
+            _hangarClientSectorBox = _root.Q<VisualElement>("hangar-client-sector-box");
+            _hangarClientSectorLabel = _root.Q<Label>("hangar-client-sector-label");
+            _hangarStartMatchBtn = _root.Q<Button>("hangar-start-match-btn");
+            _hangarSpawnBtn = _root.Q<Button>("hangar-spawn-btn");
+            _hangarDisconnectBtn = _root.Q<Button>("hangar-disconnect-btn");
+            _hangarJetRow = _root.Q<VisualElement>("hangar-jet-row");
+
             _callsignInput = _root.Q<TextField>("lobby-callsign-input");
             _ipInput = _root.Q<TextField>("lobby-ip-input");
             _portInput = _root.Q<TextField>("lobby-port-input");
-            _hostBtn = _root.Q<Button>("lobby-host-btn");
-            _joinBtn = _root.Q<Button>("lobby-join-btn");
-            _lobbyQuitBtn = _root.Q<Button>("lobby-quit-btn");
             _arenaNightBtn = _root.Q<Button>("lobby-arena-night");
             _arenaDayBtn = _root.Q<Button>("lobby-arena-day");
             _arenaSunsetBtn = _root.Q<Button>("lobby-arena-sunset");
@@ -403,6 +460,7 @@ namespace AirCroft.UI
             _pauseScanBeam = _root.Q<VisualElement>("pause-scan-beam");
             _pauseSlotsContainer = _root.Q<ScrollView>("pause-slots-container");
             _pauseResumeBtn = _root.Q<Button>("pause-resume-btn");
+            _pauseHangarBtn = _root.Q<Button>("pause-hangar-btn");
             _pauseCancelSwapsBtn = _root.Q<Button>("pause-cancel-swaps-btn");
             _pauseDisconnectBtn = _root.Q<Button>("pause-disconnect-btn");
             _pauseQuitBtn = _root.Q<Button>("pause-quit-btn");
@@ -457,29 +515,81 @@ namespace AirCroft.UI
                 _portInput.RegisterValueChangedCallback(evt => SyncEndpointFromInputs());
             }
 
-            if (_hostBtn != null)
+            // Main Menu 3-Option Navigation (Host / Join / Quit)
+            BindHoverCue(_mmHostBtn);
+            BindHoverCue(_mmJoinBtn);
+            BindHoverCue(_mmQuitBtn);
+            BindHoverCue(_mmConfirmConnectBtn);
+            BindHoverCue(_mmBackBtn);
+            BindHoverCue(_hangarStartMatchBtn);
+            BindHoverCue(_hangarSpawnBtn);
+            BindHoverCue(_hangarDisconnectBtn);
+
+            if (_mmHostBtn != null)
+                _mmHostBtn.clicked += () => OpenMainMenuConnectPanel(hostMode: true);
+            if (_mmJoinBtn != null)
+                _mmJoinBtn.clicked += () => OpenMainMenuConnectPanel(hostMode: false);
+            if (_mmQuitBtn != null)
+                _mmQuitBtn.clicked += QuitApplication;
+            if (_mmBackBtn != null)
+                _mmBackBtn.clicked += CloseMainMenuConnectPanel;
+
+            if (_mmConfirmConnectBtn != null)
             {
-                _hostBtn.clicked += () =>
+                _mmConfirmConnectBtn.clicked += () =>
                 {
                     SyncEndpointFromInputs();
+                    if (_callsignInput != null && _connectionUi != null)
+                        _connectionUi.SetLocalPlayerName(_callsignInput.value);
                     OnUiSoundCue?.Invoke("select");
-                    _connectionUi?.StartHost();
+                    _spawnRequestPending = false;
+                    if (_mmHostMode)
+                        _connectionUi?.StartHost();
+                    else
+                        _connectionUi?.StartClient(_ipInput != null ? _ipInput.value : null);
                 };
             }
 
-            if (_joinBtn != null)
+            if (_hangarStartMatchBtn != null)
             {
-                _joinBtn.clicked += () =>
+                _hangarStartMatchBtn.clicked += () =>
                 {
-                    SyncEndpointFromInputs();
-                    OnUiSoundCue?.Invoke("select");
-                    _connectionUi?.StartClient(_ipInput != null ? _ipInput.value : null);
+                    NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+                    if (lobby != null && lobby.IsLocalPlayerHost && !lobby.MatchStarted)
+                    {
+                        OnUiSoundCue?.Invoke("select");
+                        lobby.StartMatchServerRpc();
+                    }
                 };
             }
 
-            if (_lobbyQuitBtn != null)
-                _lobbyQuitBtn.clicked += QuitApplication;
+            if (_hangarSpawnBtn != null)
+            {
+                _hangarSpawnBtn.clicked += () =>
+                {
+                    NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+                    if (lobby != null && lobby.MatchStarted && !lobby.IsLocalPlayerDeployed)
+                    {
+                        OnUiSoundCue?.Invoke("select");
+                        _spawnRequestPending = true;
+                        lobby.RequestSpawnServerRpc(ConnectionUI.SelectedJetId, ConnectionUI.LocalPlayerName);
+                        RefreshHangarLobbyState();
+                    }
+                };
+            }
 
+            if (_hangarDisconnectBtn != null)
+            {
+                _hangarDisconnectBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("menu_close");
+                    _spawnRequestPending = false;
+                    CloseMainMenuConnectPanel();
+                    _connectionUi?.StopConnections();
+                };
+            }
+
+            BuildHangarJetCards();
             BindArenaButton(_arenaNightBtn,  ConnectionUI.SceneNight);
             BindArenaButton(_arenaDayBtn,    ConnectionUI.SceneDay);
             BindArenaButton(_arenaSunsetBtn, ConnectionUI.SceneSunset);
@@ -509,6 +619,18 @@ namespace AirCroft.UI
                 };
             }
 
+            if (_pauseHangarBtn != null)
+            {
+                _pauseHangarBtn.clicked += () =>
+                {
+                    SetPauseMenuOpen(false);
+                    SetLeaderboardOpen(false);
+                    _spawnRequestPending = false;
+                    OnUiSoundCue?.Invoke("menu_close");
+                    NetworkMatchLobby.Active?.RequestReturnToHangarServerRpc();
+                };
+            }
+
             if (_pauseCancelSwapsBtn != null)
             {
                 _pauseCancelSwapsBtn.clicked += () =>
@@ -533,6 +655,243 @@ namespace AirCroft.UI
                 _pauseQuitBtn.clicked += QuitApplication;
         }
 
+        private void BindHoverCue(VisualElement el)
+        {
+            if (el == null) return;
+            el.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
+        }
+
+        private void OpenMainMenuConnectPanel(bool hostMode)
+        {
+            _mmHostMode = hostMode;
+            OnUiSoundCue?.Invoke("menu_open");
+            _mmPrimaryStack?.AddToClassList("hidden");
+            _mmConnectPanel?.RemoveFromClassList("hidden");
+
+            if (_mmConnectTitle != null)
+                _mmConnectTitle.text = hostMode ? "/// HOST NEW SERVER" : "/// JOIN EXISTING SERVER";
+            if (_mmConfirmConnectBtn != null)
+                _mmConfirmConnectBtn.text = hostMode ? "LAUNCH SERVER" : "CONNECT TO SERVER";
+            if (_ipInput != null)
+                _ipInput.EnableInClassList("hidden", hostMode);
+        }
+
+        private void CloseMainMenuConnectPanel()
+        {
+            OnUiSoundCue?.Invoke("menu_close");
+            _mmConnectPanel?.AddToClassList("hidden");
+            _mmPrimaryStack?.RemoveFromClassList("hidden");
+        }
+
+        private void BuildHangarJetCards()
+        {
+            if (_hangarJetRow == null)
+                return;
+
+            _hangarJetRow.Clear();
+            _jetCards.Clear();
+
+            AircraftCatalogSO catalog = AircraftCatalogSO.LoadDefault();
+            if (catalog == null || catalog.Jets == null || catalog.Jets.Length == 0)
+                return;
+
+            for (int i = 0; i < catalog.Jets.Length; i++)
+            {
+                AircraftCatalogSO.JetEntry entry = catalog.Jets[i];
+                VisualElement card = new VisualElement();
+                card.AddToClassList("jet-card");
+                if (i == catalog.Jets.Length - 1)
+                    card.AddToClassList("jet-card--last");
+                card.style.borderLeftColor = entry.AccentColor;
+
+                VisualElement header = new VisualElement();
+                header.AddToClassList("jet-card-header");
+                Label title = new Label(entry.DisplayName);
+                title.AddToClassList("cp-heading");
+                title.style.fontSize = 13;
+                title.style.color = new Color(0.95f, 0.98f, 1f);
+                VisualElement swatch = new VisualElement();
+                swatch.AddToClassList("jet-swatch");
+                swatch.style.backgroundColor = entry.AccentColor;
+                header.Add(title);
+                header.Add(swatch);
+                card.Add(header);
+
+                Label desig = new Label(entry.Designation);
+                desig.AddToClassList("cp-micro-bold");
+                desig.style.color = entry.SecondaryColor;
+                card.Add(desig);
+
+                Label desc = new Label(entry.Description);
+                desc.AddToClassList("jet-card-desc");
+                card.Add(desc);
+
+                string jetId = entry.JetId;
+                card.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
+                card.RegisterCallback<ClickEvent>(_ =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    if (_connectionUi == null)
+                        _connectionUi = FindFirstObjectByType<ConnectionUI>();
+                    _connectionUi?.SetSelectedJetId(jetId);
+                    RefreshJetCardsState();
+                });
+
+                _hangarJetRow.Add(card);
+                _jetCards.Add((jetId, card));
+            }
+
+            RefreshJetCardsState();
+        }
+
+        private void RefreshJetCardsState()
+        {
+            string selected = ConnectionUI.SelectedJetId;
+            for (int i = 0; i < _jetCards.Count; i++)
+            {
+                bool isSelected = string.Equals(_jetCards[i].JetId, selected, StringComparison.OrdinalIgnoreCase);
+                _jetCards[i].Card.EnableInClassList("is-selected", isSelected);
+            }
+        }
+
+        private void RefreshHangarLobbyState()
+        {
+            NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+            bool hasLobby = lobby != null && lobby.IsSpawned;
+            bool isHost = hasLobby && lobby.IsLocalPlayerHost;
+            bool matchStarted = hasLobby && lobby.MatchStarted;
+            string activeArena = hasLobby ? lobby.SelectedArenaScene : ConnectionUI.SelectedArenaSceneName;
+
+            if (_hangarMatchStateLabel != null)
+            {
+                _hangarMatchStateLabel.text = matchStarted ? "MATCH LIVE // CLEARED TO SPAWN" : "WAITING FOR HOST TO START";
+                _hangarMatchStateLabel.style.color = matchStarted ? new Color(0.18f, 0.90f, 0.62f) : new Color(1f, 0.23f, 0.36f);
+            }
+
+            if (_lobbyStatusPill != null)
+            {
+                ushort port = _connectionUi != null ? _connectionUi.ServerPort : (ushort)7770;
+                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(activeArena)} // PORT {port}";
+            }
+
+            // Host-only arena settings vs Client read-only sector badge
+            _hangarHostPanel?.EnableInClassList("hidden", !isHost);
+            _hangarClientSectorBox?.EnableInClassList("hidden", isHost);
+
+            if (_hangarClientSectorLabel != null)
+                _hangarClientSectorLabel.text = $"VICTORIA BAY // {ConnectionUI.GetArenaDisplayName(activeArena)}";
+
+            _arenaNightBtn?.SetEnabled(isHost && !matchStarted);
+            _arenaDayBtn?.SetEnabled(isHost && !matchStarted);
+            _arenaSunsetBtn?.SetEnabled(isHost && !matchStarted);
+            _arenaNightBtn?.EnableInClassList("is-selected", activeArena == ConnectionUI.SceneNight);
+            _arenaDayBtn?.EnableInClassList("is-selected", activeArena == ConnectionUI.SceneDay);
+            _arenaSunsetBtn?.EnableInClassList("is-selected", activeArena == ConnectionUI.SceneSunset);
+
+            if (_hangarStartMatchBtn != null)
+            {
+                _hangarStartMatchBtn.SetEnabled(isHost && !matchStarted);
+                _hangarStartMatchBtn.text = matchStarted ? "MATCH IN PROGRESS" : "START MATCH // OPEN AIRSPACE";
+            }
+
+            if (_hangarSpawnBtn != null)
+            {
+                bool canSpawn = matchStarted && !_spawnRequestPending;
+                _hangarSpawnBtn.SetEnabled(canSpawn);
+                _hangarSpawnBtn.EnableInClassList("cp-btn--spawn-locked", !canSpawn);
+                if (!matchStarted)
+                    _hangarSpawnBtn.text = "WAITING FOR HOST TO START...";
+                else if (_spawnRequestPending)
+                    _hangarSpawnBtn.text = "DEPLOYING AIRCRAFT...";
+                else
+                    _hangarSpawnBtn.text = "SPAWN // DEPLOY TO VICTORIA BAY";
+            }
+
+            RefreshConnectedPlayersRoster(lobby);
+            RefreshJetCardsState();
+        }
+
+        private void RefreshConnectedPlayersRoster(NetworkMatchLobby lobby)
+        {
+            if (_hangarPlayersScroll == null)
+                return;
+
+            if (lobby == null || !lobby.IsSpawned)
+            {
+                if (_hangarPlayerCountLabel != null)
+                    _hangarPlayerCountLabel.text = "CONNECTING...";
+                return;
+            }
+
+            int count = lobby.Players.Count;
+            if (_hangarPlayerCountLabel != null)
+                _hangarPlayerCountLabel.text = $"{count} PILOT{(count == 1 ? "" : "S")} ONLINE";
+
+            int localClientId = (_networkManager != null && _networkManager.ClientManager != null && _networkManager.ClientManager.Connection != null)
+                ? _networkManager.ClientManager.Connection.ClientId
+                : -999;
+
+            System.Text.StringBuilder hash = new System.Text.StringBuilder(128);
+            hash.Append(localClientId).Append('|').Append(count);
+            for (int i = 0; i < count; i++)
+            {
+                var p = lobby.Players[i];
+                hash.Append(';').Append(p.ClientId).Append(':').Append(p.PlayerName)
+                    .Append(':').Append(p.SelectedJetId).Append(':').Append(p.IsHost ? 1 : 0)
+                    .Append(':').Append(p.IsDeployed ? 1 : 0);
+            }
+
+            string nextHash = hash.ToString();
+            if (nextHash == _lastRosterHash)
+                return;
+            _lastRosterHash = nextHash;
+
+            _hangarPlayersScroll.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                NetworkMatchLobby.LobbyPlayerEntry p = lobby.Players[i];
+                bool isLocal = p.ClientId == localClientId;
+
+                VisualElement row = new VisualElement();
+                row.AddToClassList("roster-row");
+                if (isLocal)
+                    row.AddToClassList("roster-row--local");
+
+                VisualElement pilotCol = new VisualElement();
+                pilotCol.AddToClassList("roster-pilot-col");
+
+                VisualElement nameLine = new VisualElement();
+                nameLine.AddToClassList("roster-name-line");
+                Label nameLbl = new Label(isLocal ? $"{p.PlayerName} (YOU)" : p.PlayerName);
+                nameLbl.AddToClassList("cp-micro-bold");
+                nameLbl.style.color = isLocal ? new Color(0.99f, 0.93f, 0.04f) : new Color(0.95f, 0.98f, 1f);
+                nameLine.Add(nameLbl);
+
+                if (p.IsHost)
+                {
+                    Label hostTag = new Label("HOST");
+                    hostTag.AddToClassList("roster-host-tag");
+                    nameLine.Add(hostTag);
+                }
+
+                Label jetLbl = new Label(AircraftCatalogSO.GetDisplayNameStatic(p.SelectedJetId));
+                jetLbl.AddToClassList("cp-micro");
+                jetLbl.style.color = new Color(0.55f, 0.78f, 0.88f);
+
+                pilotCol.Add(nameLine);
+                pilotCol.Add(jetLbl);
+                row.Add(pilotCol);
+
+                Label statusBadge = new Label(p.IsDeployed ? "IN FLIGHT" : "IN HANGAR");
+                statusBadge.AddToClassList("roster-status-badge");
+                if (p.IsDeployed)
+                    statusBadge.AddToClassList("roster-status-badge--deployed");
+                row.Add(statusBadge);
+
+                _hangarPlayersScroll.Add(row);
+            }
+        }
+
         private void BindArenaButton(Button btn, string sceneName)
         {
             if (btn == null)
@@ -541,17 +900,22 @@ namespace AirCroft.UI
             btn.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
             btn.clicked += () =>
             {
+                NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+                if (lobby != null && (!lobby.IsLocalPlayerHost || lobby.MatchStarted))
+                    return;
+
                 OnUiSoundCue?.Invoke("select");
                 if (_connectionUi == null)
                     _connectionUi = FindFirstObjectByType<ConnectionUI>();
-                _connectionUi?.SelectArenaScene(sceneName, previewInLobby: true);
+                _connectionUi?.SelectArenaScene(sceneName, previewInLobby: false);
                 RefreshArenaSelectorUi();
             };
         }
 
         private void RefreshArenaSelectorUi()
         {
-            string cur = ConnectionUI.SelectedArenaSceneName;
+            NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+            string cur = (lobby != null && lobby.IsSpawned) ? lobby.SelectedArenaScene : ConnectionUI.SelectedArenaSceneName;
             _arenaNightBtn?.EnableInClassList("is-selected", cur == ConnectionUI.SceneNight);
             _arenaDayBtn?.EnableInClassList("is-selected", cur == ConnectionUI.SceneDay);
             _arenaSunsetBtn?.EnableInClassList("is-selected", cur == ConnectionUI.SceneSunset);
@@ -667,19 +1031,35 @@ namespace AirCroft.UI
             TryBuildLoadoutAndPauseMenus();
 
             bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
+            bool isDeployed = connected && NetworkAircraft.LocalPlayer != null && NetworkAircraft.LocalPlayer.IsSpawned;
+            if (isDeployed)
+                _spawnRequestPending = false;
+
             bool typingChat = IsAnyTextFieldFocused();
             Keyboard kb = Keyboard.current;
 
             if (!connected)
             {
+                _spawnRequestPending = false;
                 SetPauseMenuOpen(false);
                 SetLeaderboardOpen(false);
+                _mainMenuScreen?.RemoveFromClassList("hidden");
+                _lobbyScreen?.AddToClassList("hidden");
+                _hudLayer?.AddToClassList("hidden");
+            }
+            else if (!isDeployed)
+            {
+                SetPauseMenuOpen(false);
+                SetLeaderboardOpen(false);
+                _mainMenuScreen?.AddToClassList("hidden");
                 _lobbyScreen?.RemoveFromClassList("hidden");
                 _hudLayer?.AddToClassList("hidden");
                 RefreshLobbyCardsState();
+                RefreshHangarLobbyState();
             }
             else
             {
+                _mainMenuScreen?.AddToClassList("hidden");
                 _lobbyScreen?.AddToClassList("hidden");
                 _hudLayer?.RemoveFromClassList("hidden");
 
