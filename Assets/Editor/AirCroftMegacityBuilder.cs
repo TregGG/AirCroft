@@ -1327,7 +1327,8 @@ namespace AirCroft.Editor
                 mc.convex = false;
                 mc.cookingOptions = MeshColliderCookingOptions.EnableMeshCleaning
                     | MeshColliderCookingOptions.WeldColocatedVertices
-                    | MeshColliderCookingOptions.CookForFasterSimulation;
+                    | MeshColliderCookingOptions.CookForFasterSimulation
+                    | MeshColliderCookingOptions.UseFastMidphase;
                 added++;
             }
 

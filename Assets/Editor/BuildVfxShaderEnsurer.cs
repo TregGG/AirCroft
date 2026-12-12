@@ -36,12 +36,41 @@ namespace AirCroft.Editor
         public void OnPreprocessBuild(BuildReport report)
         {
             EnsureBuildVfxAssets(logSummary: true);
+            EnsureEnvironmentMeshesReadable(logSummary: true);
         }
 
         [MenuItem("AirCroft/Setup/Ensure Build VFX Shaders & Materials")]
         public static void EnsureBuildVfxAssetsMenu()
         {
             EnsureBuildVfxAssets(logSummary: true);
+            EnsureEnvironmentMeshesReadable(logSummary: true);
+        }
+
+        /// <summary>
+        /// Standalone builds strip CPU mesh data when Read/Write is disabled, which causes PhysX to reject
+        /// non-uniformly scaled static MeshColliders on buildings, bridges, highways, and skybridges.
+        /// Ensures every FBX under Assets/Models/Buildings has isReadable = true before building.
+        /// </summary>
+        public static int EnsureEnvironmentMeshesReadable(bool logSummary)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { "Assets/Models/Buildings" });
+            int updated = 0;
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (string.IsNullOrEmpty(path)) continue;
+                ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
+                if (importer != null && !importer.isReadable)
+                {
+                    importer.isReadable = true;
+                    importer.SaveAndReimport();
+                    updated++;
+                }
+            }
+
+            if (logSummary)
+                Debug.Log($"[BuildVfxShaderEnsurer] Verified Read/Write on {guids.Length} building/infrastructure FBX models (updated {updated}).");
+            return updated;
         }
 
         public static void EnsureBuildVfxAssets(bool logSummary)
