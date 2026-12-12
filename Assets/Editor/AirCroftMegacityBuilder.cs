@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using AirCroft.Combat;
 using FishNet.Component.Spawning;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -532,12 +533,14 @@ namespace AirCroft.Editor
             };
 
             GameObject root = new GameObject(ArenaMarkerName);
+            int envLayer = EnsureEnvironmentLayer();
 
             // --- 1. BASE OCEAN BAY (CyberWater) OR FLAT LAND ---
             Material baseMat = layout.BaseWater ? mats["WATER"] : mats["GROUND"];
             GameObject seaFloor = CreateSolidBlock(layout.BaseWater ? "VictoriaBay_Ocean" : "Ground",
                 root.transform, new Vector3(0f, -1f, 0f), new Vector3(18000f, 2f, 18000f), baseMat, withCollider: true);
             seaFloor.isStatic = true;
+            seaFloor.layer = envLayer;
 
             // Subtle atmospheric harbor haze layer drifting above Victoria Bay
             CreateHoloQuad("HarborMist_Low", root.transform, new Vector3(0f, 15f, 150f), Quaternion.Euler(90f, 0f, 0f), new Vector3(5400f, 5400f, 1f), mats["MIST_LOW"]);
@@ -559,6 +562,7 @@ namespace AirCroft.Editor
                 GameObject go = new GameObject(safeName);
                 go.transform.SetParent(landGroup, false);
                 go.isStatic = true;
+                go.layer = envLayer;
                 MeshFilter mf = go.AddComponent<MeshFilter>();
                 mf.sharedMesh = mesh;
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
@@ -804,26 +808,15 @@ namespace AirCroft.Editor
 
             if (withCollider)
             {
-                if (arch.IsPortalArch)
+                int envLayer = EnsureEnvironmentLayer();
+                int meshCols = AttachExactMeshColliders(inst, envLayer);
+                if (meshCols == 0)
                 {
-                    // 3-part open-tunnel colliders so every CantileverArch is 100% fly-through!
-                    BoxCollider leftLeg = inst.AddComponent<BoxCollider>();
-                    leftLeg.center = new Vector3(-36f, 84f, 0f);
-                    leftLeg.size = new Vector3(32f, 168f, 44f);
-
-                    BoxCollider rightLeg = inst.AddComponent<BoxCollider>();
-                    rightLeg.center = new Vector3(36f, 84f, 0f);
-                    rightLeg.size = new Vector3(32f, 168f, 44f);
-
-                    BoxCollider topBridge = inst.AddComponent<BoxCollider>();
-                    topBridge.center = new Vector3(0f, 194f, 0f);
-                    topBridge.size = new Vector3(106f, 54f, 44f);
-                }
-                else
-                {
-                    BoxCollider col = inst.AddComponent<BoxCollider>();
-                    col.center = arch.ColliderCenter;
-                    col.size = arch.ColliderSize;
+                    // Defensive fallback if an FBX ever lacks valid MeshFilters.
+                    inst.layer = envLayer;
+                    BoxCollider fallback = inst.AddComponent<BoxCollider>();
+                    fallback.center = arch.ColliderCenter;
+                    fallback.size = arch.ColliderSize;
                 }
             }
 
@@ -867,19 +860,8 @@ namespace AirCroft.Editor
             RemapBuildingMaterials(inst, palette, castShadows: true);
             MarkHierarchyStatic(inst);
 
-            // Solid road deck collider (leaves open fly-under clearance over the bay water!)
-            BoxCollider deck = inst.AddComponent<BoxCollider>();
-            deck.center = new Vector3(0f, 36f, 0f);
-            deck.size = new Vector3(32f, 8f, 200f);
-
-            // Twin tall suspension pylon colliders
-            BoxCollider pylonA = inst.AddComponent<BoxCollider>();
-            pylonA.center = new Vector3(0f, 66f, -52f);
-            pylonA.size = new Vector3(34f, 132f, 12f);
-
-            BoxCollider pylonB = inst.AddComponent<BoxCollider>();
-            pylonB.center = new Vector3(0f, 66f, 52f);
-            pylonB.size = new Vector3(34f, 132f, 12f);
+            // Exact mesh colliders matching deck, pylons & structure (leaves bay fly-under arch 100% open!)
+            AttachExactMeshColliders(inst, EnsureEnvironmentLayer());
         }
 
         private static int PlaceChainedHighway(
@@ -917,9 +899,7 @@ namespace AirCroft.Editor
                 RemapBuildingMaterials(inst, palette, castShadows: true);
                 MarkHierarchyStatic(inst);
 
-                BoxCollider deckCol = inst.AddComponent<BoxCollider>();
-                deckCol.center = new Vector3(0f, 30.5f, 0f);
-                deckCol.size = new Vector3(26f, 4.5f, 180f);
+                AttachExactMeshColliders(inst, EnsureEnvironmentLayer());
             }
             return count;
         }
@@ -948,9 +928,7 @@ namespace AirCroft.Editor
             RemapBuildingMaterials(inst, palette, castShadows: true);
             MarkHierarchyStatic(inst);
 
-            BoxCollider col = inst.AddComponent<BoxCollider>();
-            col.center = Vector3.zero;
-            col.size = new Vector3(19f, 13f, 100f);
+            AttachExactMeshColliders(inst, EnsureEnvironmentLayer());
         }
 
         private static void RemapBuildingMaterials(GameObject target, DistrictPalette palette, bool castShadows)
@@ -1040,12 +1018,78 @@ namespace AirCroft.Editor
                 tris.Add(baseIdx + 0); tris.Add(baseIdx + 2); tris.Add(baseIdx + 1);
             }
 
+            SubdivideLargeTriangles(verts, norms, tris, maxEdgeLength: 220f);
+
             Mesh mesh = new Mesh { name = meshName };
             mesh.SetVertices(verts);
             mesh.SetNormals(norms);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>
+        /// Splits any triangle whose longest edge exceeds maxEdgeLength (PhysX warns above 500u)
+        /// so high-speed aircraft/missile SphereCasts on large islands stay numerically rock-solid.
+        /// </summary>
+        private static void SubdivideLargeTriangles(List<Vector3> verts, List<Vector3> norms, List<int> tris, float maxEdgeLength)
+        {
+            float maxEdgeSqr = maxEdgeLength * maxEdgeLength;
+            for (int pass = 0; pass < 10 && tris.Count < 36000; pass++)
+            {
+                bool anySplit = false;
+                List<int> nextTris = new List<int>(tris.Count);
+
+                for (int t = 0; t < tris.Count; t += 3)
+                {
+                    int i0 = tris[t];
+                    int i1 = tris[t + 1];
+                    int i2 = tris[t + 2];
+
+                    Vector3 v0 = verts[i0], v1 = verts[i1], v2 = verts[i2];
+                    float d01 = (v1 - v0).sqrMagnitude;
+                    float d12 = (v2 - v1).sqrMagnitude;
+                    float d20 = (v0 - v2).sqrMagnitude;
+                    float longest = Mathf.Max(d01, Mathf.Max(d12, d20));
+
+                    if (longest <= maxEdgeSqr)
+                    {
+                        nextTris.Add(i0); nextTris.Add(i1); nextTris.Add(i2);
+                        continue;
+                    }
+
+                    anySplit = true;
+                    if (d01 >= d12 && d01 >= d20)
+                    {
+                        int m = verts.Count;
+                        verts.Add((v0 + v1) * 0.5f);
+                        norms.Add((norms[i0] + norms[i1]).normalized);
+                        nextTris.Add(i0); nextTris.Add(m); nextTris.Add(i2);
+                        nextTris.Add(m); nextTris.Add(i1); nextTris.Add(i2);
+                    }
+                    else if (d12 >= d01 && d12 >= d20)
+                    {
+                        int m = verts.Count;
+                        verts.Add((v1 + v2) * 0.5f);
+                        norms.Add((norms[i1] + norms[i2]).normalized);
+                        nextTris.Add(i0); nextTris.Add(i1); nextTris.Add(m);
+                        nextTris.Add(i0); nextTris.Add(m); nextTris.Add(i2);
+                    }
+                    else
+                    {
+                        int m = verts.Count;
+                        verts.Add((v2 + v0) * 0.5f);
+                        norms.Add((norms[i2] + norms[i0]).normalized);
+                        nextTris.Add(i0); nextTris.Add(i1); nextTris.Add(m);
+                        nextTris.Add(m); nextTris.Add(i1); nextTris.Add(i2);
+                    }
+                }
+
+                tris.Clear();
+                tris.AddRange(nextTris);
+                if (!anySplit)
+                    break;
+            }
         }
 
         private static float SignedAreaXZ(List<Vector2> poly)
@@ -1227,6 +1271,69 @@ namespace AirCroft.Editor
                 MarkHierarchyStatic(root.transform.GetChild(i).gameObject);
         }
 
+        private static int EnsureEnvironmentLayer()
+        {
+            int existing = LayerMask.NameToLayer(AirCroftLayers.EnvironmentLayerName);
+            if (existing >= 0)
+                return existing;
+
+            UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset");
+            if (assets != null && assets.Length > 0)
+            {
+                SerializedObject tagManager = new SerializedObject(assets[0]);
+                SerializedProperty layersProp = tagManager.FindProperty("layers");
+                if (layersProp != null && layersProp.arraySize > AirCroftLayers.FallbackEnvironmentLayer)
+                {
+                    SerializedProperty slot = layersProp.GetArrayElementAtIndex(AirCroftLayers.FallbackEnvironmentLayer);
+                    if (slot != null && string.IsNullOrEmpty(slot.stringValue))
+                    {
+                        slot.stringValue = AirCroftLayers.EnvironmentLayerName;
+                        tagManager.ApplyModifiedPropertiesWithoutUndo();
+                        return AirCroftLayers.FallbackEnvironmentLayer;
+                    }
+                }
+            }
+
+            return AirCroftLayers.FallbackEnvironmentLayer;
+        }
+
+        private static int AttachExactMeshColliders(GameObject root, int envLayer)
+        {
+            if (root == null)
+                return 0;
+
+            root.layer = envLayer;
+            Collider[] stale = root.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < stale.Length; i++)
+            {
+                if (stale[i] != null)
+                    UnityEngine.Object.DestroyImmediate(stale[i]);
+            }
+
+            int added = 0;
+            MeshFilter[] filters = root.GetComponentsInChildren<MeshFilter>(true);
+            for (int i = 0; i < filters.Length; i++)
+            {
+                MeshFilter mf = filters[i];
+                if (mf == null || mf.sharedMesh == null || mf.sharedMesh.vertexCount < 3)
+                    continue;
+
+                GameObject go = mf.gameObject;
+                go.layer = envLayer;
+                go.isStatic = true;
+
+                MeshCollider mc = go.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+                mc.convex = false;
+                mc.cookingOptions = MeshColliderCookingOptions.EnableMeshCleaning
+                    | MeshColliderCookingOptions.WeldColocatedVertices
+                    | MeshColliderCookingOptions.CookForFasterSimulation;
+                added++;
+            }
+
+            return added;
+        }
+
         private static void BuildSkyBeam(Transform parent, string name, Vector3 basePos, float width, float height, Material beamMat, float tiltDeg)
         {
             GameObject go = new GameObject(name);
@@ -1273,6 +1380,7 @@ namespace AirCroft.Editor
 
             Collider col = go.GetComponent<Collider>();
             if (col != null) UnityEngine.Object.DestroyImmediate(col);
+            go.layer = 2; // Ignore Raycast — purely decorative hologram/mist/sky-beam
 
             Renderer r = go.GetComponent<Renderer>();
             if (r != null)
