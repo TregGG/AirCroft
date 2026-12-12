@@ -139,23 +139,30 @@ namespace AirCroft.Aircraft
 
             if (_isFreeAiming)
             {
-                Mouse mouse = Mouse.current;
-                if (mouse != null && Application.isFocused)
+                if (!Application.isFocused || ConnectionUI.IsPauseMenuOpen || ConnectionUI.IsTypingChat)
                 {
-                    Vector2 delta = mouse.delta.ReadValue();
-                    _freeYaw += delta.x * _freeAimSensitivity;
-                    _freePitch = Mathf.Clamp(_freePitch - delta.y * _freeAimSensitivity, -80f, 80f);
+                    SetFreeAim(false);
                 }
+                else
+                {
+                    Mouse mouse = Mouse.current;
+                    if (mouse != null)
+                    {
+                        Vector2 delta = mouse.delta.ReadValue();
+                        _freeYaw += delta.x * _freeAimSensitivity;
+                        _freePitch = Mathf.Clamp(_freePitch - delta.y * _freeAimSensitivity, -80f, 80f);
+                    }
 
-                Quaternion orbitRot = Quaternion.Euler(_freePitch, _freeYaw, 0f);
-                Vector3 pivot = targetTransform.position + Vector3.up * 2.0f;
-                transform.position = pivot + orbitRot * new Vector3(0f, 0f, -_freeAimDistance);
-                transform.rotation = orbitRot;
+                    Quaternion orbitRot = Quaternion.Euler(_freePitch, _freeYaw, 0f);
+                    Vector3 pivot = targetTransform.position + Vector3.up * 2.0f;
+                    transform.position = pivot + orbitRot * new Vector3(0f, 0f, -_freeAimDistance);
+                    transform.rotation = orbitRot;
 
-                float aimBaseFov = Mathf.Max(42f, stats.BaseFov - 6f);
-                float zoomedAimFov = Mathf.Lerp(aimBaseFov, _zoomFov, _smoothedZoom);
-                CameraComponent.fieldOfView = Mathf.Lerp(CameraComponent.fieldOfView, zoomedAimFov, Time.deltaTime * 10f);
-                return;
+                    float aimBaseFov = Mathf.Max(42f, stats.BaseFov - 6f);
+                    float zoomedAimFov = Mathf.Lerp(aimBaseFov, _zoomFov, _smoothedZoom);
+                    CameraComponent.fieldOfView = Mathf.Lerp(CameraComponent.fieldOfView, zoomedAimFov, Time.deltaTime * 10f);
+                    return;
+                }
             }
 
             Vector3 zoomedOffset = stats.CameraOffset + new Vector3(0f, 0.55f * _smoothedZoom, 1.5f * _smoothedZoom);

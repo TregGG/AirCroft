@@ -2362,7 +2362,13 @@ namespace AirCroft.UI
             }
 
             if (local.IsFreeAiming)
-                PlaceVisorLabel(panelCenter + new Vector2(0f, 44f), "360° RAIL AIM — RELEASE RMB", Cyan, 240f);
+            {
+                bool isRailHold = _cachedLoadout != null && _cachedLoadout.IsWeaponFreeAimActive;
+                string freeLabel = isRailHold
+                    ? "360° RAIL AIM — RELEASE RMB"
+                    : "360° FREE LOOK [HOLD C] — MMB LOCK";
+                PlaceVisorLabel(panelCenter + new Vector2(0f, 44f), freeLabel, isRailHold ? Cyan : Yellow, 280f);
+            }
 
             // Hitmarker
             float hitRem = ConnectionUI.HitmarkerUntil - Time.unscaledTime;
@@ -2426,7 +2432,7 @@ namespace AirCroft.UI
                 return;
             }
 
-            bool isRailFreeAim = local.IsFreeAiming;
+            bool isRailFreeAim = _cachedLoadout != null && _cachedLoadout.IsWeaponFreeAimActive;
             float leadSpeed = 780f;
             float leadRange = 1100f;
             float leadHitRadius = 4.2f;

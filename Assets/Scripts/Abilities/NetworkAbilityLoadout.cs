@@ -117,7 +117,11 @@ namespace AirCroft.Abilities
         private readonly bool[] _clientSlotHeld = new bool[SlotCount];
         private float _lastHeldAimSyncTime;
         private int _freeAimSlotIndex = -1;
+        private bool _manualFreeLookHeld;
         private AircraftChaseCamera _chaseCamera;
+
+        public bool IsManualFreeLookActive => _manualFreeLookHeld;
+        public bool IsWeaponFreeAimActive => _freeAimSlotIndex >= 0;
 
         private void Awake()
         {
@@ -246,11 +250,17 @@ namespace AirCroft.Abilities
                 _chaseCamera.SetFreeAim(active);
         }
 
+        private void RefreshFreeAimState()
+        {
+            SetFreeAimState(_manualFreeLookHeld || _freeAimSlotIndex >= 0);
+        }
+
         private void CancelFreeAim()
         {
-            if (_freeAimSlotIndex >= 0)
+            if (_freeAimSlotIndex >= 0 || _manualFreeLookHeld)
             {
                 _freeAimSlotIndex = -1;
+                _manualFreeLookHeld = false;
                 SetFreeAimState(false);
             }
         }
@@ -303,6 +313,14 @@ namespace AirCroft.Abilities
             Keyboard kb = Keyboard.current;
             bool pointerOverHud = ConnectionUI.IsPointerOverConnectionPanel;
 
+            // War Thunder-style Hold [C] 360-degree Free-Look camera orbit (aircraft flies straight, MMB locks in any direction).
+            bool cFreeLook = kb != null && kb.cKey.isPressed && !ConnectionUI.IsTypingChat && !ConnectionUI.IsPauseMenuOpen;
+            if (cFreeLook != _manualFreeLookHeld)
+            {
+                _manualFreeLookHeld = cFreeLook;
+                RefreshFreeAimState();
+            }
+
             Vector3 aimDir = _aircraft != null && _aircraft.CurrentAimDirection.sqrMagnitude > 0.001f
                 ? _aircraft.CurrentAimDirection
                 : transform.forward;
@@ -347,13 +365,13 @@ namespace AirCroft.Abilities
                     if (_freeAimSlotIndex < 0 && wasPressed && IsSlotReadyLocal(i, def))
                     {
                         _freeAimSlotIndex = i;
-                        SetFreeAimState(true);
+                        RefreshFreeAimState();
                     }
                     else if (_freeAimSlotIndex == i && !isDown)
                     {
                         Vector3 freeShotDir = _chaseCamera != null ? _chaseCamera.FreeAimDirection : aimDir;
                         _freeAimSlotIndex = -1;
-                        SetFreeAimState(false);
+                        RefreshFreeAimState();
                         TriggerSlotPressServerRpc((byte)i, freeShotDir, clientTick);
                     }
                 }
@@ -371,7 +389,10 @@ namespace AirCroft.Abilities
                     || freeDef.InputMode != AbilityInputMode.HoldAndRelease
                     || IsSlotLockedByForm(_freeAimSlotIndex)
                     || IsSlotRadarJammed(freeDef))
-                    CancelFreeAim();
+                {
+                    _freeAimSlotIndex = -1;
+                    RefreshFreeAimState();
+                }
             }
         }
 
