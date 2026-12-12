@@ -24,7 +24,7 @@ namespace AirCroft.UI
         public event Action<string> OnUiSoundCue;
 
         [SerializeField] private ConnectionUI _connectionUi;
-        [SerializeField] private bool _showQuickTestStrips = true;
+        [SerializeField] private bool _showQuickTestStrips = false;
 
         private UIDocument _document;
         private VisualElement _root;
@@ -1415,18 +1415,11 @@ namespace AirCroft.UI
             if (_quickStripsContainer == null)
                 return;
 
+            // Live mid-flight ability switching is intentionally disabled; players swap via
+            // Hangar Lobby before spawning or queue swaps in the ESC Pause Menu for next respawn.
             _quickStripsContainer.Clear();
             _quickStrips.Clear();
-            if (!_showQuickTestStrips)
-            {
-                _quickStripsContainer.AddToClassList("hidden");
-                return;
-            }
-            _quickStripsContainer.RemoveFromClassList("hidden");
-
-            AddQuickStrip("ULT:", AbilitySlotType.Ultimate, _ultimateChoices);
-            AddQuickStrip("SPC:", AbilitySlotType.Tactical, _tacticalChoices);
-            AddQuickStrip("RMB:", AbilitySlotType.SecondaryFire, _secondaryChoices);
+            _quickStripsContainer.AddToClassList("hidden");
         }
 
         private void AddQuickStrip(string prefix, AbilitySlotType slot, List<AbilityDefinitionSO> choices)

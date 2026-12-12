@@ -96,6 +96,7 @@ namespace AirCroft.Abilities
         private float _kamikazeBlastDamageMax = 100f;
         private float _kamikazeBlastDamageMin = 30f;
         private float _kamikazeBlastRadius = 175f;
+        private uint _initialSpawnSyncEndTick;
 
         private NetworkAircraft _aircraft;
         private AircraftHardpoints _hardpoints;
@@ -149,6 +150,7 @@ namespace AirCroft.Abilities
         public override void OnStartServer()
         {
             base.OnStartServer();
+            _initialSpawnSyncEndTick = TimeManager != null ? TimeManager.Tick + SecondsToTicks(2.5f) : 0;
             _slotStates.Clear();
             _pendingRespawnAbilityIds.Clear();
 
@@ -1143,6 +1145,11 @@ namespace AirCroft.Abilities
         public void RequestSwapSlotAbilityServerRpc(byte slotIndex, string abilityId)
         {
             if (slotIndex >= SlotCount || string.IsNullOrEmpty(abilityId))
+                return;
+
+            // Allow instant sync only during initial spawn from Hangar Lobby (never mid-flight without dying).
+            // Mid-match changes must be queued via QueueRespawnAbilityServerRpc (ESC Pause Menu) for next respawn.
+            if (TimeManager != null && _initialSpawnSyncEndTick > 0 && TimeManager.Tick > _initialSpawnSyncEndTick)
                 return;
 
             AbilitySlotType slot = (AbilitySlotType)slotIndex;

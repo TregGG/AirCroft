@@ -9396,7 +9396,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.UI.AirCroftUIController
   _connectionUi: {fileID: 153715638}
-  _showQuickTestStrips: 1
+  _showQuickTestStrips: 0
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
