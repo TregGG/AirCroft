@@ -1,5 +1,6 @@
 using AirCroft.Abilities;
 using AirCroft.Aircraft;
+using AirCroft.Audio;
 using AirCroft.Networking;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -270,6 +271,7 @@ namespace AirCroft.Combat
         [ObserversRpc]
         private void PlayWingmanShotObserversRpc(Vector3 origin, Vector3 direction, float speed, float lifetime)
         {
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.PhantomWingmanShot, origin, 0.52f, 24f, 480f);
             LocalVisualEffectRunner.SpawnTracerBolt(
                 origin,
                 direction,

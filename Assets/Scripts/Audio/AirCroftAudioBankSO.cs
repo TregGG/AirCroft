@@ -20,6 +20,9 @@ namespace AirCroft.Audio
         MissileLaunchLight = 2,
         MissileLaunchHeavy = 3,
         WallSparkImpact = 4,
+        MissileSwarmSalvo = 5,
+        PhantomWingmanShot = 6,
+        KamikazeIgnite = 7,
 
         // Explosions & EMP
         ExplosionSmall = 10,

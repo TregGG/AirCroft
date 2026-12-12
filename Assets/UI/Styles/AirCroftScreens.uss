@@ -1095,6 +1095,91 @@
     min-width: 184px;
 }
 
+/* Pause Menu Cyberpunk Audio Mixer */
+.pause-audio-panel {
+    margin-top: 10px;
+    padding: 10px 14px 8px 14px;
+    background-color: rgba(12, 8, 16, 0.86);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 4px;
+    border-top-color: rgba(94, 246, 255, 0.28);
+    border-right-color: rgba(94, 246, 255, 0.28);
+    border-bottom-color: rgba(94, 246, 255, 0.28);
+    border-left-color: var(--accent-cyan);
+}
+
+.pause-audio-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.pause-mute-btn {
+    height: 24px;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #09060A;
+    background-color: var(--accent-cyan);
+    border-width: 0;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.pause-mute-btn:hover {
+    background-color: var(--accent-yellow);
+}
+
+.pause-mute-btn--muted {
+    background-color: var(--accent-crimson);
+    color: #FFFFFF;
+}
+
+.pause-audio-grid {
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+}
+
+.pause-audio-col {
+    flex-grow: 1;
+    flex-basis: 18%;
+    margin-right: 14px;
+}
+
+.pause-audio-label-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.cp-audio-slider {
+    margin: 0;
+    padding: 0;
+    height: 18px;
+}
+
+.cp-audio-slider .unity-base-slider__tracker {
+    height: 4px;
+    margin-top: -2px;
+    background-color: rgba(94, 246, 255, 0.24);
+    border-width: 0;
+}
+
+.cp-audio-slider .unity-base-slider__dragger {
+    width: 10px;
+    height: 14px;
+    margin-top: -7px;
+    background-color: var(--accent-yellow);
+    border-width: 1px;
+    border-color: #09060A;
+}
+
+.cp-audio-slider:hover .unity-base-slider__dragger {
+    background-color: var(--accent-cyan);
+}
+
 /* World-space HUD floating labels (non-blocking) */
 .visor-label {
     position: absolute;

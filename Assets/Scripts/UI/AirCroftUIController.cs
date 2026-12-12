@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AirCroft.Abilities;
 using AirCroft.Aircraft;
+using AirCroft.Audio;
 using AirCroft.Combat;
 using AirCroft.Networking;
 using FishNet;
@@ -136,6 +137,17 @@ namespace AirCroft.UI
         private Button _pauseCancelSwapsBtn;
         private Button _pauseDisconnectBtn;
         private Button _pauseQuitBtn;
+        private Button _pauseAudioMuteBtn;
+        private Slider _pauseVolMaster;
+        private Slider _pauseVolSfx;
+        private Slider _pauseVolEngines;
+        private Slider _pauseVolUi;
+        private Slider _pauseVolAmbience;
+        private Label _pauseVolMasterPct;
+        private Label _pauseVolSfxPct;
+        private Label _pauseVolEnginesPct;
+        private Label _pauseVolUiPct;
+        private Label _pauseVolAmbiencePct;
         private bool _isPauseMenuOpen;
         private bool _wasPauseMenuOpen;
         private bool _isLeaderboardOpen;
@@ -243,15 +255,30 @@ namespace AirCroft.UI
             BindElements();
             BuildHudSlots();
             TryBuildLoadoutAndPauseMenus();
+            OnUiSoundCue += PlayUiSoundCue;
             ConnectionUI.KillConfirmed += HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered += HandleWorldVisorFx;
         }
 
         private void OnDisable()
         {
+            OnUiSoundCue -= PlayUiSoundCue;
             ConnectionUI.KillConfirmed -= HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered -= HandleWorldVisorFx;
             ConnectionUI.SetExternalUiState(false, false, false);
+        }
+
+        private static void PlayUiSoundCue(string cue)
+        {
+            switch (cue)
+            {
+                case "hover":      AirCroftAudioManager.PlayUi(AirCroftSfxId.UiHover, 0.36f, 1.0f); break;
+                case "select":     AirCroftAudioManager.PlayUi(AirCroftSfxId.UiClick, 0.56f, 1.0f); break;
+                case "menu_open":  AirCroftAudioManager.PlayUi(AirCroftSfxId.UiMenuOpen, 0.54f, 1.0f); break;
+                case "menu_close": AirCroftAudioManager.PlayUi(AirCroftSfxId.UiMenuClose, 0.52f, 1.0f); break;
+                case "death":      AirCroftAudioManager.PlayUi(AirCroftSfxId.UiMenuClose, 0.68f, 0.76f); break;
+                case "reboot":     AirCroftAudioManager.PlayUi(AirCroftSfxId.UiMenuOpen, 0.62f, 1.14f); break;
+            }
         }
 
         private void HandleWorldVisorFx(HudVisorFxKind kind, Vector3 worldPos, Color color, float radius)
@@ -367,6 +394,19 @@ namespace AirCroft.UI
             _pauseDisconnectBtn = _root.Q<Button>("pause-disconnect-btn");
             _pauseQuitBtn = _root.Q<Button>("pause-quit-btn");
 
+            _pauseAudioMuteBtn = _root.Q<Button>("pause-audio-mute-btn");
+            _pauseVolMaster = _root.Q<Slider>("pause-vol-master");
+            _pauseVolSfx = _root.Q<Slider>("pause-vol-sfx");
+            _pauseVolEngines = _root.Q<Slider>("pause-vol-engines");
+            _pauseVolUi = _root.Q<Slider>("pause-vol-ui");
+            _pauseVolAmbience = _root.Q<Slider>("pause-vol-ambience");
+            _pauseVolMasterPct = _root.Q<Label>("pause-vol-master-pct");
+            _pauseVolSfxPct = _root.Q<Label>("pause-vol-sfx-pct");
+            _pauseVolEnginesPct = _root.Q<Label>("pause-vol-engines-pct");
+            _pauseVolUiPct = _root.Q<Label>("pause-vol-ui-pct");
+            _pauseVolAmbiencePct = _root.Q<Label>("pause-vol-ambience-pct");
+            BindAudioMixerControls();
+
             // Insert Painter2D KiroshiVisor behind HUD panels
             if (_hudLayer != null && _visor == null)
             {
@@ -473,6 +513,74 @@ namespace AirCroft.UI
 
             if (_pauseQuitBtn != null)
                 _pauseQuitBtn.clicked += QuitApplication;
+        }
+
+        private void BindAudioMixerControls()
+        {
+            BindAudioSlider(_pauseVolMaster,   _pauseVolMasterPct,   AirCroftAudioBus.Master);
+            BindAudioSlider(_pauseVolSfx,      _pauseVolSfxPct,      AirCroftAudioBus.Sfx);
+            BindAudioSlider(_pauseVolEngines,  _pauseVolEnginesPct,  AirCroftAudioBus.Engines);
+            BindAudioSlider(_pauseVolUi,       _pauseVolUiPct,       AirCroftAudioBus.Ui);
+            BindAudioSlider(_pauseVolAmbience, _pauseVolAmbiencePct, AirCroftAudioBus.Ambience);
+
+            if (_pauseAudioMuteBtn != null)
+            {
+                _pauseAudioMuteBtn.clicked += () =>
+                {
+                    AirCroftAudioManager mgr = AirCroftAudioManager.EnsureInstance();
+                    if (mgr == null) return;
+                    mgr.SetMuted(!mgr.IsMuted);
+                    RefreshAudioMixerUi();
+                    if (!mgr.IsMuted)
+                        OnUiSoundCue?.Invoke("select");
+                };
+            }
+
+            RefreshAudioMixerUi();
+        }
+
+        private void BindAudioSlider(Slider slider, Label pctLabel, AirCroftAudioBus bus)
+        {
+            if (slider == null)
+                return;
+
+            slider.RegisterValueChangedCallback(evt =>
+            {
+                AirCroftAudioManager mgr = AirCroftAudioManager.EnsureInstance();
+                if (mgr != null)
+                    mgr.SetBusVolume(bus, Mathf.Clamp01(evt.newValue * 0.01f));
+                if (pctLabel != null)
+                    pctLabel.text = $"{Mathf.RoundToInt(evt.newValue)}%";
+            });
+        }
+
+        private void RefreshAudioMixerUi()
+        {
+            AirCroftAudioManager mgr = AirCroftAudioManager.EnsureInstance();
+            if (mgr == null)
+                return;
+
+            SyncAudioSlider(_pauseVolMaster,   _pauseVolMasterPct,   mgr.GetBusVolume(AirCroftAudioBus.Master));
+            SyncAudioSlider(_pauseVolSfx,      _pauseVolSfxPct,      mgr.GetBusVolume(AirCroftAudioBus.Sfx));
+            SyncAudioSlider(_pauseVolEngines,  _pauseVolEnginesPct,  mgr.GetBusVolume(AirCroftAudioBus.Engines));
+            SyncAudioSlider(_pauseVolUi,       _pauseVolUiPct,       mgr.GetBusVolume(AirCroftAudioBus.Ui));
+            SyncAudioSlider(_pauseVolAmbience, _pauseVolAmbiencePct, mgr.GetBusVolume(AirCroftAudioBus.Ambience));
+
+            if (_pauseAudioMuteBtn != null)
+            {
+                bool muted = mgr.IsMuted;
+                _pauseAudioMuteBtn.text = muted ? "AUDIO: MUTED" : "AUDIO: ACTIVE";
+                _pauseAudioMuteBtn.EnableInClassList("pause-mute-btn--muted", muted);
+            }
+        }
+
+        private static void SyncAudioSlider(Slider slider, Label pctLabel, float normalized01)
+        {
+            int pct = Mathf.RoundToInt(Mathf.Clamp01(normalized01) * 100f);
+            if (slider != null)
+                slider.SetValueWithoutNotify(pct);
+            if (pctLabel != null)
+                pctLabel.text = $"{pct}%";
         }
 
         private void QuitApplication()
@@ -1082,6 +1190,7 @@ namespace AirCroft.UI
             _wasPauseMenuOpen = open;
             if (open)
             {
+                RefreshAudioMixerUi();
                 _pauseBackdrop.RemoveFromClassList("hidden");
                 _pauseBackdrop.schedule.Execute(() =>
                 {

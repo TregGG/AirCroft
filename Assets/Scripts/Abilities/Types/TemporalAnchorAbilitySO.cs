@@ -1,4 +1,5 @@
 using AirCroft.Aircraft;
+using AirCroft.Audio;
 using AirCroft.Combat;
 using UnityEngine;
 
@@ -86,6 +87,7 @@ namespace AirCroft.Abilities
                         expiryCd);
 
                     loadout.PlayWorldPulseObserversRpc(shooter.CurrentState.Position, 20f, 0.28f, def._anchorDropColor);
+                    loadout.PlayWorldSfxObserversRpc(shooter.CurrentState.Position, (byte)AirCroftSfxId.TemporalAnchorSet, 0.85f, 34f, 680f);
                 }
             }
         }

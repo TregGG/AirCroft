@@ -1,4 +1,5 @@
 using AirCroft.Aircraft;
+using AirCroft.Audio;
 using AirCroft.Combat;
 using AirCroft.Networking;
 using FishNet.Connection;
@@ -733,6 +734,12 @@ namespace AirCroft.Abilities
             LocalVisualEffectRunner.SpawnCloakWave(worldPos, color);
         }
 
+        [ObserversRpc]
+        public void PlayWorldSfxObserversRpc(Vector3 worldPos, byte sfxId, float volume, float minDist, float maxDist)
+        {
+            AirCroftAudioManager.PlayWorld((AirCroftSfxId)sfxId, worldPos, volume, minDist, maxDist);
+        }
+
         [Server]
         public void SetTemporalAnchorServer(
             Vector3 position,
@@ -959,6 +966,7 @@ namespace AirCroft.Abilities
                 endTick));
             NetworkRocketProjectile.BreakHomingLocksOnServer(_aircraft.NetworkObject);
             PlayWorldPulseObserversRpc(_aircraft.CurrentState.Position, 48f, 0.42f, new Color(1f, 0.45f, 0.12f));
+            PlayWorldSfxObserversRpc(_aircraft.CurrentState.Position, (byte)AirCroftSfxId.KamikazeIgnite, 0.96f, 45f, 1100f);
         }
 
         [Server]

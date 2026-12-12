@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AirCroft.Abilities;
+using AirCroft.Audio;
 using AirCroft.Combat;
 using AirCroft.Networking;
 using FishNet.Object;
@@ -139,6 +140,8 @@ namespace AirCroft.Aircraft
             CacheOriginalMaterials();
             if (GetComponent<AircraftThrusterVfx>() == null)
                 gameObject.AddComponent<AircraftThrusterVfx>();
+            if (GetComponent<AircraftEngineAudio>() == null)
+                gameObject.AddComponent<AircraftEngineAudio>();
             SetTickCallbacks(TickCallback.Tick | TickCallback.PostTick);
             _playerName.OnChange += OnPlayerNameChanged;
             InitializeStateFromTransform();

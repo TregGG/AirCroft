@@ -220,8 +220,54 @@
                     <ui:Label text="MULTIPLAYER SESSION LIVE  |  [ESC] RESUME" class="cp-micro-bold" style="color: #09060A;" />
                 </ui:VisualElement>
                 <ui:VisualElement class="pause-body">
-                    <ui:Label text="QUEUE CYBERDECK MODULES BELOW FOR YOUR NEXT RESPAWN (APPLIED ON REBOOT):" class="cp-micro-bold" style="color: #5EF6FF; margin-bottom: 10px;" />
-                    <ui:ScrollView name="pause-slots-container" mode="Vertical" horizontal-scroller-visibility="Hidden" style="max-height: 540px;" />
+                    <ui:Label text="QUEUE CYBERDECK MODULES BELOW FOR YOUR NEXT RESPAWN (APPLIED ON REBOOT):" class="cp-micro-bold" style="color: #5EF6FF; margin-bottom: 8px;" />
+                    <ui:ScrollView name="pause-slots-container" mode="Vertical" horizontal-scroller-visibility="Hidden" style="max-height: 410px;" />
+
+                    <!-- Cyberpunk Audio Mixer Strip -->
+                    <ui:VisualElement class="pause-audio-panel">
+                        <ui:VisualElement class="pause-audio-header">
+                            <ui:Label text="/// AUDIO MIXER  —  KIROSHI ACOUSTICS" class="cp-micro-bold" style="color: #FCEE09;" />
+                            <ui:Button name="pause-audio-mute-btn" text="AUDIO: ACTIVE" class="pause-mute-btn" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="pause-audio-grid">
+                            <ui:VisualElement class="pause-audio-col">
+                                <ui:VisualElement class="pause-audio-label-row">
+                                    <ui:Label text="MASTER" class="cp-micro-bold" style="color: #F2FAFF;" />
+                                    <ui:Label name="pause-vol-master-pct" text="85%" class="cp-micro-bold" style="color: #FCEE09;" />
+                                </ui:VisualElement>
+                                <ui:Slider name="pause-vol-master" low-value="0" high-value="100" value="85" class="cp-audio-slider" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="pause-audio-col">
+                                <ui:VisualElement class="pause-audio-label-row">
+                                    <ui:Label text="WEAPONS / SFX" class="cp-micro-bold" style="color: #F2FAFF;" />
+                                    <ui:Label name="pause-vol-sfx-pct" text="90%" class="cp-micro-bold" style="color: #5EF6FF;" />
+                                </ui:VisualElement>
+                                <ui:Slider name="pause-vol-sfx" low-value="0" high-value="100" value="90" class="cp-audio-slider" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="pause-audio-col">
+                                <ui:VisualElement class="pause-audio-label-row">
+                                    <ui:Label text="JET ENGINES" class="cp-micro-bold" style="color: #F2FAFF;" />
+                                    <ui:Label name="pause-vol-engines-pct" text="72%" class="cp-micro-bold" style="color: #5EF6FF;" />
+                                </ui:VisualElement>
+                                <ui:Slider name="pause-vol-engines" low-value="0" high-value="100" value="72" class="cp-audio-slider" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="pause-audio-col">
+                                <ui:VisualElement class="pause-audio-label-row">
+                                    <ui:Label text="RADAR / UI" class="cp-micro-bold" style="color: #F2FAFF;" />
+                                    <ui:Label name="pause-vol-ui-pct" text="80%" class="cp-micro-bold" style="color: #5EF6FF;" />
+                                </ui:VisualElement>
+                                <ui:Slider name="pause-vol-ui" low-value="0" high-value="100" value="80" class="cp-audio-slider" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="pause-audio-col">
+                                <ui:VisualElement class="pause-audio-label-row">
+                                    <ui:Label text="AMBIENCE" class="cp-micro-bold" style="color: #F2FAFF;" />
+                                    <ui:Label name="pause-vol-ambience-pct" text="36%" class="cp-micro-bold" style="color: #5EF6FF;" />
+                                </ui:VisualElement>
+                                <ui:Slider name="pause-vol-ambience" low-value="0" high-value="100" value="36" class="cp-audio-slider" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
                     <ui:VisualElement class="pause-actions-row">
                         <ui:Button name="pause-resume-btn" text="RESUME (ESC)" class="cp-btn cp-btn--yellow" />
                         <ui:Button name="pause-cancel-swaps-btn" text="CANCEL SWAPS" class="cp-btn hidden" />

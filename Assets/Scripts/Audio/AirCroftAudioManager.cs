@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace AirCroft.Audio
 {
@@ -73,13 +74,33 @@ namespace AirCroft.Audio
             _bank = Resources.Load<AirCroftAudioBankSO>(AudioBankResourcePath);
             LoadSavedVolumes();
             BuildAudioSources();
+            if (GetComponent<CockpitRadarAudio>() == null)
+                gameObject.AddComponent<CockpitRadarAudio>();
+            EnsureSceneAudioListener();
+            SceneManager.sceneLoaded += OnSceneLoaded;
             StartAmbienceBed();
         }
 
         private void OnDestroy()
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             if (Instance == this)
                 Instance = null;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            EnsureSceneAudioListener();
+        }
+
+        private static void EnsureSceneAudioListener()
+        {
+            if (FindFirstObjectByType<AudioListener>() != null)
+                return;
+
+            Camera cam = Camera.main ?? FindFirstObjectByType<Camera>();
+            if (cam != null)
+                cam.gameObject.AddComponent<AudioListener>();
         }
 
         private void Update()
@@ -350,6 +371,7 @@ namespace AirCroft.Audio
             switch (id)
             {
                 case AirCroftSfxId.AutocannonShot:     return 0.032f;
+                case AirCroftSfxId.PhantomWingmanShot: return 0.042f;
                 case AirCroftSfxId.WallSparkImpact:    return 0.045f;
                 case AirCroftSfxId.MissileLaunchLight: return 0.055f;
                 case AirCroftSfxId.ExplosionSmall:     return 0.045f;

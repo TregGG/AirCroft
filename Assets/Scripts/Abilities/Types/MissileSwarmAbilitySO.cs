@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AirCroft.Aircraft;
+using AirCroft.Audio;
 using AirCroft.Combat;
 using FishNet.Object;
 using UnityEngine;
@@ -151,6 +152,7 @@ namespace AirCroft.Abilities
             {
                 Vector3 right = Context.Aircraft != null ? Context.Aircraft.transform.right : Vector3.right;
                 Color swarmCol = new Color(1f, 0.24f, 0.78f);
+                AirCroftAudioManager.PlayWorld(AirCroftSfxId.MissileSwarmSalvo, origin, 0.94f, 38f, 900f);
                 LocalVisualEffectRunner.SpawnMissileLaunch(origin - right * 1.9f, direction, swarmCol, isHeavy: true);
                 LocalVisualEffectRunner.SpawnMissileLaunch(origin + right * 1.9f, direction, swarmCol, isHeavy: true);
             }

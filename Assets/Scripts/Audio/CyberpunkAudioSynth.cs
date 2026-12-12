@@ -22,6 +22,9 @@ namespace AirCroft.Audio
                 case AirCroftSfxId.MissileLaunchLight: return CreateClip("Synth_MissileLight", GenMissileLaunch(heavy: false));
                 case AirCroftSfxId.MissileLaunchHeavy: return CreateClip("Synth_MissileHeavy", GenMissileLaunch(heavy: true));
                 case AirCroftSfxId.WallSparkImpact:    return CreateClip("Synth_WallSpark", GenWallSpark());
+                case AirCroftSfxId.MissileSwarmSalvo:  return CreateClip("Synth_MissileSwarm", GenMissileSwarmSalvo());
+                case AirCroftSfxId.PhantomWingmanShot: return CreateClip("Synth_PhantomShot", GenPhantomShot());
+                case AirCroftSfxId.KamikazeIgnite:     return CreateClip("Synth_KamikazeIgnite", GenKamikazeIgnite());
 
                 case AirCroftSfxId.ExplosionSmall:     return CreateClip("Synth_ExplosionSmall", GenExplosion(large: false));
                 case AirCroftSfxId.ExplosionLarge:     return CreateClip("Synth_ExplosionLarge", GenExplosion(large: true));
@@ -175,6 +178,84 @@ namespace AirCroft.Audio
                 float ping = Mathf.Sin(phase) * ExpEnv(t, 0.001f, 0.032f) * 0.65f;
                 float spark = NextNoise(ref rng) * ExpEnv(t, 0.0005f, 0.018f) * 0.55f;
                 buf[i] = SoftSat(ping + spark);
+            }
+            return buf;
+        }
+
+        private static float[] GenMissileSwarmSalvo()
+        {
+            // Rapid Ace-Combat style 5-missile staggered ripple whoosh!
+            int n = Samples(0.95f);
+            float[] buf = new float[n];
+            uint rng = 0x54A20123u;
+            float lpMid = 0f, lpLow = 0f;
+
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                float white = NextNoise(ref rng);
+                lpMid += 0.24f * (white - lpMid);
+                lpLow += 0.035f * (white - lpLow);
+
+                float sig = 0f;
+                for (int m = 0; m < 5; m++)
+                {
+                    float mt = t - m * 0.075f;
+                    if (mt < 0f) continue;
+                    float pop = Mathf.Sin(TwoPi * (155f + m * 14f) * mt) * ExpEnv(mt, 0.002f, 0.042f) * 0.55f;
+                    float hiss = (lpMid - lpLow * 0.4f) * ExpEnv(mt, 0.01f, 0.16f) * 0.72f;
+                    sig += pop + hiss;
+                }
+                buf[i] = SoftSat(sig * 1.15f);
+            }
+            return buf;
+        }
+
+        private static float[] GenPhantomShot()
+        {
+            // Sleek high-tech crimson/violet phantom plasma burst distinct from pilot autocannon
+            int n = Samples(0.14f);
+            float[] buf = new float[n];
+            uint rng = 0xFA070011u;
+            float phase = 0f;
+
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                float freq = Mathf.Lerp(920f, 240f, Mathf.Clamp01(t / 0.075f));
+                phase += TwoPi * freq / SampleRate;
+                float laser = (Mathf.Sin(phase) + 0.45f * Mathf.Sin(phase * 2.05f)) * ExpEnv(t, 0.001f, 0.038f) * 0.85f;
+                float snap = NextNoise(ref rng) * ExpEnv(t, 0.0006f, 0.012f) * 0.45f;
+                buf[i] = SoftSat((laser + snap) * 1.25f);
+            }
+            return buf;
+        }
+
+        private static float[] GenKamikazeIgnite()
+        {
+            // Massive living-missile ignition slam + rising unstable overdrive turbine roar
+            int n = Samples(1.05f);
+            float[] buf = new float[n];
+            uint rng = 0xCA41CA2Eu;
+            float subP = 0f, riseP = 0f, lp = 0f;
+
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SampleRate;
+                float subF = 140f * Mathf.Exp(-t * 5.2f) + 34f;
+                subP += TwoPi * subF / SampleRate;
+                float slam = Mathf.Sin(subP) * ExpEnv(t, 0.003f, 0.28f) * 1.35f;
+
+                float riseF = Mathf.Lerp(180f, 960f, Mathf.Clamp01(t / 0.85f));
+                riseP += TwoPi * riseF / SampleRate;
+                float pulse = 0.72f + 0.28f * Mathf.Sin(TwoPi * 16f * t);
+                float scream = (Mathf.Sin(riseP) + 0.45f * Mathf.Sin(riseP * 1.5f)) * pulse * ExpEnv(t, 0.04f, 0.42f) * 0.65f;
+
+                float white = NextNoise(ref rng);
+                lp += 0.14f * (white - lp);
+                float flame = lp * ExpEnv(t, 0.01f, 0.36f) * 1.15f;
+
+                buf[i] = SoftSat((slam + scream + flame) * 1.1f);
             }
             return buf;
         }
