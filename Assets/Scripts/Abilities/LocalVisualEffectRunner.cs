@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AirCroft.Audio;
 using AirCroft.Combat;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -172,6 +173,7 @@ namespace AirCroft.Abilities
             // Crisp micro-spark spray
             int sparkCount = Mathf.Clamp(Mathf.RoundToInt(maxDiameter * 0.65f), 10, 32);
             SpawnSparkBurst(origin, color, sparkCount, Mathf.Clamp(maxDiameter * 1.1f, 12f, 55f), 0.25f + lifetime * 0.6f, 0.45f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.PulseGeneric, origin, 0.62f, 30f, 620f);
         }
 
         // =========================================================================
@@ -181,6 +183,13 @@ namespace AirCroft.Abilities
         {
             float r = Mathf.Clamp(blastRadius, 5f, 95f);
             EmitVisorFx(HudVisorFxKind.BlastGlare, center, primaryColor, r * 3.2f);
+            AirCroftSfxId blastSfx = r >= 22f ? AirCroftSfxId.ExplosionLarge : AirCroftSfxId.ExplosionSmall;
+            AirCroftAudioManager.PlayWorld(
+                blastSfx,
+                center,
+                Mathf.Lerp(0.76f, 1.0f, Mathf.Clamp01(r / 42f)),
+                Mathf.Clamp(r * 2.1f, 36f, 130f),
+                Mathf.Clamp(r * 28f, 720f, 1800f));
             float scaleFactor = Mathf.Clamp(r / 18f, 0.45f, 3.2f);
             Color hotCore = Color.Lerp(primaryColor, new Color(1f, 0.95f, 0.78f), 0.65f);
 
@@ -216,6 +225,7 @@ namespace AirCroft.Abilities
         {
             float r = Mathf.Clamp(maxRadius, 20f, 260f);
             EmitVisorFx(HudVisorFxKind.EmpArcs, center, color, r * 1.25f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.EmpNovaStorm, center, 1.0f, Mathf.Clamp(r * 0.7f, 55f, 140f), 1600f);
             float dur = Mathf.Clamp(0.65f + r / 360f, 0.65f, 1.15f);
             Color iceWhite = new Color(0.85f, 0.98f, 1.0f);
             Color elecViolet = new Color(0.42f, 0.35f, 1.0f);
@@ -254,6 +264,7 @@ namespace AirCroft.Abilities
         {
             float r = Mathf.Clamp(radius, 10f, 55f);
             EmitVisorFx(HudVisorFxKind.EmpArcs, center, color, r * 1.6f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.ShockStunImpact, center, 0.86f, 38f, 900f);
             Color iceWhite = new Color(0.85f, 0.98f, 1.0f);
             SpawnAnimatedShockwaveRing(center, Quaternion.Euler(Random.Range(0f, 180f), Random.Range(0f, 180f), 0f), 2f, r * 2.0f, 0.42f, color * 4.2f);
             SpawnAnimatedShockwaveDome(center, 2f, r * 1.15f, 0.28f, iceWhite * 3.2f, 3.6f, lightIntensity: 18f, lightRange: r * 2.8f);
@@ -272,6 +283,12 @@ namespace AirCroft.Abilities
         public static void SpawnMissileLaunch(Vector3 pylonPos, Vector3 launchDir, Color color, bool isHeavy = false)
         {
             EmitVisorFx(HudVisorFxKind.WeaponKick, pylonPos, color, isHeavy ? 32f : 24f);
+            AirCroftAudioManager.PlayWorld(
+                isHeavy ? AirCroftSfxId.MissileLaunchHeavy : AirCroftSfxId.MissileLaunchLight,
+                pylonPos,
+                isHeavy ? 0.90f : 0.76f,
+                32f,
+                780f);
             Vector3 fwd = launchDir.sqrMagnitude > 0.001f ? launchDir.normalized : Vector3.forward;
             Vector3 back = -fwd;
             float scale = isHeavy ? 1.35f : 1.0f;
@@ -468,6 +485,7 @@ namespace AirCroft.Abilities
         public static void SpawnRailgunBeam(Vector3 origin, Vector3 direction, float range, Color color)
         {
             EmitVisorFx(HudVisorFxKind.WeaponKick, origin, color, 34f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.RailgunFire, origin, 0.96f, 44f, 1200f);
             Vector3 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
             float len = Mathf.Clamp(range, 30f, 900f);
 
@@ -480,6 +498,7 @@ namespace AirCroft.Abilities
                 Quaternion wallRot = Quaternion.LookRotation(envHit.normal, Vector3.up);
                 SpawnAnimatedShockwaveRing(impactPt, wallRot, 1.0f, 14f, 0.34f, color * 4.4f);
                 SpawnSparkBurst(impactPt, color, 22, 34f, 0.42f, 0.55f, gravity: 0.25f);
+                AirCroftAudioManager.PlayWorld(AirCroftSfxId.WallSparkImpact, impactPt, 0.65f, 24f, 450f, basePitch: 0.85f);
             }
 
             // 1. Blinding decaying HDR LineRenderer rail beam
@@ -556,6 +575,8 @@ namespace AirCroft.Abilities
         // =========================================================================
         public static void SpawnMuzzleFlash(Vector3 origin, Vector3 direction, Color color, float scale = 1.6f)
         {
+            if (scale <= 2.1f)
+                AirCroftAudioManager.PlayWorld(AirCroftSfxId.AutocannonShot, origin, 0.48f, 24f, 520f);
             Vector3 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             go.name = "MuzzleFlashFX";
@@ -595,6 +616,7 @@ namespace AirCroft.Abilities
         public static void SpawnCobraVortex(Vector3 origin, Vector3 forward, Vector3 up, Color color)
         {
             EmitVisorFx(HudVisorFxKind.CobraGForce, origin, color, 26f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.CobraVortex, origin, 0.85f, 32f, 640f);
             Vector3 fwd = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
             Vector3 u = up.sqrMagnitude > 0.001f ? up.normalized : Vector3.up;
             Vector3 right = Vector3.Cross(u, fwd).normalized;
@@ -613,6 +635,7 @@ namespace AirCroft.Abilities
         public static void SpawnPhaseBlink(Vector3 startPos, Vector3 endPos, Color startColor, Color endColor)
         {
             EmitVisorFx(HudVisorFxKind.WarpSnap, endPos, endColor, 34f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.PhaseBlinkWarp, endPos, 0.90f, 38f, 820f);
             // Departure implosion rift + arrival expansion rift
             SpawnWarpRift(startPos, startColor, 14f);
             SpawnWarpRift(endPos, endColor, 18f);
@@ -638,6 +661,8 @@ namespace AirCroft.Abilities
         {
             EmitVisorFx(HudVisorFxKind.WarpSnap, posA, colorA, 34f);
             EmitVisorFx(HudVisorFxKind.WarpSnap, posB, colorB, 34f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.SpatialSwitchSwap, posA, 0.88f, 40f, 860f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.SpatialSwitchSwap, posB, 0.88f, 40f, 860f);
             // Dual counter-colored portal rifts at BOTH swapped aircraft
             SpawnWarpRift(posA, colorA, 18f);
             SpawnWarpRift(posB, colorB, 18f);
@@ -653,6 +678,7 @@ namespace AirCroft.Abilities
         public static void SpawnTemporalRewind(Vector3 fromPos, Vector3 anchorPos, Color colorA, Color colorB)
         {
             EmitVisorFx(HudVisorFxKind.ChronoRewind, anchorPos, colorA, 40f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.TemporalRewind, anchorPos, 0.92f, 40f, 860f);
             // Glowing golden-cyan chrono-rewind ribbon + 4 receding time rings streaking back to saved anchor!
             SpawnWarpRift(fromPos, colorA, 14f);
             SpawnWarpRift(anchorPos, colorB, 20f);
@@ -676,6 +702,7 @@ namespace AirCroft.Abilities
         public static void SpawnOverdriveSurge(Vector3 origin, Vector3 forward, Color color)
         {
             EmitVisorFx(HudVisorFxKind.OverdrivePulse, origin, color, 30f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.OverdriveSonicBoom, origin, 0.96f, 48f, 1200f);
             Vector3 fwd = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
             Quaternion ringRot = Quaternion.LookRotation(fwd, Vector3.up);
 
@@ -690,6 +717,7 @@ namespace AirCroft.Abilities
         public static void SpawnCloakWave(Vector3 origin, Color color)
         {
             EmitVisorFx(HudVisorFxKind.CloakWave, origin, color, 26f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.StealthCloakEngage, origin, 0.76f, 30f, 520f);
             // Sleek silver-white optical refraction dome + vertical scan-ring matching StealthCloak shader
             Color silver = Color.Lerp(color, new Color(0.92f, 0.96f, 1.0f), 0.72f);
             SpawnAnimatedShockwaveDome(origin, 2f, 24f, 0.42f, silver * 2.6f, 3.2f);
@@ -699,6 +727,7 @@ namespace AirCroft.Abilities
 
         public static void SpawnHoloDeploy(Vector3 origin, Vector3 forward, Color color, int fanCount = 2)
         {
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.HoloDeploy, origin, 0.78f, 30f, 580f);
             Vector3 fwd = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
             if (right.sqrMagnitude < 0.01f) right = Vector3.right;
@@ -719,6 +748,7 @@ namespace AirCroft.Abilities
         {
             float r = Mathf.Clamp(radius, 12f, 75f);
             EmitVisorFx(HudVisorFxKind.CyberHack, origin, color, r * 1.4f);
+            AirCroftAudioManager.PlayWorld(AirCroftSfxId.CyberHackBreach, origin, 0.86f, 38f, 820f);
             // Digital glitch breach dome + crossed vertical/horizontal cyber rings + data spark cloud
             SpawnAnimatedShockwaveDome(origin, 2f, r * 1.8f, 0.48f, color * 3.6f, 2.8f, lightIntensity: 16f, lightRange: r * 2.2f);
             SpawnAnimatedShockwaveRing(origin, Quaternion.Euler(90f, 0f, 0f), 2f, r * 2.1f, 0.50f, color * 4.0f);
@@ -1251,6 +1281,7 @@ namespace AirCroft.Abilities
                         if (_headRenderer != null) _headRenderer.enabled = false;
                         if (_trailRenderer != null) _trailRenderer.emitting = false;
                         SpawnSparkBurst(envHit.point + envHit.normal * 0.35f, _boltImpactColor, 6, 16f, 0.22f, 0.32f, gravity: 0.35f);
+                        AirCroftAudioManager.PlayWorld(AirCroftSfxId.WallSparkImpact, envHit.point, 0.40f, 18f, 320f);
                         return;
                     }
                 }
