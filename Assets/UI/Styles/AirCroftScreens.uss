@@ -94,9 +94,67 @@
     -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
 }
 
+.lobby-arena-block {
+    margin-top: 2px;
+    margin-bottom: 10px;
+}
+
+.lobby-arena-row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.arena-chip {
+    flex-grow: 1;
+    flex-basis: 31%;
+    height: 30px;
+    margin-right: 6px;
+    padding: 0 4px;
+    font-size: 10px;
+    color: #C4D4E0;
+    background-color: rgba(14, 10, 20, 0.86);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 3px;
+    border-color: rgba(94, 246, 255, 0.25);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: 120ms;
+}
+
+.arena-chip--sunset {
+    margin-right: 0;
+}
+
+.arena-chip:hover {
+    color: #FFFFFF;
+    border-color: var(--accent-cyan);
+    background-color: rgba(94, 246, 255, 0.16);
+    scale: 1.03 1.03;
+}
+
+.arena-chip--night.is-selected {
+    color: #09060A;
+    background-color: #9D4EFF;
+    border-color: #5EF6FF;
+}
+
+.arena-chip--day.is-selected {
+    color: #09060A;
+    background-color: #5EF6FF;
+    border-color: #FCEE09;
+}
+
+.arena-chip--sunset.is-selected {
+    color: #09060A;
+    background-color: #FF8A2B;
+    border-color: #FCEE09;
+}
+
 .lobby-btn-stack {
-    margin-top: 4px;
-    margin-bottom: 14px;
+    margin-top: 2px;
+    margin-bottom: 10px;
 }
 
 .lobby-btn-stack .cp-btn {

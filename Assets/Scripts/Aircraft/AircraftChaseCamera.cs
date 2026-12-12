@@ -119,6 +119,9 @@ namespace AirCroft.Aircraft
 
         private void LateUpdate()
         {
+            if (_target == null && NetworkAircraft.LocalPlayer != null && NetworkAircraft.LocalPlayer.IsSpawned)
+                SetTarget(NetworkAircraft.LocalPlayer);
+
             if (_target == null || _target.Stats == null)
             {
                 SetFreeAim(false);

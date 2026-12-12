@@ -47,6 +47,9 @@ namespace AirCroft.UI
         private Button _hostBtn;
         private Button _joinBtn;
         private Button _lobbyQuitBtn;
+        private Button _arenaNightBtn;
+        private Button _arenaDayBtn;
+        private Button _arenaSunsetBtn;
         private ScrollView _lobbyLoadoutScroll;
         private Label _lobbySummaryText;
         private AbilityGlyphElement _inspectorGlyph;
@@ -256,6 +259,7 @@ namespace AirCroft.UI
             BuildHudSlots();
             TryBuildLoadoutAndPauseMenus();
             OnUiSoundCue += PlayUiSoundCue;
+            ConnectionUI.ArenaSelectionChanged += HandleArenaSelectionChanged;
             ConnectionUI.KillConfirmed += HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered += HandleWorldVisorFx;
         }
@@ -263,9 +267,15 @@ namespace AirCroft.UI
         private void OnDisable()
         {
             OnUiSoundCue -= PlayUiSoundCue;
+            ConnectionUI.ArenaSelectionChanged -= HandleArenaSelectionChanged;
             ConnectionUI.KillConfirmed -= HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered -= HandleWorldVisorFx;
             ConnectionUI.SetExternalUiState(false, false, false);
+        }
+
+        private void HandleArenaSelectionChanged(string sceneName)
+        {
+            RefreshArenaSelectorUi();
         }
 
         private static void PlayUiSoundCue(string cue)
@@ -332,6 +342,9 @@ namespace AirCroft.UI
             _hostBtn = _root.Q<Button>("lobby-host-btn");
             _joinBtn = _root.Q<Button>("lobby-join-btn");
             _lobbyQuitBtn = _root.Q<Button>("lobby-quit-btn");
+            _arenaNightBtn = _root.Q<Button>("lobby-arena-night");
+            _arenaDayBtn = _root.Q<Button>("lobby-arena-day");
+            _arenaSunsetBtn = _root.Q<Button>("lobby-arena-sunset");
             _lobbyLoadoutScroll = _root.Q<ScrollView>("lobby-loadout-scroll");
             _lobbySummaryText = _root.Q<Label>("lobby-summary-text");
             _inspectorGlyph = _root.Q<AbilityGlyphElement>("inspector-glyph");
@@ -467,6 +480,11 @@ namespace AirCroft.UI
             if (_lobbyQuitBtn != null)
                 _lobbyQuitBtn.clicked += QuitApplication;
 
+            BindArenaButton(_arenaNightBtn,  ConnectionUI.SceneNight);
+            BindArenaButton(_arenaDayBtn,    ConnectionUI.SceneDay);
+            BindArenaButton(_arenaSunsetBtn, ConnectionUI.SceneSunset);
+            RefreshArenaSelectorUi();
+
             if (_chatSendBtn != null)
                 _chatSendBtn.clicked += SubmitChat;
 
@@ -513,6 +531,36 @@ namespace AirCroft.UI
 
             if (_pauseQuitBtn != null)
                 _pauseQuitBtn.clicked += QuitApplication;
+        }
+
+        private void BindArenaButton(Button btn, string sceneName)
+        {
+            if (btn == null)
+                return;
+
+            btn.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
+            btn.clicked += () =>
+            {
+                OnUiSoundCue?.Invoke("select");
+                if (_connectionUi == null)
+                    _connectionUi = FindFirstObjectByType<ConnectionUI>();
+                _connectionUi?.SelectArenaScene(sceneName, previewInLobby: true);
+                RefreshArenaSelectorUi();
+            };
+        }
+
+        private void RefreshArenaSelectorUi()
+        {
+            string cur = ConnectionUI.SelectedArenaSceneName;
+            _arenaNightBtn?.EnableInClassList("is-selected", cur == ConnectionUI.SceneNight);
+            _arenaDayBtn?.EnableInClassList("is-selected", cur == ConnectionUI.SceneDay);
+            _arenaSunsetBtn?.EnableInClassList("is-selected", cur == ConnectionUI.SceneSunset);
+
+            if (_lobbyStatusPill != null)
+            {
+                ushort port = _connectionUi != null ? _connectionUi.ServerPort : (ushort)7770;
+                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(cur)} // PORT {port}";
+            }
         }
 
         private void BindAudioMixerControls()
@@ -607,7 +655,7 @@ namespace AirCroft.UI
                 port = parsed;
             _connectionUi.SetServerEndpoint(ip, port);
             if (_lobbyStatusPill != null)
-                _lobbyStatusPill.text = $"STANDBY // PORT {port}";
+                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(ConnectionUI.SelectedArenaSceneName)} // PORT {port}";
         }
 
         private void Update()

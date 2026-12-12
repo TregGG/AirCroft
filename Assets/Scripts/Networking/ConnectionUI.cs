@@ -2,10 +2,14 @@ using AirCroft.Abilities;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using FishNet;
+using FishNet.Component.Spawning;
 using FishNet.Managing;
+using FishNet.Managing.Scened;
 using FishNet.Object;
+using FishNet.Transporting;
 using FishNet.Transporting.Tugboat;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 
 namespace AirCroft.Networking
@@ -16,7 +20,14 @@ namespace AirCroft.Networking
     /// </summary>
     public class ConnectionUI : MonoBehaviour
     {
+        public const string SceneNight  = "SampleScene";
+        public const string SceneDay    = "SampleScene_Day";
+        public const string SceneSunset = "SampleScene_Sunset";
+        private const string PrefSelectedArena = "AirCroft_SelectedArenaScene";
+
         public static string LocalPlayerName { get; private set; } = "Pilot";
+        public static string SelectedArenaSceneName { get; private set; } = SceneNight;
+        public static event System.Action<string> ArenaSelectionChanged;
         public static string SelectedSecondaryAbilityId { get; private set; } = string.Empty;
         public static string SelectedTacticalAbilityId { get; private set; } = string.Empty;
         public static string SelectedUltimateAbilityId { get; private set; } = string.Empty;
@@ -111,7 +122,11 @@ namespace AirCroft.Networking
 
         private NetworkManager _networkManager;
         private Tugboat _tugboat;
+        private PlayerSpawner _playerSpawner;
         private NetworkMatchFeed _matchFeed;
+        private bool _pendingHostGlobalScene;
+        private bool _pendingHostClientConnect;
+        private bool _fishNetEventsBound;
         private Texture2D _pixelTex;
         private Texture2D _circleTex;
         private Texture2D _diamondTex;
@@ -149,9 +164,15 @@ namespace AirCroft.Networking
                 _networkManager = InstanceFinder.NetworkManager;
 
             if (_networkManager != null)
+            {
                 _tugboat = _networkManager.GetComponent<Tugboat>();
+                _playerSpawner = _networkManager.GetComponent<PlayerSpawner>();
+            }
 
-            _matchFeed = FindFirstObjectByType<NetworkMatchFeed>();
+            InitializeSelectedArenaFromSceneOrPrefs();
+            BindFishNetSceneEvents();
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnUnitySceneLoaded;
+            RebindSceneSpawnsAndFeed();
 
             _pixelTex = new Texture2D(1, 1);
             _pixelTex.SetPixel(0, 0, Color.white);
@@ -164,10 +185,155 @@ namespace AirCroft.Networking
 
         private void OnDestroy()
         {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnUnitySceneLoaded;
+            UnbindFishNetSceneEvents();
             if (_pixelTex != null) Destroy(_pixelTex);
             if (_circleTex != null) Destroy(_circleTex);
             if (_diamondTex != null) Destroy(_diamondTex);
             if (_arrowTex != null) Destroy(_arrowTex);
+        }
+
+        public static string GetArenaDisplayName(string sceneName)
+        {
+            switch (sceneName)
+            {
+                case SceneDay:    return "COASTAL NOON";
+                case SceneSunset: return "GOLDEN HOUR";
+                default:          return "NEON NIGHT";
+            }
+        }
+
+        private static bool IsKnownArenaScene(string sceneName)
+        {
+            return sceneName == SceneNight || sceneName == SceneDay || sceneName == SceneSunset;
+        }
+
+        private void InitializeSelectedArenaFromSceneOrPrefs()
+        {
+            string activeName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (IsKnownArenaScene(activeName))
+            {
+                SelectedArenaSceneName = activeName;
+            }
+            else
+            {
+                string saved = PlayerPrefs.GetString(PrefSelectedArena, SceneNight);
+                SelectedArenaSceneName = IsKnownArenaScene(saved) ? saved : SceneNight;
+            }
+        }
+
+        public void SelectArenaScene(string sceneName, bool previewInLobby = true)
+        {
+            if (!IsKnownArenaScene(sceneName))
+                sceneName = SceneNight;
+
+            SelectedArenaSceneName = sceneName;
+            PlayerPrefs.SetString(PrefSelectedArena, sceneName);
+            PlayerPrefs.Save();
+            ArenaSelectionChanged?.Invoke(sceneName);
+
+            if (!previewInLobby)
+                return;
+
+            bool connected = _networkManager != null && (_networkManager.IsServerStarted || _networkManager.IsClientStarted);
+            if (connected)
+                return;
+
+            string activeName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (activeName != sceneName && Application.CanStreamedLevelBeLoaded(sceneName))
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+            }
+        }
+
+        private void BindFishNetSceneEvents()
+        {
+            if (_fishNetEventsBound || _networkManager == null)
+                return;
+
+            _fishNetEventsBound = true;
+            _networkManager.ServerManager.OnServerConnectionState += HandleServerConnectionState;
+            _networkManager.SceneManager.OnLoadEnd += HandleFishNetSceneLoadEnd;
+        }
+
+        private void UnbindFishNetSceneEvents()
+        {
+            if (!_fishNetEventsBound || _networkManager == null)
+                return;
+
+            _fishNetEventsBound = false;
+            _networkManager.ServerManager.OnServerConnectionState -= HandleServerConnectionState;
+            _networkManager.SceneManager.OnLoadEnd -= HandleFishNetSceneLoadEnd;
+        }
+
+        private void OnUnitySceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (IsKnownArenaScene(scene.name))
+            {
+                SelectedArenaSceneName = scene.name;
+                ArenaSelectionChanged?.Invoke(scene.name);
+            }
+            RebindSceneSpawnsAndFeed();
+        }
+
+        private void RebindSceneSpawnsAndFeed()
+        {
+            _matchFeed = FindFirstObjectByType<NetworkMatchFeed>();
+
+            if (_playerSpawner == null && _networkManager != null)
+                _playerSpawner = _networkManager.GetComponent<PlayerSpawner>();
+
+            if (_playerSpawner != null)
+            {
+                GameObject spawnsRoot = GameObject.Find("SpawnPoints");
+                if (spawnsRoot != null && spawnsRoot.transform.childCount > 0)
+                {
+                    int count = spawnsRoot.transform.childCount;
+                    Transform[] spawns = new Transform[count];
+                    for (int i = 0; i < count; i++)
+                        spawns[i] = spawnsRoot.transform.GetChild(i);
+                    _playerSpawner.Spawns = spawns;
+                }
+            }
+        }
+
+        private void HandleServerConnectionState(ServerConnectionStateArgs args)
+        {
+            if (args.ConnectionState == LocalConnectionState.Started && _pendingHostGlobalScene)
+            {
+                _pendingHostGlobalScene = false;
+                if (_networkManager != null && Application.CanStreamedLevelBeLoaded(SelectedArenaSceneName))
+                {
+                    _pendingHostClientConnect = true;
+                    SceneLoadData sld = new SceneLoadData(SelectedArenaSceneName)
+                    {
+                        ReplaceScenes = ReplaceOption.All
+                    };
+                    _networkManager.SceneManager.LoadGlobalScenes(sld);
+                }
+                else
+                {
+                    _pendingHostClientConnect = false;
+                    _networkManager?.ClientManager.StartConnection();
+                }
+            }
+            else if (args.ConnectionState == LocalConnectionState.Stopped)
+            {
+                _pendingHostGlobalScene = false;
+                _pendingHostClientConnect = false;
+            }
+        }
+
+        private void HandleFishNetSceneLoadEnd(SceneLoadEndEventArgs args)
+        {
+            RebindSceneSpawnsAndFeed();
+
+            if (_pendingHostClientConnect && args.QueueData.AsServer)
+            {
+                _pendingHostClientConnect = false;
+                if (_networkManager != null && _networkManager.IsServerStarted && !_networkManager.IsClientStarted)
+                    _networkManager.ClientManager.StartConnection();
+            }
         }
 
         public void SetLocalPlayerName(string playerName)
@@ -179,15 +345,20 @@ namespace AirCroft.Networking
         public void StartHost()
         {
             if (!EnsureNetworkRefs()) return;
+            BindFishNetSceneEvents();
             LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? "HostPilot" : _playerName.Trim();
             ConfigureTugboat(_address, _port);
+            _pendingHostGlobalScene = true;
+            _pendingHostClientConnect = false;
             _networkManager.ServerManager.StartConnection();
-            _networkManager.ClientManager.StartConnection();
         }
 
         public void StartClient(string address = null)
         {
             if (!EnsureNetworkRefs()) return;
+            BindFishNetSceneEvents();
+            _pendingHostGlobalScene = false;
+            _pendingHostClientConnect = false;
             LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? $"Pilot-{Random.Range(100, 999)}" : _playerName.Trim();
             if (!string.IsNullOrWhiteSpace(address))
                 _address = address.Trim();
@@ -200,6 +371,8 @@ namespace AirCroft.Networking
             IsPauseMenuOpen = false;
             _showLeaderboard = false;
             _pausePanelRect = Rect.zero;
+            _pendingHostGlobalScene = false;
+            _pendingHostClientConnect = false;
             if (_networkManager == null) return;
             if (_networkManager.IsClientStarted)
                 _networkManager.ClientManager.StopConnection();

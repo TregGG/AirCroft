@@ -139,6 +139,16 @@
                     <ui:TextField name="lobby-ip-input" label="HOST ADDRESS // TUGBOAT" class="cp-input-field" />
                     <ui:TextField name="lobby-port-input" label="UDP PORT" class="cp-input-field" />
 
+                    <!-- Victoria Bay Time-of-Day Sector Selector -->
+                    <ui:VisualElement class="lobby-arena-block">
+                        <ui:Label text="VICTORIA BAY // SECTOR TIME" class="cp-micro-bold" style="color: #5EF6FF; margin-bottom: 5px;" />
+                        <ui:VisualElement class="lobby-arena-row">
+                            <ui:Button name="lobby-arena-night" text="NEON NIGHT" class="arena-chip arena-chip--night" />
+                            <ui:Button name="lobby-arena-day" text="COASTAL NOON" class="arena-chip arena-chip--day" />
+                            <ui:Button name="lobby-arena-sunset" text="GOLDEN HOUR" class="arena-chip arena-chip--sunset" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
                     <ui:VisualElement class="lobby-btn-stack">
                         <ui:Button name="lobby-host-btn" text="HOST MATCH // DEPLOY" class="cp-btn cp-btn--yellow" />
                         <ui:Button name="lobby-join-btn" text="JOIN SERVER BY IP" class="cp-btn" />
