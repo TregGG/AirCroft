@@ -1638,7 +1638,6 @@ GameObject:
   - component: {fileID: 153715642}
   - component: {fileID: 153715641}
   - component: {fileID: 153715640}
-  - component: {fileID: 153715639}
   - component: {fileID: 153715638}
   m_Layer: 0
   m_Name: NetworkManager
@@ -1664,33 +1663,6 @@ MonoBehaviour:
   _address: 127.0.0.1
   _port: 7770
   _abilityRegistry: {fileID: 11400000, guid: 335c7d257eb698a478c0bef2220facdf, type: 2}
---- !u!114 &153715639
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 153715637}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 211a9f6ec51ddc14f908f5acc0cd0423, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: FishNet.Runtime::FishNet.Component.Spawning.PlayerSpawner
-  _playerPrefab: {fileID: 4059256986010817296, guid: b731d4cef329df34886f508e6bf3274f, type: 3}
-  _addToDefaultScene: 1
-  Spawns:
-  - {fileID: 93962959}
-  - {fileID: 917362698}
-  - {fileID: 416596119}
-  - {fileID: 209647809}
-  - {fileID: 1235178250}
-  - {fileID: 644941002}
-  - {fileID: 923039583}
-  - {fileID: 2056779373}
-  - {fileID: 1385669325}
-  - {fileID: 1290510823}
-  - {fileID: 861917233}
-  - {fileID: 1788364309}
 --- !u!114 &153715640
 MonoBehaviour:
   m_ObjectHideFlags: 0

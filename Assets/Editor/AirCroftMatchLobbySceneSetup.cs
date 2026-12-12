@@ -63,12 +63,11 @@ namespace AirCroft.Editor
                         changed = true;
                     }
 
-                    // 2. Disable FishNet auto-spawn PlayerSpawner (NetworkMatchLobby owns deferred spawning)
+                    // 2. Remove FishNet auto-spawn PlayerSpawner completely (its Awake() hooks OnClientLoadedStartScenes even when disabled!)
                     PlayerSpawner spawner = Object.FindFirstObjectByType<PlayerSpawner>();
-                    if (spawner != null && spawner.enabled)
+                    if (spawner != null)
                     {
-                        spawner.enabled = false;
-                        EditorUtility.SetDirty(spawner);
+                        Object.DestroyImmediate(spawner);
                         changed = true;
                     }
 

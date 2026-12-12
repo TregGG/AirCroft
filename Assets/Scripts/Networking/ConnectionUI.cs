@@ -170,9 +170,13 @@ namespace AirCroft.Networking
             {
                 _tugboat = _networkManager.GetComponent<Tugboat>();
                 _playerSpawner = _networkManager.GetComponent<PlayerSpawner>();
-                // Deferred Hangar Lobby spawning is handled by NetworkMatchLobby instead of auto-spawning on connect.
+                // FishNet PlayerSpawner subscribes in Awake() even when disabled; destroy it so
+                // NetworkMatchLobby has full authority over Hangar Lobby deferred spawning.
                 if (_playerSpawner != null)
-                    _playerSpawner.enabled = false;
+                {
+                    Destroy(_playerSpawner);
+                    _playerSpawner = null;
+                }
             }
 
             SelectedJetId = PlayerPrefs.GetString(PrefSelectedJet, AircraftCatalogSO.JetIdCyberJet);
