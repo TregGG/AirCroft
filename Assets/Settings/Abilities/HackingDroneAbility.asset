@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.HackingDroneAbilitySO
   _abilityId: sec_hacking_drone
   _displayName: Hacking Drone
-  _description: 
+  _description: Deploys a 1-HP seeker drone onto your [MMB] target that jams their radar, boosts damage taken, and EMP-stuns if not shot down.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 1

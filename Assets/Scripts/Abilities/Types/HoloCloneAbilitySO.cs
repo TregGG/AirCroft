@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using FishNet.Object;
@@ -25,6 +26,16 @@ namespace AirCroft.Abilities
         [SerializeField] private float _bankRollAmplitudeDeg = 26f;
 
         public void SetClonePrefab(NetworkObject prefab) => _clonePrefab = prefab;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"DECOY {Mathf.RoundToInt(_cloneHealth)} HP");
+            chips.Add($"DUR {p.DurationSeconds:0.#}S");
+            chips.Add("BAITS LOCKS");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

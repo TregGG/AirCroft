@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using UnityEngine;
@@ -14,8 +15,25 @@ namespace AirCroft.Abilities
     {
         [Header("Phase Blink Tuning")]
         [SerializeField] private bool _breakIncomingMissileLocks = true;
+        [Tooltip("Seconds active homing missiles fly ballistic after Blink before re-acquiring lock (0 = permanent break).")]
+        [SerializeField] private float _missileRelockDelaySeconds = 0.5f;
         [SerializeField] private Color _departurePulseColor = new Color(0.25f, 0.82f, 1f);
         [SerializeField] private Color _arrivalPulseColor = new Color(0.75f, 0.98f, 1f);
+
+        public float MissileRelockDelaySeconds => _missileRelockDelaySeconds;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            float dist = p.Range > 10f ? p.Range : 280f;
+            chips.Add($"WARP {Mathf.RoundToInt(dist)}M");
+            if (p.DurationSeconds > 0.01f)
+                chips.Add($"PHASE {p.DurationSeconds:0.##}S");
+            if (_breakIncomingMissileLocks)
+                chips.Add(_missileRelockDelaySeconds > 0.001f ? $"RELOCK {_missileRelockDelaySeconds:0.#}S" : "BREAKS LOCK");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 
@@ -55,7 +73,12 @@ namespace AirCroft.Abilities
                     health.GrantTemporaryProtectionServer(EffectiveParams.DurationSeconds);
 
                 if (def._breakIncomingMissileLocks)
-                    NetworkRocketProjectile.BreakHomingLocksOnServer(shooter.NetworkObject);
+                {
+                    if (def._missileRelockDelaySeconds > 0.001f)
+                        NetworkRocketProjectile.SuspendHomingLocksOnServer(shooter.NetworkObject, def._missileRelockDelaySeconds);
+                    else
+                        NetworkRocketProjectile.BreakHomingLocksOnServer(shooter.NetworkObject);
+                }
 
                 if (Context.Loadout != null)
                 {

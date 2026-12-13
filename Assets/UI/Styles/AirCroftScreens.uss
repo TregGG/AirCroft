@@ -271,8 +271,16 @@
 
 .inspector-card--compact {
     margin-top: 8px;
-    min-height: 62px;
+    min-height: 88px;
+    padding: 9px 14px 9px 16px;
+    flex-shrink: 0;
+}
+
+.pause-inspector {
+    min-height: 76px;
     padding: 8px 12px 8px 14px;
+    margin-top: 8px;
+    margin-bottom: 2px;
 }
 
 .inspector-compact-row {
@@ -455,23 +463,36 @@
 
 .inspector-stats-row {
     flex-direction: row;
-    margin-bottom: 8px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    margin-bottom: 5px;
 }
 
 .inspector-stat-chip {
-    padding: 2px 7px;
+    padding: 2px 8px;
     margin-right: 6px;
+    margin-bottom: 3px;
     background-color: rgba(255, 59, 92, 0.16);
     border-left-width: 2px;
     border-left-color: var(--accent-crimson);
-    color: var(--text-primary);
-    font-size: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 59, 92, 0.30);
+    color: #F2FAFF;
+    font-size: 11px;
+    letter-spacing: 0.4px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.inspector-stat-chip--primary {
+    background-color: rgba(252, 238, 9, 0.16);
+    border-left-color: var(--accent-yellow);
+    border-bottom-color: rgba(252, 238, 9, 0.38);
+    color: var(--accent-yellow);
 }
 
 .inspector-desc {
     font-size: 12px;
-    color: #C7DAE6;
+    color: #D2E4F0;
     white-space: normal;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
 }

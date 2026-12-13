@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.ShockRocketAbilitySO
   _abilityId: sec_shock_rocket
   _displayName: Shock Rocket
-  _description: 
+  _description: Fires a bullet-speed EMP warhead with a wide 26m proximity blast that stalls hit aircraft in mid-air and disables Phase Blink.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 1

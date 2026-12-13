@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.HomingMissileAbilitySO
   _abilityId: sec_homing_missile
   _displayName: Homing Missile
-  _description: 
+  _description: Fires a radar-guided missile at your [MMB] locked target inside a 48 deg forward cone; actively weaves around city buildings.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeTracerAbilitySO
   _abilityId: proto_basic_cannon
   _displayName: Autocannon
-  _description: 
+  _description: Rapid-fire nose autocannon firing high-velocity ballistic rounds that inherit aircraft speed. Manage barrel heat to avoid lockouts.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 0

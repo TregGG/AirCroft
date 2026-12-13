@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeFlightBoostAbilitySO
   _abilityId: tac_cobra_turn
   _displayName: Cobra Snap-Turn
-  _description: Cuts throttle into an instant airbrake while boosting pitch/yaw turn rate for a sharp 180 reversal.
+  _description: Airbrakes into a sharp 2.45x turn-rate reversal for rapid 180 deg dogfight snaps, then restores your original speed on exit.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2

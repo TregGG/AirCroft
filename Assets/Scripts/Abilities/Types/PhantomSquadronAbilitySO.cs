@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using FishNet.Object;
@@ -19,6 +20,17 @@ namespace AirCroft.Abilities
         [SerializeField] private float _fireConeHalfAngleDeg = 65f;
 
         public void SetWingmanPrefab(NetworkObject prefab) => _wingmanPrefab = prefab;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add("2 WINGMEN");
+            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)} / SHOT");
+            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
+            chips.Add($"DUR {p.DurationSeconds:0.#}S");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

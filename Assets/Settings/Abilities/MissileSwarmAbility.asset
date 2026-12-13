@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.MissileSwarmAbilitySO
   _abilityId: ult_missile_swarm
   _displayName: Missile Swarm
-  _description: Fires 8 fanning micro homing missiles that curve onto locked targets
-    or split across forward enemies.
+  _description: Fires 8 fanning micro homing missiles that curve onto your locked target or split across all hostiles within a wide 60 deg cone.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 3

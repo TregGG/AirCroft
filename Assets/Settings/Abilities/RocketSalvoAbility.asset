@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeSalvoAbilitySO
   _abilityId: proto_rocket_salvo
   _displayName: Rocket Salvo
-  _description: 
+  _description: Launches twin high-velocity wing rockets that converge sharply on your crosshair for heavy splash damage.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 1

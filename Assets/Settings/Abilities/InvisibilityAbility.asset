@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.InvisibilityAbilitySO
   _abilityId: ult_invisibility
   _displayName: Invisibility
-  _description: Conceals your aircraft and radar signature until you attack; scoring a kill within 3s of breaking cloak retriggers invisibility once.
+  _description: Cloaks your aircraft and radar signature for 15s and breaks missile locks until you attack; scoring a kill within 3s retriggers cloak once.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 3

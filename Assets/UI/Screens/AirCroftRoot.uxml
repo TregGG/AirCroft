@@ -229,22 +229,18 @@
 
                     <!-- Compact Live Ability Telemetry Inspector -->
                     <ui:VisualElement name="lobby-inspector" class="inspector-card inspector-card--compact">
-                        <ac:ChamferFrameElement open-bracket-mode="true" cut-size="10" stroke-width="1.2" rail-width="4" stroke-color="#5EF6FFAA" rail-color="#FCEE09" fill-color="#0E070DE0" class="screen-root" />
+                        <ac:ChamferFrameElement open-bracket-mode="true" cut-size="10" stroke-width="1.2" rail-width="4" stroke-color="#5EF6FFAA" rail-color="#FCEE09" fill-color="#0E070DE8" class="screen-root" />
                         <ui:VisualElement class="inspector-compact-row">
-                            <ui:VisualElement class="inspector-icon-wrap" style="width: 38px; height: 38px;">
-                                <ac:AbilityGlyphElement name="inspector-glyph" ability-id="proto_rocket_salvo" glyph-color="#5EF6FF" style="width: 28px; height: 28px;" />
+                            <ui:VisualElement class="inspector-icon-wrap" style="width: 42px; height: 42px;">
+                                <ac:AbilityGlyphElement name="inspector-glyph" ability-id="proto_rocket_salvo" glyph-color="#5EF6FF" style="width: 30px; height: 30px;" />
                             </ui:VisualElement>
-                            <ui:VisualElement style="flex-grow: 1; margin-right: 12px;">
-                                <ui:VisualElement style="flex-direction: row; align-items: center;">
-                                    <ui:Label name="inspector-name" text="Rocket Salvo" class="cp-heading" style="font-size: 14px; color: #F2FAFF; margin-right: 10px;" />
-                                    <ui:Label name="inspector-slot-tag" text="SYSTEM TELEMETRY // RMB" class="cp-micro-bold" style="color: #FCEE09;" />
+                            <ui:VisualElement style="flex-grow: 1; flex-direction: column;">
+                                <ui:VisualElement style="flex-direction: row; align-items: center; flex-wrap: wrap;">
+                                    <ui:Label name="inspector-name" text="ROCKET SALVO" class="cp-heading" style="font-size: 15px; color: #F2FAFF; margin-right: 10px;" />
+                                    <ui:Label name="inspector-slot-tag" text="SYSTEM TELEMETRY // RMB // SECONDARY" class="cp-micro-bold" style="color: #FCEE09;" />
                                 </ui:VisualElement>
+                                <ui:VisualElement name="inspector-stats-row" class="inspector-stats-row" />
                                 <ui:Label name="inspector-desc" text="Hover or click any Cyberdeck system to inspect ballistic telemetry." class="inspector-desc" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="inspector-stats-row" style="margin-bottom: 0;">
-                                <ui:Label name="inspector-stat-1" text="DMG --" class="inspector-stat-chip" />
-                                <ui:Label name="inspector-stat-2" text="RNG --" class="inspector-stat-chip" />
-                                <ui:Label name="inspector-stat-3" text="CD --" class="inspector-stat-chip" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -293,8 +289,26 @@
                     <ui:Label text="MULTIPLAYER SESSION LIVE  |  [ESC] RESUME" class="cp-micro-bold" style="color: #09060A;" />
                 </ui:VisualElement>
                 <ui:VisualElement class="pause-body">
-                    <ui:Label text="QUEUE CYBERDECK MODULES BELOW FOR YOUR NEXT RESPAWN (APPLIED ON REBOOT):" class="cp-micro-bold" style="color: #5EF6FF; margin-bottom: 8px;" />
-                    <ui:ScrollView name="pause-slots-container" mode="Vertical" horizontal-scroller-visibility="Hidden" style="max-height: 410px;" />
+                    <ui:Label text="QUEUE CYBERDECK MODULES BELOW FOR YOUR NEXT RESPAWN (HOVER TO INSPECT STATS):" class="cp-micro-bold" style="color: #5EF6FF; margin-bottom: 6px;" />
+                    <ui:ScrollView name="pause-slots-container" mode="Vertical" horizontal-scroller-visibility="Hidden" style="max-height: 330px;" />
+
+                    <!-- Pause Menu Live Ability Telemetry Inspector -->
+                    <ui:VisualElement name="pause-inspector" class="inspector-card inspector-card--compact pause-inspector">
+                        <ac:ChamferFrameElement open-bracket-mode="true" cut-size="8" stroke-width="1.1" rail-width="4" stroke-color="#5EF6FF99" rail-color="#FCEE09" fill-color="#0E070DE8" class="screen-root" />
+                        <ui:VisualElement class="inspector-compact-row">
+                            <ui:VisualElement class="inspector-icon-wrap" style="width: 36px; height: 36px;">
+                                <ac:AbilityGlyphElement name="pause-inspector-glyph" ability-id="proto_rocket_salvo" glyph-color="#5EF6FF" style="width: 26px; height: 26px;" />
+                            </ui:VisualElement>
+                            <ui:VisualElement style="flex-grow: 1; flex-direction: column;">
+                                <ui:VisualElement style="flex-direction: row; align-items: center; flex-wrap: wrap;">
+                                    <ui:Label name="pause-inspector-name" text="ROCKET SALVO" class="cp-heading" style="font-size: 13px; color: #F2FAFF; margin-right: 10px;" />
+                                    <ui:Label name="pause-inspector-slot-tag" text="SYSTEM TELEMETRY // RMB // SECONDARY" class="cp-micro-bold" style="color: #FCEE09;" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="pause-inspector-stats-row" class="inspector-stats-row" />
+                                <ui:Label name="pause-inspector-desc" text="Hover any Cyberdeck module above to inspect damage, range, and cooldown stats." class="inspector-desc" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
 
                     <!-- Cyberpunk Audio Mixer Strip -->
                     <ui:VisualElement class="pause-audio-panel">

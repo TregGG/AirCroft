@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.RailGunAbilitySO
   _abilityId: sec_rail_gun
   _displayName: 360 Rail Gun
-  _description: 
+  _description: Hold [RMB] to orbit 360 deg free-aim without turning your jet; release to fire an ultra-fast long-range sniper rail slug.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 1

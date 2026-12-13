@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using UnityEngine;
@@ -13,6 +14,18 @@ namespace AirCroft.Abilities
     public class PrototypeTracerAbilitySO : AbilityDefinitionSO
     {
         public override bool UsesTargetRange => true;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)} / SHOT");
+            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
+            chips.Add($"{p.FireRatePerSecond:0.#} RDS/S");
+            chips.Add($"SPD {Mathf.RoundToInt(p.ProjectileSpeed)}M/S");
+            chips.Add(FormatResourceChip());
+        }
+
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 
         private sealed class Runtime : AbilityRuntimeBase

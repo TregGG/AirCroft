@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using UnityEngine;
 
@@ -9,6 +10,16 @@ namespace AirCroft.Abilities
     [CreateAssetMenu(fileName = "OverdriveUltAbility", menuName = "AirCroft/Abilities/Prototype Overdrive Ult")]
     public class PrototypeOverdriveUltAbilitySO : AbilityDefinitionSO
     {
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"SPD x{p.SpeedMultiplier:0.##}");
+            chips.Add($"TURN x{p.TurnMultiplier:0.##}");
+            chips.Add($"DUR {p.DurationSeconds:0.#}S");
+            chips.Add(FormatResourceChip());
+        }
+
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 
         private sealed class Runtime : AbilityRuntimeBase

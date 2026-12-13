@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using FishNet.Object;
@@ -28,6 +29,17 @@ namespace AirCroft.Abilities
         public float HomingBurnSeconds => _homingBurnSeconds;
 
         public void SetMissilePrefab(NetworkObject prefab) => _missilePrefab = prefab;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
+            chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
+            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
+            chips.Add($"LOCK {Mathf.RoundToInt(_lockConeHalfAngleDeg)}\u00B0");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

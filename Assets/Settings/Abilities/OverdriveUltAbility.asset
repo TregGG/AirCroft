@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeOverdriveUltAbilitySO
   _abilityId: proto_overdrive_ult
   _displayName: Overdrive
-  _description: 
+  _description: Unleashes full Cyberdeck flight overdrive, boosting top speed (1.45x), turn rate (1.4x), and roll agility simultaneously for 4.5s.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 3

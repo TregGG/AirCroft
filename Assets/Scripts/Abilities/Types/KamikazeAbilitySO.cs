@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using UnityEngine;
 
@@ -19,6 +20,19 @@ namespace AirCroft.Abilities
         [Range(0.15f, 1.5f)]
         [SerializeField] private float _recastArmDelaySeconds = 0.35f;
         [SerializeField] private float _postBlastCooldownSeconds = 0.8f;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            float blastMax = p.Damage > 1f ? p.Damage : 100f;
+            float blastRad = p.BlastRadius > 10f ? p.BlastRadius : 175f;
+            chips.Add($"RAM {Mathf.RoundToInt(_directCollisionDamage)} / BLAST {Mathf.RoundToInt(blastMax)}");
+            chips.Add($"RAD {Mathf.RoundToInt(blastRad)}M");
+            chips.Add("DR 60%");
+            chips.Add($"DUR {p.DurationSeconds:0.#}S");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using UnityEngine;
@@ -22,6 +23,16 @@ namespace AirCroft.Abilities
         [SerializeField] private Color _cloakColor = new Color(0.55f, 0.72f, 1f);
 
         public float KillRetriggerWindowSeconds => _killRetriggerWindowSeconds;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"CLOAK {p.DurationSeconds:0.#}S");
+            chips.Add("BREAKS LOCK");
+            chips.Add($"KILL RESET {_killRetriggerWindowSeconds:0.#}S");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

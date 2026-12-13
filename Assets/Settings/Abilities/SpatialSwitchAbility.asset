@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.SpatialSwitchAbilitySO
   _abilityId: tac_spatial_switch
   _displayName: Spatial Switch
-  _description: Swaps sky positions and orientations with your locked enemy (or closest target in front within range).
+  _description: Instantly swaps sky positions and orientations with your [MMB] locked enemy (or closest hostile inside your forward 32 deg cone).
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2

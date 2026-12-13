@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PhantomSquadronAbilitySO
   _abilityId: ult_phantom_squadron
   _displayName: Phantom Squadron
-  _description: Summons 2 spectral wingman jets that flank your wings and fire lead-aimed
-    tracer bursts at enemies.
+  _description: Summons 2 spectral AI wingman jets flanking your wings that automatically fire lead-aimed bursts at enemies within 800m.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 3

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PrototypeFlightBoostAbilitySO
   _abilityId: proto_afterburner
   _displayName: Afterburner
-  _description: 
+  _description: Ignites emergency thruster surge for 1.55x airspeed and faster roll authority to close gaps or outrun pursuit.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2

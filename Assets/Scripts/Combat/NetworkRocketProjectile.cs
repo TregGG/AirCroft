@@ -74,6 +74,8 @@ namespace AirCroft.Combat
         private float _homingTurnRateDeg;
         private uint _homingEndTick;
         private NetworkAbilityLoadout _shooterLoadout;
+        private NetworkObject _pendingRelockTarget;
+        private uint _pendingRelockTick;
 
         private float _empDurationSeconds;
         private float _empSpeedMult;
@@ -112,6 +114,8 @@ namespace AirCroft.Combat
         public override void OnStopServer()
         {
             base.OnStopServer();
+            _pendingRelockTarget = null;
+            _pendingRelockTick = 0;
             if (!IsClientStarted)
                 ActiveProjectiles.Remove(this);
         }
@@ -173,7 +177,7 @@ namespace AirCroft.Combat
         }
 
         /// <summary>
-        /// Breaks any active homing missile lock currently tracking the given aircraft.
+        /// Permanently breaks any active or pending homing missile lock tracking the given aircraft.
         /// </summary>
         [Server]
         public static int BreakHomingLocksOnServer(NetworkObject targetNob)
@@ -185,14 +189,55 @@ namespace AirCroft.Combat
             for (int i = 0; i < ActiveProjectiles.Count; i++)
             {
                 NetworkRocketProjectile proj = ActiveProjectiles[i];
-                if (proj == null || proj._detonated || proj._homingTarget.Value != targetNob)
+                if (proj == null || proj._detonated)
+                    continue;
+
+                if (proj._homingTarget.Value != targetNob && proj._pendingRelockTarget != targetNob)
                     continue;
 
                 proj._homingTarget.Value = null;
+                proj._pendingRelockTarget = null;
+                proj._pendingRelockTick = 0;
                 broken++;
             }
 
             return broken;
+        }
+
+        /// <summary>
+        /// Temporarily breaks active homing missile locks on the given aircraft (e.g., Phase Blink),
+        /// allowing missiles with remaining fuel to re-acquire their lock after <paramref name="relockDelaySeconds"/>.
+        /// </summary>
+        [Server]
+        public static int SuspendHomingLocksOnServer(NetworkObject targetNob, float relockDelaySeconds)
+        {
+            if (targetNob == null)
+                return 0;
+
+            if (relockDelaySeconds <= 0.001f)
+                return BreakHomingLocksOnServer(targetNob);
+
+            int suspended = 0;
+            for (int i = 0; i < ActiveProjectiles.Count; i++)
+            {
+                NetworkRocketProjectile proj = ActiveProjectiles[i];
+                if (proj == null || proj._detonated || proj._homingTurnRateDeg <= 0.01f)
+                    continue;
+
+                if (proj._homingTarget.Value != targetNob && proj._pendingRelockTarget != targetNob)
+                    continue;
+
+                float tickDelta = proj.TimeManager != null ? (float)proj.TimeManager.TickDelta : (1f / 60f);
+                uint nowTick = proj.TimeManager != null ? proj.TimeManager.Tick : 0;
+                uint delayTicks = (uint)Mathf.Max(1, Mathf.CeilToInt(relockDelaySeconds / tickDelta));
+
+                proj._homingTarget.Value = null;
+                proj._pendingRelockTarget = targetNob;
+                proj._pendingRelockTick = nowTick + delayTicks;
+                suspended++;
+            }
+
+            return suspended;
         }
 
         [Server]
@@ -211,6 +256,8 @@ namespace AirCroft.Combat
 
                 proj._detonated = true;
                 proj._homingTarget.Value = null;
+                proj._pendingRelockTarget = null;
+                proj._pendingRelockTick = 0;
                 proj._isManualGuided.Value = false;
                 proj.PlayExplosionObserversRpc(proj.transform.position, 4.5f, new Color(0.32f, 0.92f, 1f), isEmp: true);
 
@@ -293,6 +340,8 @@ namespace AirCroft.Combat
             _blastRadius = Mathf.Max(2f, config.BlastRadius);
             _activeProximityRadius = config.ProximityRadiusOverride > 0.1f ? config.ProximityRadiusOverride : _proximityRadius;
             _shooterLoadout = config.ShooterLoadout;
+            _pendingRelockTarget = null;
+            _pendingRelockTick = 0;
             _detonated = false;
 
             float tickDelta = TimeManager != null ? (float)TimeManager.TickDelta : (1f / 60f);
@@ -414,6 +463,8 @@ namespace AirCroft.Combat
             {
                 if (_homingTarget.Value != null)
                     _homingTarget.Value = null;
+                _pendingRelockTarget = null;
+                _pendingRelockTick = 0;
                 return;
             }
 
@@ -421,7 +472,28 @@ namespace AirCroft.Combat
             {
                 if (_homingTarget.Value != null)
                     _homingTarget.Value = null;
+                _pendingRelockTarget = null;
+                _pendingRelockTick = 0;
                 return;
+            }
+
+            // Temporary lock disruption (e.g., Phase Blink): fly ballistic during the window,
+            // then re-acquire the target automatically once the delay elapses.
+            if (_pendingRelockTarget != null)
+            {
+                if (tick < _pendingRelockTick)
+                {
+                    if (_homingTarget.Value != null)
+                        _homingTarget.Value = null;
+                    return;
+                }
+
+                NetworkObject relock = _pendingRelockTarget;
+                _pendingRelockTarget = null;
+                _pendingRelockTick = 0;
+
+                if (!_isManualGuided.Value && IsValidHomingTargetServer(relock))
+                    _homingTarget.Value = relock;
             }
 
             if (_isManualGuided.Value && _shooterLoadout != null)
@@ -432,32 +504,14 @@ namespace AirCroft.Combat
             }
 
             NetworkObject targetNob = _homingTarget.Value;
-            if (targetNob == null || !targetNob.IsSpawned)
+            if (!IsValidHomingTargetServer(targetNob))
             {
-                _homingTarget.Value = null;
-                return;
-            }
-
-            NetworkAircraftHealth targetHp = targetNob.GetComponent<NetworkAircraftHealth>();
-            if (targetHp != null && !targetHp.IsAlive)
-            {
-                _homingTarget.Value = null;
-                return;
-            }
-
-            NetworkAircraft targetStealthAc = targetNob.GetComponent<NetworkAircraft>();
-            if (targetStealthAc != null && targetStealthAc.IsStealthed)
-            {
-                _homingTarget.Value = null;
+                if (_homingTarget.Value != null)
+                    _homingTarget.Value = null;
                 return;
             }
 
             NetworkHoloClone targetClone = targetNob.GetComponent<NetworkHoloClone>();
-            if (targetClone != null && !targetClone.IsAlive)
-            {
-                _homingTarget.Value = null;
-                return;
-            }
 
             Vector3 vel = _velocity.Value;
             float speed = vel.magnitude;
@@ -605,6 +659,27 @@ namespace AirCroft.Combat
         }
 
         [Server]
+        private static bool IsValidHomingTargetServer(NetworkObject targetNob)
+        {
+            if (targetNob == null || !targetNob.IsSpawned)
+                return false;
+
+            NetworkAircraftHealth targetHp = targetNob.GetComponent<NetworkAircraftHealth>();
+            if (targetHp != null && !targetHp.IsAlive)
+                return false;
+
+            NetworkAircraft targetStealthAc = targetNob.GetComponent<NetworkAircraft>();
+            if (targetStealthAc != null && targetStealthAc.IsStealthed)
+                return false;
+
+            NetworkHoloClone targetClone = targetNob.GetComponent<NetworkHoloClone>();
+            if (targetClone != null && !targetClone.IsAlive)
+                return false;
+
+            return true;
+        }
+
+        [Server]
         private bool IsShooterRadarJammedServer()
         {
             NetworkAircraft shooterAc = _shooterLoadout != null ? _shooterLoadout.Aircraft : null;
@@ -630,6 +705,8 @@ namespace AirCroft.Combat
             if (_detonated) return;
             _detonated = true;
             _homingTarget.Value = null;
+            _pendingRelockTarget = null;
+            _pendingRelockTick = 0;
             _isManualGuided.Value = false;
 
             uint empExpireTick = 0;

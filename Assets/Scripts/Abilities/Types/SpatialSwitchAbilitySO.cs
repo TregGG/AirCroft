@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using UnityEngine;
@@ -22,6 +23,18 @@ namespace AirCroft.Abilities
         [SerializeField] private Color _targetPulseColor = new Color(1f, 0.72f, 0.25f);
 
         public override bool UsesTargetRange => true;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            float maxRange = p.Range > 50f ? p.Range : 850f;
+            chips.Add($"RNG {Mathf.RoundToInt(maxRange)}M");
+            chips.Add($"CONE {Mathf.RoundToInt(_forwardConeHalfAngleDeg)}\u00B0");
+            if (_swapGraceSeconds > 0.01f)
+                chips.Add($"GRACE {_swapGraceSeconds:0.##}S");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

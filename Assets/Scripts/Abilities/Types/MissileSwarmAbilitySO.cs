@@ -28,6 +28,17 @@ namespace AirCroft.Abilities
 
         public void SetMissilePrefab(NetworkObject prefab) => _swarmMissilePrefab = prefab;
 
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}x{_missileCount}");
+            chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
+            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
+            chips.Add($"CONE {Mathf.RoundToInt(_coneHalfAngleDeg)}\u00B0");
+            chips.Add(FormatResourceChip());
+        }
+
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 
         private sealed class Runtime : AbilityRuntimeBase

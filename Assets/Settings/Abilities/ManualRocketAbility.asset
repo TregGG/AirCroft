@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.ManualRocketAbilitySO
   _abilityId: sec_manual_rocket
   _displayName: Manual Missile
-  _description: 
+  _description: Fires a wire-guided missile; keep an enemy inside the HUD guidance circle during its 4s fuel burn to steer directly onto them.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 1

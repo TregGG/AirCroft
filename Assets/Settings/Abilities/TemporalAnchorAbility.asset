@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.TemporalAnchorAbilitySO
   _abilityId: tac_temporal_anchor
   _displayName: Temporal Rewind
-  _description: Press once to place a Time Anchor; press again before it expires to rewind back, break missile locks, and heal 55% of damage taken.
+  _description: Press once to place a Time Anchor; press again within 7s to rewind back, permanently break missile locks, and heal 55% of damage taken.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2

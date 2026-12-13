@@ -78,10 +78,15 @@ namespace AirCroft.UI
         private AbilityGlyphElement _inspectorGlyph;
         private Label _inspectorSlotTag;
         private Label _inspectorName;
-        private Label _inspectorStat1;
-        private Label _inspectorStat2;
-        private Label _inspectorStat3;
+        private VisualElement _inspectorStatsRow;
         private Label _inspectorDesc;
+
+        private AbilityGlyphElement _pauseInspectorGlyph;
+        private Label _pauseInspectorSlotTag;
+        private Label _pauseInspectorName;
+        private VisualElement _pauseInspectorStatsRow;
+        private Label _pauseInspectorDesc;
+        private readonly List<string> _telemetryChipBuffer = new(8);
 
         // HUD elements
         private VisualElement _hudLayer;
@@ -407,10 +412,14 @@ namespace AirCroft.UI
             _inspectorGlyph = _root.Q<AbilityGlyphElement>("inspector-glyph");
             _inspectorSlotTag = _root.Q<Label>("inspector-slot-tag");
             _inspectorName = _root.Q<Label>("inspector-name");
-            _inspectorStat1 = _root.Q<Label>("inspector-stat-1");
-            _inspectorStat2 = _root.Q<Label>("inspector-stat-2");
-            _inspectorStat3 = _root.Q<Label>("inspector-stat-3");
+            _inspectorStatsRow = _root.Q<VisualElement>("inspector-stats-row");
             _inspectorDesc = _root.Q<Label>("inspector-desc");
+
+            _pauseInspectorGlyph = _root.Q<AbilityGlyphElement>("pause-inspector-glyph");
+            _pauseInspectorSlotTag = _root.Q<Label>("pause-inspector-slot-tag");
+            _pauseInspectorName = _root.Q<Label>("pause-inspector-name");
+            _pauseInspectorStatsRow = _root.Q<VisualElement>("pause-inspector-stats-row");
+            _pauseInspectorDesc = _root.Q<Label>("pause-inspector-desc");
 
             _hudLayer = _root.Q<VisualElement>("hud-layer");
             _hudTopLeft = _root.Q<VisualElement>("hud-top-left");
@@ -1469,6 +1478,9 @@ namespace AirCroft.UI
             AddPauseSlotGroup("SECONDARY [RMB]", AbilitySlotType.SecondaryFire, _secondaryChoices, 1);
             AddPauseSlotGroup("TACTICAL [SPACE]", AbilitySlotType.Tactical, _tacticalChoices, 2);
             AddPauseSlotGroup("ULTIMATE [E]", AbilitySlotType.Ultimate, _ultimateChoices, 3);
+
+            if (_secondaryChoices.Count > 0)
+                InspectPauseAbility(AbilitySlotType.SecondaryFire, _secondaryChoices[0], Cyan);
         }
 
         private void AddPauseSlotGroup(string title, AbilitySlotType slot, List<AbilityDefinitionSO> choices, int delayIdx)
@@ -1535,8 +1547,18 @@ namespace AirCroft.UI
                 card.Add(badge);
                 card.Add(nameRow);
 
+                AbilityDefinitionSO capturedOpt = opt;
+                Color capturedSlotCol = slotCol;
+
+                card.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    InspectPauseAbility(slot, capturedOpt, capturedSlotCol);
+                    OnUiSoundCue?.Invoke("hover");
+                });
+
                 card.RegisterCallback<ClickEvent>(_ =>
                 {
+                    InspectPauseAbility(slot, capturedOpt, capturedSlotCol);
                     if (_cachedLoadout != null)
                     {
                         SelectPreJoinAbility(slot, abilityId);
@@ -2902,57 +2924,82 @@ namespace AirCroft.UI
 
         private void InspectAbility(AbilitySlotType slot, AbilityDefinitionSO def, Color accent)
         {
+            PopulateTelemetryInspector(
+                slot,
+                def,
+                accent,
+                _inspectorGlyph,
+                _inspectorSlotTag,
+                _inspectorName,
+                _inspectorStatsRow,
+                _inspectorDesc);
+        }
+
+        private void InspectPauseAbility(AbilitySlotType slot, AbilityDefinitionSO def, Color accent)
+        {
+            PopulateTelemetryInspector(
+                slot,
+                def,
+                accent,
+                _pauseInspectorGlyph,
+                _pauseInspectorSlotTag,
+                _pauseInspectorName,
+                _pauseInspectorStatsRow,
+                _pauseInspectorDesc);
+        }
+
+        private void PopulateTelemetryInspector(
+            AbilitySlotType slot,
+            AbilityDefinitionSO def,
+            Color accent,
+            AbilityGlyphElement glyph,
+            Label slotTag,
+            Label nameLabel,
+            VisualElement statsRow,
+            Label descLabel)
+        {
             if (def == null)
                 return;
 
-            _inspectorGlyph?.SetGlyph(def.AbilityId, accent);
+            glyph?.SetGlyph(def.AbilityId, accent);
 
-            if (_inspectorSlotTag != null)
+            if (slotTag != null)
             {
                 string keyTag = slot == AbilitySlotType.SecondaryFire ? "RMB // SECONDARY"
                     : slot == AbilitySlotType.Tactical ? "SPACE // TACTICAL"
                     : slot == AbilitySlotType.Ultimate ? "E // ULTIMATE"
                     : "LMB // BASIC";
-                _inspectorSlotTag.text = $"SYSTEM TELEMETRY // {keyTag}";
-                _inspectorSlotTag.style.color = accent;
+                slotTag.text = $"SYSTEM TELEMETRY // {keyTag}";
+                slotTag.style.color = accent;
             }
 
-            if (_inspectorName != null)
-                _inspectorName.text = def.DisplayName.ToUpperInvariant();
+            if (nameLabel != null)
+                nameLabel.text = def.DisplayName.ToUpperInvariant();
 
-            AbilityRuntimeParams p = def.BaseParams;
-            if (_inspectorStat1 != null)
+            if (statsRow != null)
             {
-                _inspectorStat1.text = p.Damage > 0.1f
-                    ? $"DMG {Mathf.RoundToInt(p.Damage)}"
-                    : (p.DurationSeconds > 0.1f ? $"DUR {p.DurationSeconds:F1}S" : "UTILITY");
-            }
-            if (_inspectorStat2 != null)
-            {
-                _inspectorStat2.text = p.Range > 1f
-                    ? $"RNG {Mathf.RoundToInt(p.Range)}M"
-                    : (p.BlastRadius > 0.5f ? $"RAD {Mathf.RoundToInt(p.BlastRadius)}M" : "SELF");
-            }
-            if (_inspectorStat3 != null)
-            {
-                if (def.ResourceMode == AbilityResourceMode.UltimateCharge)
-                    _inspectorStat3.text = "ULT 100%";
-                else if (def.ResourceMode == AbilityResourceMode.Charges && p.MaxCharges > 1)
-                    _inspectorStat3.text = $"{p.MaxCharges}X / {p.ChargeRegenSeconds:F1}S";
-                else if (p.CooldownSeconds > 0.05f)
-                    _inspectorStat3.text = $"CD {p.CooldownSeconds:F1}S";
-                else
-                    _inspectorStat3.text = "HEAT";
+                statsRow.Clear();
+                def.FillTelemetryChips(_telemetryChipBuffer);
+                for (int i = 0; i < _telemetryChipBuffer.Count; i++)
+                {
+                    Label chip = new Label(_telemetryChipBuffer[i]);
+                    chip.AddToClassList("inspector-stat-chip");
+                    if (i == 0)
+                        chip.AddToClassList("inspector-stat-chip--primary");
+                    else
+                        chip.style.borderLeftColor = accent;
+                    statsRow.Add(chip);
+                }
             }
 
-            if (_inspectorDesc != null)
+            if (descLabel != null)
             {
                 string desc = !string.IsNullOrWhiteSpace(def.Description)
                     ? def.Description
                     : (def.RequiresRadarLock
                         ? "Lock-guided combat system. Acquire target with [MMB] and watch the Kiroshi range gauge before firing."
                         : "Modular Cyberdeck flight combat system. Armed immediately on launch.");
-                _inspectorDesc.text = desc;
+                descLabel.text = desc;
             }
         }
 

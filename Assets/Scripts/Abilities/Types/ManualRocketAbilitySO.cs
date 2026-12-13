@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AirCroft.Aircraft;
 using AirCroft.Combat;
 using FishNet.Object;
@@ -28,6 +29,17 @@ namespace AirCroft.Abilities
         public float GuidanceTurnRateDeg => _guidanceTurnRateDeg;
 
         public void SetRocketPrefab(NetworkObject prefab) => _rocketPrefab = prefab;
+
+        public override void FillTelemetryChips(List<string> chips)
+        {
+            chips.Clear();
+            AbilityRuntimeParams p = BaseParams;
+            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
+            chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
+            chips.Add($"FUEL {p.DurationSeconds:0.#}S");
+            chips.Add($"SPD {Mathf.RoundToInt(p.ProjectileSpeed)}M/S");
+            chips.Add(FormatResourceChip());
+        }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
 

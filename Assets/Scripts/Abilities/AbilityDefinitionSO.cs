@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AirCroft.Abilities
@@ -67,6 +68,40 @@ namespace AirCroft.Abilities
             _resourceMode = resourceMode;
             _hardpointType = hardpointType;
             _baseParams = baseParams;
+        }
+
+        /// <summary>
+        /// Populates concise, accurate telemetry stat chips (damage, range, radius, duration, cooldown, etc.)
+        /// for the Cyberdeck Hangar Lobby and Pause Menu inspectors.
+        /// </summary>
+        public virtual void FillTelemetryChips(List<string> chips)
+        {
+            if (chips == null)
+                return;
+
+            chips.Clear();
+            AbilityRuntimeParams p = _baseParams;
+            if (p.Damage > 0.1f)
+                chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
+            if (UsesTargetRange && p.Range > 1f)
+                chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
+            if (p.DurationSeconds > 0.1f && p.Damage <= 0.1f)
+                chips.Add($"DUR {p.DurationSeconds:0.#}S");
+            chips.Add(FormatResourceChip());
+        }
+
+        protected string FormatResourceChip()
+        {
+            AbilityRuntimeParams p = _baseParams;
+            if (_resourceMode == AbilityResourceMode.UltimateCharge)
+                return "ULT 100%";
+            if (_resourceMode == AbilityResourceMode.Charges && p.MaxCharges > 1)
+                return $"{p.MaxCharges}X / {p.ChargeRegenSeconds:0.#}S";
+            if (_resourceMode == AbilityResourceMode.Heat)
+                return "HEAT";
+            if (p.CooldownSeconds > 0.05f)
+                return $"CD {p.CooldownSeconds:0.#}S";
+            return "ACTIVE";
         }
 
         /// <summary>

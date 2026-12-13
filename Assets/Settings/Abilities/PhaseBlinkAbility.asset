@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PhaseBlinkAbilitySO
   _abilityId: tac_phase_blink
   _displayName: Phase Blink
-  _description: Warps forward along your cursor aim, grants brief phase invulnerability, and breaks active missile locks.
+  _description: Instantly warps forward along your aim vector with brief phase protection; disrupts incoming missiles for 0.5s before they re-lock. Disabled while EMP-stunned.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2
@@ -44,5 +44,6 @@ MonoBehaviour:
     HitRadius: 2.2
     BlastRadius: 14
   _breakIncomingMissileLocks: 1
+  _missileRelockDelaySeconds: 0.5
   _departurePulseColor: {r: 0.25, g: 0.82, b: 1, a: 1}
   _arrivalPulseColor: {r: 0.75, g: 0.98, b: 1, a: 1}

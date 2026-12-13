@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.HoloCloneAbilitySO
   _abilityId: tac_holo_clone
   _displayName: Holo-Clone
-  _description: Deploys a phantom jet decoy that mimics your visuals, nameplate,
-    and radar lock to bait enemy fire and missiles.
+  _description: Deploys a 25 HP holographic decoy jet mimicking your visuals, nameplate, and radar signature to bait gunfire, locks, and missiles.
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2
