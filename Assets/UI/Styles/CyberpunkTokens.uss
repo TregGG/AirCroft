@@ -1,196 +1,362 @@
-/* AirCroft Cyberpunk 2077 Kiroshi & Netrunner Design Tokens */
+/* AirCroft v2 Cyberpunk Kiroshi Design Tokens — 1:1 synced with DESIGN.md */
 :root {
+    /* Surfaces */
     --bg-canvas: #09060A;
-    --bg-panel: rgba(20, 8, 14, 0.90);
-    --bg-panel-glass: rgba(18, 8, 13, 0.72);
-    --bg-card: rgba(38, 15, 25, 0.88);
-    --bg-card-idle: rgba(14, 9, 14, 0.84);
-    --accent-cyan: #5EF6FF;
+    --bg-panel: rgba(18, 9, 15, 0.94);
+    --bg-panel-glass: rgba(14, 7, 12, 0.84);
+    --bg-card-idle: rgba(20, 12, 18, 0.92);
+    --bg-card-hover: rgba(34, 21, 31, 0.96);
+    --bg-card-selected: rgba(28, 22, 26, 0.98);
+    --bg-input: rgba(10, 6, 10, 0.92);
+    --bg-disabled: rgba(22, 16, 21, 0.88);
+
+    /* Borders */
+    --border-idle: #3A2830;
+    --border-subtle: rgba(198, 216, 228, 0.16);
+    --border-brand-crimson: rgba(255, 59, 92, 0.72);
+
+    /* Text */
+    --text-primary: #F2FAFF;
+    --text-secondary: #C6D8E4;
+    --text-muted: #9AB0BE;
+    --text-disabled: #7D8E9B;
+    --text-on-accent: #09060A;
+
+    /* Accents & Status */
     --accent-yellow: #FCEE09;
+    --accent-yellow-hover: #FFF45C;
+    --accent-yellow-press: #D9CC00;
+    --accent-cyan: #5EF6FF;
+    --accent-cyan-tint: rgba(94, 246, 255, 0.14);
     --accent-crimson: #FF3B5C;
-    --accent-crimson-dim: rgba(255, 59, 92, 0.36);
+    --accent-crimson-tint: rgba(255, 59, 92, 0.16);
     --accent-teal: #14E6D2;
     --status-ready: #2EE59D;
-    --text-primary: #F2FAFF;
-    --text-muted: #98ABB8;
-    --border-dim: rgba(255, 59, 92, 0.28);
+    --accent-amber: #FF9E2C;
+
+    /* Unified Ability Slot Colors (Hangar, HUD, Respawn, Pause) */
+    --slot-basic: #F2FAFF;
+    --slot-secondary: #5EF6FF;
+    --slot-tactical: #FCEE09;
+    --slot-ultimate: #FF3B5C;
+
+    /* Spacing Scale (4px ladder) */
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
 }
 
-.font-display {
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
-}
-
-.font-heading {
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
-}
-
-.font-label {
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-SemiBold SDF.asset");
-}
-
-.font-body {
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
-}
-
-.font-mono-bold {
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
-}
-
-.font-mono {
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
-}
-
-/* Base text helpers with subtle CP2077 optical chromatic shadow */
-.cp-title {
-    font-size: 28px;
+/* ===========================
+   TYPOGRAPHY SCALE (11px floor)
+   =========================== */
+.type-display {
+    font-size: 48px;
     color: var(--accent-yellow);
-    letter-spacing: 3px;
+    letter-spacing: 5px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
-    text-shadow: 2px 0px 0px rgba(255, 59, 92, 0.65);
+    text-shadow: 2px 0px 0px rgba(255, 59, 92, 0.60);
 }
 
-.cp-heading {
+.type-title {
+    font-size: 26px;
+    color: var(--accent-yellow);
+    letter-spacing: 2.5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+    text-shadow: 1.5px 0px 0px rgba(255, 59, 92, 0.55);
+}
+
+.type-h2 {
     font-size: 16px;
-    color: var(--accent-cyan);
+    color: var(--text-primary);
     letter-spacing: 1.5px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
-    text-shadow: 1px 0px 0px rgba(255, 59, 92, 0.45);
 }
 
-.cp-label {
+.type-h3 {
+    font-size: 15px;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Bold SDF.asset");
+}
+
+.type-body {
     font-size: 14px;
     color: var(--text-primary);
     -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-SemiBold SDF.asset");
 }
 
-.cp-body {
+.type-body-sm {
     font-size: 13px;
-    color: var(--text-primary);
+    color: var(--text-secondary);
     -unity-font-definition: url("project://database/Assets/UI/Fonts/ChakraPetch-Regular SDF.asset");
 }
 
-.cp-micro {
-    font-size: 10px;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
-}
-
-.cp-micro-bold {
-    font-size: 10px;
+.type-label {
+    font-size: 12px;
     color: var(--text-primary);
     letter-spacing: 1px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
 }
 
-/* Cyberpunk 2077 Asymmetric Action Buttons */
-.cp-btn {
-    height: 42px;
-    padding-left: 16px;
-    padding-right: 16px;
-    background-color: rgba(16, 10, 15, 0.90);
+.type-micro {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.8px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+}
+
+.type-micro-bold {
+    font-size: 11px;
+    color: var(--text-primary);
+    letter-spacing: 0.8px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+/* ===========================
+   BUTTON SYSTEM (v2)
+   =========================== */
+.btn-v2 {
+    height: 44px;
+    padding: 0 16px;
+    margin: 0;
+    border-radius: 0px;
     border-top-width: 1px;
     border-right-width: 1px;
-    border-bottom-width: 2px;
-    border-left-width: 6px;
-    border-top-color: rgba(94, 246, 255, 0.35);
-    border-right-color: rgba(94, 246, 255, 0.35);
-    border-bottom-color: var(--accent-cyan);
-    border-left-color: var(--accent-cyan);
-    color: var(--accent-cyan);
-    font-size: 13px;
-    letter-spacing: 1.5px;
+    border-bottom-width: 1px;
+    border-left-width: 5px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-SemiBold SDF.asset");
+    font-size: 13px;
+    letter-spacing: 1.4px;
     -unity-text-align: middle-center;
     transition-property: scale, translate, background-color, border-color, color;
     transition-duration: 110ms;
     transition-timing-function: ease-out-cubic;
 }
 
-.cp-btn:hover {
-    background-color: rgba(94, 246, 255, 0.22);
-    border-color: var(--accent-cyan);
-    color: #FFFFFF;
-    scale: 1.02 1.02;
-    translate: 4px 0;
-}
-
-.cp-btn:active {
+.btn-v2:active {
     scale: 0.97 0.97;
-    background-color: var(--accent-cyan);
-    color: var(--bg-canvas);
+    transition-duration: 75ms;
 }
 
-.cp-btn--yellow {
-    background-color: rgba(252, 238, 9, 0.10);
-    border-top-color: rgba(252, 238, 9, 0.45);
-    border-right-color: rgba(252, 238, 9, 0.45);
+.btn-v2:focus {
+    border-top-color: var(--accent-cyan);
+    border-right-color: var(--accent-cyan);
+    border-bottom-color: var(--accent-cyan);
+}
+
+/* Primary CTA: Solid Yellow + Dark Ink */
+.btn-v2--primary {
+    height: 48px;
+    background-color: var(--accent-yellow);
+    border-top-color: var(--accent-yellow);
+    border-right-color: var(--accent-yellow);
     border-bottom-color: var(--accent-yellow);
-    border-left-color: var(--accent-yellow);
+    border-left-color: var(--accent-crimson);
+    border-left-width: 6px;
+    color: var(--text-on-accent);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Orbitron-Bold SDF.asset");
+    font-size: 14px;
+    letter-spacing: 1.8px;
+}
+
+.btn-v2--primary:hover {
+    background-color: var(--accent-yellow-hover);
+    border-top-color: var(--accent-yellow-hover);
+    border-right-color: var(--accent-yellow-hover);
+    border-bottom-color: var(--accent-yellow-hover);
+    color: var(--text-on-accent);
+    translate: 2px 0;
+}
+
+.btn-v2--primary:active {
+    background-color: var(--accent-yellow-press);
+    scale: 0.97 0.97;
+}
+
+/* Secondary Outlined Cyan */
+.btn-v2--secondary {
+    background-color: var(--bg-card-idle);
+    border-top-color: rgba(94, 246, 255, 0.45);
+    border-right-color: rgba(94, 246, 255, 0.45);
+    border-bottom-color: rgba(94, 246, 255, 0.65);
+    border-left-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.btn-v2--secondary:hover {
+    background-color: var(--accent-cyan-tint);
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+    translate: 2px 0;
+}
+
+.btn-v2--secondary:active {
+    background-color: var(--accent-cyan);
+    color: var(--text-on-accent);
+}
+
+/* Danger / Destructive */
+.btn-v2--danger {
+    background-color: var(--bg-card-idle);
+    border-top-color: rgba(255, 59, 92, 0.40);
+    border-right-color: rgba(255, 59, 92, 0.40);
+    border-bottom-color: rgba(255, 59, 92, 0.60);
+    border-left-color: var(--accent-crimson);
+    color: var(--accent-crimson);
+}
+
+.btn-v2--danger:hover {
+    background-color: var(--accent-crimson-tint);
+    border-color: var(--accent-crimson);
+    color: var(--text-primary);
+    translate: 2px 0;
+}
+
+.btn-v2--danger:active {
+    background-color: var(--accent-crimson);
+    color: var(--text-on-accent);
+}
+
+/* Ghost / Utility */
+.btn-v2--ghost {
+    height: 36px;
+    padding: 0 12px;
+    background-color: rgba(18, 11, 16, 0.72);
+    border-width: 1px;
+    border-left-width: 1px;
+    border-color: var(--border-idle);
+    color: var(--text-secondary);
+    font-size: 12px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    letter-spacing: 1px;
+}
+
+.btn-v2--ghost:hover {
+    background-color: var(--bg-card-hover);
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+}
+
+.btn-v2--ghost-danger {
+    height: 36px;
+    padding: 0 12px;
+    background-color: transparent;
+    border-width: 1px;
+    border-left-width: 1px;
+    border-color: rgba(255, 59, 92, 0.35);
+    color: var(--text-secondary);
+    font-size: 12px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    letter-spacing: 1px;
+}
+
+.btn-v2--ghost-danger:hover {
+    background-color: var(--accent-crimson-tint);
+    border-color: var(--accent-crimson);
+    color: var(--accent-crimson);
+}
+
+/* Disabled / Waiting */
+.btn-v2--disabled {
+    background-color: var(--bg-disabled);
+    border-color: var(--border-idle);
+    border-left-color: var(--border-idle);
+    color: var(--text-disabled);
+}
+
+.btn-v2--disabled:hover {
+    background-color: var(--bg-disabled);
+    border-color: var(--border-idle);
+    color: var(--text-disabled);
+    translate: 0 0;
+}
+
+/* Pending / Async Connecting State */
+.btn-v2--pending {
+    background-color: rgba(252, 238, 9, 0.16);
+    border-color: var(--accent-yellow);
+    border-left-color: var(--accent-cyan);
     color: var(--accent-yellow);
 }
 
-.cp-btn--yellow:hover {
-    background-color: var(--accent-yellow);
-    border-color: var(--accent-yellow);
-    color: var(--bg-canvas);
+/* ===========================
+   INPUT FIELDS (Top-Aligned Labels, Calm Borders)
+   =========================== */
+.field-v2 {
+    flex-direction: column;
+    margin-bottom: 12px;
+    margin-left: 0;
+    margin-right: 0;
 }
 
-.cp-btn--danger {
-    background-color: rgba(255, 59, 92, 0.08);
-    border-top-color: rgba(255, 59, 92, 0.4);
-    border-right-color: rgba(255, 59, 92, 0.4);
-    border-bottom-color: var(--accent-crimson);
-    border-left-color: var(--accent-crimson);
-    color: var(--accent-crimson);
-}
-
-.cp-btn--danger:hover {
-    background-color: rgba(255, 59, 92, 0.26);
-    border-color: var(--accent-crimson);
-    color: #FFFFFF;
-}
-
-/* Sleek CP2077 Bottom-Rail Input Fields (no heavy generic boxes) */
-.cp-input-field {
-    margin-bottom: 10px;
-}
-
-.cp-input-field .unity-base-field__label {
-    color: var(--accent-crimson);
-    font-size: 10px;
-    letter-spacing: 1.2px;
+.field-v2 .unity-base-field__label {
+    min-width: 0;
+    width: auto;
+    color: var(--text-secondary);
+    font-size: 11px;
+    letter-spacing: 1px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
-    margin-bottom: 3px;
+    margin-bottom: 6px;
+    padding: 0;
 }
 
-.cp-input-field .unity-text-field__input {
-    background-color: rgba(10, 6, 10, 0.85);
+.field-v2 .unity-text-field__input {
+    height: 40px;
+    background-color: var(--bg-input);
     color: var(--text-primary);
-    border-top-width: 0px;
-    border-right-width: 0px;
-    border-bottom-width: 2px;
-    border-left-width: 4px;
-    border-bottom-color: rgba(255, 59, 92, 0.65);
-    border-left-color: var(--accent-crimson);
-    padding: 7px 11px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 3px;
+    border-top-color: var(--border-idle);
+    border-right-color: var(--border-idle);
+    border-bottom-color: var(--border-idle);
+    border-left-color: var(--text-muted);
+    border-radius: 0px;
+    padding: 0 12px;
     font-size: 14px;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    -unity-text-align: middle-left;
     transition-property: border-color, background-color;
     transition-duration: 110ms;
 }
 
-.cp-input-field .unity-text-field__input:focus {
+.field-v2 .unity-text-field__input:focus {
+    border-top-color: var(--accent-cyan);
+    border-right-color: var(--accent-cyan);
     border-bottom-color: var(--accent-cyan);
     border-left-color: var(--accent-cyan);
-    background-color: rgba(16, 22, 30, 0.92);
+    background-color: rgba(14, 22, 28, 0.96);
 }
 
-.cp-input-field--cyan .unity-base-field__label {
-    color: var(--accent-cyan);
+.field-v2--error .unity-base-field__label {
+    color: var(--accent-crimson);
 }
 
-.cp-input-field--cyan .unity-text-field__input {
-    border-bottom-color: rgba(94, 246, 255, 0.65);
-    border-left-color: var(--accent-cyan);
+.field-v2--error .unity-text-field__input {
+    border-color: var(--accent-crimson);
+    border-left-color: var(--accent-crimson);
+    background-color: rgba(34, 10, 16, 0.94);
+}
+
+.field-error-text {
+    font-size: 11px;
+    color: var(--accent-crimson);
+    letter-spacing: 0.6px;
+    white-space: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.reduced-motion .btn-v2:hover,
+.reduced-motion .btn-v2:active {
+    scale: 1 1;
+    translate: 0 0;
+    transition-duration: 0ms;
 }

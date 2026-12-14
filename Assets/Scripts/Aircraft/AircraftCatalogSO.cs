@@ -27,6 +27,7 @@ namespace AirCroft.Aircraft
             public string Description;
             public Color AccentColor;
             public Color SecondaryColor;
+            public Texture2D PreviewTexture;
             public NetworkObject Prefab;
         }
 

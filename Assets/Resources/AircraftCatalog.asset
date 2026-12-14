@@ -20,6 +20,7 @@ MonoBehaviour:
       amber plasma thrusters.
     AccentColor: {r: 1, g: 0.24, b: 0.36, a: 1}
     SecondaryColor: {r: 0.99, g: 0.93, b: 0.04, a: 1}
+    PreviewTexture: {fileID: 2800000, guid: 11ee5d8d2e352b741be2487665546973, type: 3}
     Prefab: {fileID: 4059256986010817296, guid: b731d4cef329df34886f508e6bf3274f, type: 3}
   - JetId: cyberjet_mk2
     DisplayName: CYBERJET MK-II
@@ -28,6 +29,7 @@ MonoBehaviour:
       magenta afterburner exhaust.
     AccentColor: {r: 0.18, g: 0.96, b: 1, a: 1}
     SecondaryColor: {r: 1, g: 0.18, b: 0.62, a: 1}
+    PreviewTexture: {fileID: 2800000, guid: 3336582f09d51b544922a49a8257837b, type: 3}
     Prefab: {fileID: 4059256986010817296, guid: 5615fdb03809c0e46a68e0694a0670b7, type: 3}
   - JetId: stealth_wing
     DisplayName: STEALTH WING
@@ -36,4 +38,5 @@ MonoBehaviour:
       and electric cobalt trim.
     AccentColor: {r: 0.3, g: 0.68, b: 1, a: 1}
     SecondaryColor: {r: 0.18, g: 0.92, b: 1, a: 1}
+    PreviewTexture: {fileID: 2800000, guid: 346afed99143fa741bd69f9e85402ff2, type: 3}
     Prefab: {fileID: 4059256986010817296, guid: 1059e9c5e124eaf45916db44332b6a72, type: 3}

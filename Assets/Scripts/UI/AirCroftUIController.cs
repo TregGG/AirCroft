@@ -63,8 +63,12 @@ namespace AirCroft.UI
         private Button _hangarSpawnBtn;
         private Button _hangarDisconnectBtn;
         private VisualElement _hangarJetRow;
-        private readonly List<(string JetId, VisualElement Card)> _jetCards = new List<(string, VisualElement)>(3);
+        private VisualElement _hangarDeckStrip;
+        private readonly List<(string JetId, VisualElement Card, Label ActivePill)> _jetCards = new List<(string, VisualElement, Label)>(3);
         private string _lastRosterHash = string.Empty;
+        private string _lastHangarDeckHash = string.Empty;
+        private string _lastRespawnDeckHash = string.Empty;
+        private string _lastPauseDeckHash = string.Empty;
         private bool _spawnRequestPending;
 
         private TextField _callsignInput;
@@ -95,6 +99,7 @@ namespace AirCroft.UI
         private VisualElement _bottomDock;
         private SlantedBarElement _hullBar;
         private Label _hullValueLabel;
+        private Label _hudHullSubLabel;
         private Label _hudStatusLine;
         private Label _hudLockLine;
 
@@ -134,6 +139,7 @@ namespace AirCroft.UI
         private SlantedBarElement _respawnBar;
         private Label _respawnKillsLabel;
         private Label _respawnDeathsLabel;
+        private VisualElement _respawnDeckStrip;
 
         private VisualElement _killPopup;
         private VisualElement _killPopupScan;
@@ -157,12 +163,22 @@ namespace AirCroft.UI
         private VisualElement _leaderboardOverlay;
         private VisualElement _leaderboardRows;
         private VisualElement _lbScanBeam;
+        private Label _lbMetaLabel;
         private string _lastLeaderboardHash = string.Empty;
         private readonly List<NetworkAircraft> _leaderboardSort = new List<NetworkAircraft>(16);
 
-        // Pause Menu
+        // Pause Menu (2-Column Tabbed v2)
         private VisualElement _pauseBackdrop;
         private VisualElement _pauseScanBeam;
+        private Button _pauseTabLoadout;
+        private Button _pauseTabAudio;
+        private VisualElement _pausePaneLoadout;
+        private VisualElement _pausePaneAudio;
+        private VisualElement _pauseSlotSelectorRow;
+        private Label _pauseSlotOptionsTitle;
+        private VisualElement _pauseOptionsGrid;
+        private VisualElement _pauseQueuedDeckCol;
+        private AbilitySlotType _pauseActiveSlot = AbilitySlotType.SecondaryFire;
         private ScrollView _pauseSlotsContainer;
         private Button _pauseResumeBtn;
         private Button _pauseHangarBtn;
@@ -205,11 +221,14 @@ namespace AirCroft.UI
         private struct HudSlotRefs
         {
             public VisualElement Root;
+            public VisualElement CooldownSweep;
             public Label KeyLabel;
+            public Label UltReadyPill;
             public Label StatusLabel;
             public AbilityGlyphElement Glyph;
             public Label NameLabel;
             public SlantedBarElement Bar;
+            public VisualElement FooterContainer;
             public Label FooterLabel;
         }
 
@@ -241,11 +260,14 @@ namespace AirCroft.UI
             public Label Badge;
         }
 
+        private static readonly Color White = new Color(0.949f, 0.980f, 1f, 1f);
         private static readonly Color Cyan = new Color(0.369f, 0.965f, 1f, 1f);
         private static readonly Color Yellow = new Color(0.988f, 0.933f, 0.035f, 1f);
         private static readonly Color Crimson = new Color(1f, 0.231f, 0.361f, 1f);
         private static readonly Color Teal = new Color(0.078f, 0.902f, 0.824f, 1f);
-        private static readonly Color Muted = new Color(0.596f, 0.671f, 0.722f, 1f);
+        private static readonly Color ReadyGreen = new Color(0.180f, 0.898f, 0.616f, 1f);
+        private static readonly Color Muted = new Color(0.604f, 0.690f, 0.745f, 1f);
+        private static readonly Color BarTrackDark = new Color(0.165f, 0.078f, 0.118f, 0.92f);
 
         private void Awake()
         {
@@ -400,6 +422,7 @@ namespace AirCroft.UI
             _hangarSpawnBtn = _root.Q<Button>("hangar-spawn-btn");
             _hangarDisconnectBtn = _root.Q<Button>("hangar-disconnect-btn");
             _hangarJetRow = _root.Q<VisualElement>("hangar-jet-row");
+            _hangarDeckStrip = _root.Q<VisualElement>("hangar-deck-strip");
 
             _callsignInput = _root.Q<TextField>("lobby-callsign-input");
             _ipInput = _root.Q<TextField>("lobby-ip-input");
@@ -428,6 +451,7 @@ namespace AirCroft.UI
             _visorLabelsLayer = _root.Q<VisualElement>("visor-labels-layer");
             _hullBar = _root.Q<SlantedBarElement>("hud-hull-bar");
             _hullValueLabel = _root.Q<Label>("hud-hull-value");
+            _hudHullSubLabel = _root.Q<Label>("hud-hull-sub");
             _hudStatusLine = _root.Q<Label>("hud-status-line");
             _hudLockLine = _root.Q<Label>("hud-lock-line");
 
@@ -453,6 +477,7 @@ namespace AirCroft.UI
             _respawnBar = _root.Q<SlantedBarElement>("respawn-bar");
             _respawnKillsLabel = _root.Q<Label>("respawn-kills");
             _respawnDeathsLabel = _root.Q<Label>("respawn-deaths");
+            _respawnDeckStrip = _root.Q<VisualElement>("respawn-deck-strip");
 
             _killPopup = _root.Q<VisualElement>("kill-popup");
             _killPopupScan = _root.Q<VisualElement>("kill-popup-scan");
@@ -464,10 +489,22 @@ namespace AirCroft.UI
             _leaderboardOverlay = _root.Q<VisualElement>("leaderboard-overlay");
             _leaderboardRows = _root.Q<VisualElement>("leaderboard-rows");
             _lbScanBeam = _root.Q<VisualElement>("lb-scan-beam");
+            _lbMetaLabel = _root.Q<Label>("lb-meta-label");
 
             _pauseBackdrop = _root.Q<VisualElement>("pause-backdrop");
             _pauseScanBeam = _root.Q<VisualElement>("pause-scan-beam");
+            _pauseTabLoadout = _root.Q<Button>("pause-tab-loadout");
+            _pauseTabAudio = _root.Q<Button>("pause-tab-audio");
+            _pausePaneLoadout = _root.Q<VisualElement>("pause-pane-loadout");
+            _pausePaneAudio = _root.Q<VisualElement>("pause-pane-audio");
+            _pauseSlotSelectorRow = _root.Q<VisualElement>("pause-slot-selector-row");
+            _pauseSlotOptionsTitle = _root.Q<Label>("pause-slot-options-title");
+            _pauseOptionsGrid = _root.Q<VisualElement>("pause-options-grid");
+            _pauseQueuedDeckCol = _root.Q<VisualElement>("pause-queued-deck-col");
             _pauseSlotsContainer = _root.Q<ScrollView>("pause-slots-container");
+
+            if (_pauseTabLoadout != null) _pauseTabLoadout.clicked += () => SetPauseTab(false);
+            if (_pauseTabAudio != null) _pauseTabAudio.clicked += () => SetPauseTab(true);
             _pauseResumeBtn = _root.Q<Button>("pause-resume-btn");
             _pauseHangarBtn = _root.Q<Button>("pause-hangar-btn");
             _pauseCancelSwapsBtn = _root.Q<Button>("pause-cancel-swaps-btn");
@@ -577,7 +614,18 @@ namespace AirCroft.UI
                 _hangarSpawnBtn.clicked += () =>
                 {
                     NetworkMatchLobby lobby = NetworkMatchLobby.Active;
-                    if (lobby != null && lobby.MatchStarted && !lobby.IsLocalPlayerDeployed)
+                    if (lobby == null || !lobby.IsSpawned)
+                        return;
+
+                    if (lobby.IsLocalPlayerHost && !lobby.MatchStarted)
+                    {
+                        OnUiSoundCue?.Invoke("select");
+                        lobby.StartMatchServerRpc();
+                        RefreshHangarLobbyState();
+                        return;
+                    }
+
+                    if (lobby.MatchStarted && !lobby.IsLocalPlayerDeployed && !_spawnRequestPending)
                     {
                         OnUiSoundCue?.Invoke("select");
                         _spawnRequestPending = true;
@@ -708,32 +756,58 @@ namespace AirCroft.UI
             {
                 AircraftCatalogSO.JetEntry entry = catalog.Jets[i];
                 VisualElement card = new VisualElement();
-                card.AddToClassList("jet-card");
+                card.pickingMode = PickingMode.Position;
+                card.AddToClassList("jet-card-v2");
                 if (i == catalog.Jets.Length - 1)
-                    card.AddToClassList("jet-card--last");
+                    card.AddToClassList("jet-card-v2--last");
                 card.style.borderLeftColor = entry.AccentColor;
 
-                VisualElement header = new VisualElement();
-                header.AddToClassList("jet-card-header");
+                VisualElement info = new VisualElement();
+                info.pickingMode = PickingMode.Ignore;
+                info.AddToClassList("jet-card-info");
+
+                VisualElement top = new VisualElement();
+                top.pickingMode = PickingMode.Ignore;
+                top.AddToClassList("jet-card-top");
+
                 Label title = new Label(entry.DisplayName);
-                title.AddToClassList("cp-heading");
-                title.style.fontSize = 13;
-                title.style.color = new Color(0.95f, 0.98f, 1f);
-                VisualElement swatch = new VisualElement();
-                swatch.AddToClassList("jet-swatch");
-                swatch.style.backgroundColor = entry.AccentColor;
-                header.Add(title);
-                header.Add(swatch);
-                card.Add(header);
+                title.pickingMode = PickingMode.Ignore;
+                title.AddToClassList("type-h3");
+
+                Label activePill = new Label("ACTIVE");
+                activePill.pickingMode = PickingMode.Ignore;
+                activePill.AddToClassList("jet-active-pill");
+                activePill.AddToClassList("hidden");
+
+                top.Add(title);
+                top.Add(activePill);
 
                 Label desig = new Label(entry.Designation);
-                desig.AddToClassList("cp-micro-bold");
-                desig.style.color = entry.SecondaryColor;
-                card.Add(desig);
+                desig.pickingMode = PickingMode.Ignore;
+                desig.AddToClassList("type-micro-bold");
+                desig.style.color = entry.AccentColor;
 
-                Label desc = new Label(entry.Description);
+                Label desc = new Label(TrimSentence(entry.Description, 68));
+                desc.pickingMode = PickingMode.Ignore;
                 desc.AddToClassList("jet-card-desc");
-                card.Add(desc);
+
+                info.Add(top);
+                info.Add(desig);
+                info.Add(desc);
+
+                VisualElement stage = new VisualElement();
+                stage.pickingMode = PickingMode.Ignore;
+                stage.AddToClassList("jet-preview-stage");
+
+                VisualElement img = new VisualElement();
+                img.pickingMode = PickingMode.Ignore;
+                img.AddToClassList("jet-preview-img");
+                if (entry.PreviewTexture != null)
+                    img.style.backgroundImage = new StyleBackground(entry.PreviewTexture);
+                stage.Add(img);
+
+                card.Add(info);
+                card.Add(stage);
 
                 string jetId = entry.JetId;
                 card.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
@@ -747,7 +821,7 @@ namespace AirCroft.UI
                 });
 
                 _hangarJetRow.Add(card);
-                _jetCards.Add((jetId, card));
+                _jetCards.Add((jetId, card, activePill));
             }
 
             RefreshJetCardsState();
@@ -760,6 +834,7 @@ namespace AirCroft.UI
             {
                 bool isSelected = string.Equals(_jetCards[i].JetId, selected, StringComparison.OrdinalIgnoreCase);
                 _jetCards[i].Card.EnableInClassList("is-selected", isSelected);
+                _jetCards[i].ActivePill?.EnableInClassList("hidden", !isSelected);
             }
         }
 
@@ -771,16 +846,12 @@ namespace AirCroft.UI
             bool matchStarted = hasLobby && lobby.MatchStarted;
             string activeArena = hasLobby ? lobby.SelectedArenaScene : ConnectionUI.SelectedArenaSceneName;
 
-            if (_hangarMatchStateLabel != null)
-            {
-                _hangarMatchStateLabel.text = matchStarted ? "MATCH LIVE // CLEARED TO SPAWN" : "WAITING FOR HOST TO START";
-                _hangarMatchStateLabel.style.color = matchStarted ? new Color(0.18f, 0.90f, 0.62f) : new Color(1f, 0.23f, 0.36f);
-            }
-
             if (_lobbyStatusPill != null)
             {
                 ushort port = _connectionUi != null ? _connectionUi.ServerPort : (ushort)7770;
-                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(activeArena)} // PORT {port}";
+                string stateTag = matchStarted ? "MATCH LIVE" : (isHost ? "PRE-MATCH" : "WAITING");
+                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(activeArena)}  •  PORT {port}  •  {stateTag}";
+                _lobbyStatusPill.EnableInClassList("lobby-status-pill--live", matchStarted);
             }
 
             // Host-only arena settings vs Client read-only sector badge
@@ -797,23 +868,23 @@ namespace AirCroft.UI
             _arenaDayBtn?.EnableInClassList("is-selected", activeArena == ConnectionUI.SceneDay);
             _arenaSunsetBtn?.EnableInClassList("is-selected", activeArena == ConnectionUI.SceneSunset);
 
-            if (_hangarStartMatchBtn != null)
-            {
-                _hangarStartMatchBtn.SetEnabled(isHost && !matchStarted);
-                _hangarStartMatchBtn.text = matchStarted ? "MATCH IN PROGRESS" : "START MATCH // OPEN AIRSPACE";
-            }
-
             if (_hangarSpawnBtn != null)
             {
+                bool canHostStart = isHost && !matchStarted;
                 bool canSpawn = matchStarted && !_spawnRequestPending;
-                _hangarSpawnBtn.SetEnabled(canSpawn);
-                _hangarSpawnBtn.EnableInClassList("cp-btn--spawn-locked", !canSpawn);
-                if (!matchStarted)
-                    _hangarSpawnBtn.text = "WAITING FOR HOST TO START...";
+                bool active = canHostStart || canSpawn;
+                _hangarSpawnBtn.SetEnabled(active);
+                _hangarSpawnBtn.EnableInClassList("btn-v2--primary", active);
+                _hangarSpawnBtn.EnableInClassList("btn-v2--disabled", !active);
+
+                if (canHostStart)
+                    _hangarSpawnBtn.text = "START MATCH // OPEN AIRSPACE";
+                else if (!matchStarted)
+                    _hangarSpawnBtn.text = "WAITING FOR HOST TO START…";
                 else if (_spawnRequestPending)
-                    _hangarSpawnBtn.text = "DEPLOYING AIRCRAFT...";
+                    _hangarSpawnBtn.text = "DEPLOYING AIRCRAFT…";
                 else
-                    _hangarSpawnBtn.text = "SPAWN // DEPLOY TO VICTORIA BAY";
+                    _hangarSpawnBtn.text = "DEPLOY TO VICTORIA BAY";
             }
 
             RefreshConnectedPlayersRoster(lobby);
@@ -828,13 +899,14 @@ namespace AirCroft.UI
             if (lobby == null || !lobby.IsSpawned)
             {
                 if (_hangarPlayerCountLabel != null)
-                    _hangarPlayerCountLabel.text = "CONNECTING...";
+                    _hangarPlayerCountLabel.text = "CONNECTING…";
                 return;
             }
 
             int count = lobby.Players.Count;
+            int minSeats = Mathf.Max(4, count);
             if (_hangarPlayerCountLabel != null)
-                _hangarPlayerCountLabel.text = $"{count} PILOT{(count == 1 ? "" : "S")} ONLINE";
+                _hangarPlayerCountLabel.text = $"{count} / {minSeats} ONLINE";
 
             int localClientId = (_networkManager != null && _networkManager.ClientManager != null && _networkManager.ClientManager.Connection != null)
                 ? _networkManager.ClientManager.Connection.ClientId
@@ -870,34 +942,43 @@ namespace AirCroft.UI
                 pilotCol.AddToClassList("roster-pilot-col");
 
                 VisualElement nameLine = new VisualElement();
-                nameLine.AddToClassList("roster-name-line");
+                nameLine.AddToClassList("roster-name-row");
                 Label nameLbl = new Label(isLocal ? $"{p.PlayerName} (YOU)" : p.PlayerName);
-                nameLbl.AddToClassList("cp-micro-bold");
-                nameLbl.style.color = isLocal ? new Color(0.99f, 0.93f, 0.04f) : new Color(0.95f, 0.98f, 1f);
+                nameLbl.AddToClassList("type-body");
                 nameLine.Add(nameLbl);
 
                 if (p.IsHost)
                 {
                     Label hostTag = new Label("HOST");
-                    hostTag.AddToClassList("roster-host-tag");
+                    hostTag.AddToClassList("roster-badge-host");
                     nameLine.Add(hostTag);
                 }
 
                 Label jetLbl = new Label(AircraftCatalogSO.GetDisplayNameStatic(p.SelectedJetId));
-                jetLbl.AddToClassList("cp-micro");
-                jetLbl.style.color = new Color(0.55f, 0.78f, 0.88f);
+                jetLbl.AddToClassList("type-micro");
 
                 pilotCol.Add(nameLine);
                 pilotCol.Add(jetLbl);
                 row.Add(pilotCol);
 
                 Label statusBadge = new Label(p.IsDeployed ? "IN FLIGHT" : "IN HANGAR");
-                statusBadge.AddToClassList("roster-status-badge");
-                if (p.IsDeployed)
-                    statusBadge.AddToClassList("roster-status-badge--deployed");
+                statusBadge.AddToClassList("roster-status-chip");
+                statusBadge.AddToClassList(p.IsDeployed ? "roster-status-chip--ready" : "roster-status-chip--hangar");
                 row.Add(statusBadge);
 
                 _hangarPlayersScroll.Add(row);
+            }
+
+            for (int slotIdx = count + 1; slotIdx <= 4; slotIdx++)
+            {
+                VisualElement openRow = new VisualElement();
+                openRow.AddToClassList("roster-row");
+                openRow.AddToClassList("roster-row--open");
+                Label openLbl = new Label($"SLOT {slotIdx:00} — OPEN UPLINK");
+                openLbl.AddToClassList("type-micro");
+                openLbl.style.color = new Color(0.49f, 0.56f, 0.61f, 0.72f);
+                openRow.Add(openLbl);
+                _hangarPlayersScroll.Add(openRow);
             }
         }
 
@@ -991,7 +1072,8 @@ namespace AirCroft.UI
             {
                 bool muted = mgr.IsMuted;
                 _pauseAudioMuteBtn.text = muted ? "AUDIO: MUTED" : "AUDIO: ACTIVE";
-                _pauseAudioMuteBtn.EnableInClassList("pause-mute-btn--muted", muted);
+                _pauseAudioMuteBtn.EnableInClassList("btn-v2--danger", muted);
+                _pauseAudioMuteBtn.EnableInClassList("btn-v2--secondary", !muted);
             }
         }
 
@@ -1184,7 +1266,7 @@ namespace AirCroft.UI
                 _loadoutBuilt = true;
             }
 
-            if ((!_pauseBuilt || (_pauseSlotsContainer != null && _pauseSlotsContainer.contentContainer.childCount == 0)) && _pauseSlotsContainer != null && _secondaryChoices.Count > 0)
+            if ((!_pauseBuilt || (_pauseSlotSelectorRow != null && _pauseSlotSelectorRow.childCount == 0)) && _pauseSlotSelectorRow != null && _secondaryChoices.Count > 0)
             {
                 BuildPauseMenuUi();
                 _pauseBuilt = true;
@@ -1196,9 +1278,9 @@ namespace AirCroft.UI
             _lobbyLoadoutScroll.Clear();
             _lobbyCards.Clear();
 
-            AddLobbySlotSection("/// [RMB] SECONDARY FIRE", AbilitySlotType.SecondaryFire, _secondaryChoices, Cyan, string.Empty);
-            AddLobbySlotSection("/// [SPC] TACTICAL THRUST", AbilitySlotType.Tactical, _tacticalChoices, Yellow, "loadout-card--yellow");
-            AddLobbySlotSection("/// [E] ULTIMATE SYSTEM", AbilitySlotType.Ultimate, _ultimateChoices, Crimson, "loadout-card--crimson");
+            AddLobbySlotSection("RMB", "SECONDARY FIRE", AbilitySlotType.SecondaryFire, _secondaryChoices, Cyan, "slot-key-pill--secondary");
+            AddLobbySlotSection("SPC", "TACTICAL THRUST", AbilitySlotType.Tactical, _tacticalChoices, Yellow, "slot-key-pill--tactical");
+            AddLobbySlotSection("E", "ULTIMATE SYSTEM", AbilitySlotType.Ultimate, _ultimateChoices, Crimson, "slot-key-pill--ultimate");
             RefreshLobbyCardsState();
 
             if (_secondaryChoices.Count > 0)
@@ -1206,22 +1288,33 @@ namespace AirCroft.UI
         }
 
         private void AddLobbySlotSection(
+            string keyLabel,
             string title,
             AbilitySlotType slot,
             List<AbilityDefinitionSO> choices,
             Color accent,
-            string variantClass)
+            string pillClass)
         {
             VisualElement group = new VisualElement();
-            group.AddToClassList("slot-group");
+            group.AddToClassList("slot-group-v2");
 
-            Label hdr = new Label(title);
-            hdr.AddToClassList("slot-group-header");
-            hdr.style.color = accent;
+            VisualElement hdr = new VisualElement();
+            hdr.AddToClassList("slot-group-hdr-v2");
+
+            Label pill = new Label(keyLabel);
+            pill.AddToClassList("slot-key-pill");
+            pill.AddToClassList(pillClass);
+
+            Label t = new Label(title);
+            t.AddToClassList("type-label");
+            t.style.color = accent;
+
+            hdr.Add(pill);
+            hdr.Add(t);
             group.Add(hdr);
 
             VisualElement grid = new VisualElement();
-            grid.AddToClassList("slot-cards-grid");
+            grid.AddToClassList("slot-cards-row-v2");
             group.Add(grid);
 
             for (int i = 0; i < choices.Count; i++)
@@ -1229,32 +1322,35 @@ namespace AirCroft.UI
                 AbilityDefinitionSO def = choices[i];
                 VisualElement card = new VisualElement();
                 card.pickingMode = PickingMode.Position;
-                card.AddToClassList("loadout-card");
-                if (!string.IsNullOrEmpty(variantClass))
-                    card.AddToClassList(variantClass);
+                card.AddToClassList("ability-card-v2");
+                if (i == choices.Count - 1)
+                    card.AddToClassList("ability-card-v2--last");
 
                 VisualElement topRow = new VisualElement();
                 topRow.pickingMode = PickingMode.Ignore;
-                topRow.AddToClassList("loadout-card-top");
+                topRow.AddToClassList("ability-card-top");
 
-                Label badge = new Label(slot == AbilitySlotType.SecondaryFire ? "RMB" : slot == AbilitySlotType.Tactical ? "SPC" : "E");
+                Label badge = new Label("EQUIPPED");
                 badge.pickingMode = PickingMode.Ignore;
-                badge.AddToClassList("loadout-card-badge");
+                badge.AddToClassList("ability-equipped-tag");
+                badge.style.backgroundColor = accent;
+                badge.AddToClassList("hidden");
 
-                Label tag = new Label(ConnectionUI.GetShortAbilityLabel(def.DisplayName).ToUpperInvariant());
-                tag.pickingMode = PickingMode.Ignore;
-                tag.AddToClassList("cp-micro");
+                Label statLbl = new Label(GetPrimaryKeyStat(def));
+                statLbl.pickingMode = PickingMode.Ignore;
+                statLbl.AddToClassList("type-micro-bold");
+                statLbl.style.color = Muted;
 
                 topRow.Add(badge);
-                topRow.Add(tag);
+                topRow.Add(statLbl);
 
                 VisualElement mainRow = new VisualElement();
                 mainRow.pickingMode = PickingMode.Ignore;
-                mainRow.AddToClassList("loadout-card-main");
+                mainRow.AddToClassList("ability-card-body");
 
                 VisualElement glyphWrap = new VisualElement();
                 glyphWrap.pickingMode = PickingMode.Ignore;
-                glyphWrap.AddToClassList("card-glyph-box");
+                glyphWrap.AddToClassList("ability-glyph-wrap");
                 AbilityGlyphElement glyph = new AbilityGlyphElement();
                 glyph.SetGlyph(def.AbilityId, accent);
                 glyph.style.width = 24;
@@ -1263,7 +1359,7 @@ namespace AirCroft.UI
 
                 Label nameLbl = new Label(def.DisplayName);
                 nameLbl.pickingMode = PickingMode.Ignore;
-                nameLbl.AddToClassList("cp-label");
+                nameLbl.AddToClassList("type-body");
                 nameLbl.style.flexShrink = 1;
 
                 mainRow.Add(glyphWrap);
@@ -1326,18 +1422,23 @@ namespace AirCroft.UI
                 };
 
                 bool selected = c.AbilityId == selectedId;
-                c.Card.EnableInClassList("loadout-card--selected", selected);
-                c.Badge.text = selected
-                    ? "EQUIPPED"
-                    : (c.Slot == AbilitySlotType.SecondaryFire ? "RMB" : c.Slot == AbilitySlotType.Tactical ? "SPC" : "E");
+                string selClass = c.Slot == AbilitySlotType.SecondaryFire ? "ability-card-v2--selected-secondary"
+                    : c.Slot == AbilitySlotType.Tactical ? "ability-card-v2--selected-tactical"
+                    : "ability-card-v2--selected-ultimate";
+                c.Card.EnableInClassList(selClass, selected);
+                c.Badge.EnableInClassList("hidden", !selected);
             }
 
-            if (_lobbySummaryText != null)
+            string deckHash = $"{ConnectionUI.SelectedSecondaryAbilityId}|{ConnectionUI.SelectedTacticalAbilityId}|{ConnectionUI.SelectedUltimateAbilityId}";
+            if (_hangarDeckStrip != null && deckHash != _lastHangarDeckHash)
             {
-                string sec = ResolveAbilityName(ConnectionUI.SelectedSecondaryAbilityId, "Secondary");
-                string tac = ResolveAbilityName(ConnectionUI.SelectedTacticalAbilityId, "Tactical");
-                string ult = ResolveAbilityName(ConnectionUI.SelectedUltimateAbilityId, "Ultimate");
-                _lobbySummaryText.text = $"DECK // AUTOCANNON  //  {sec.ToUpperInvariant()}  //  {tac.ToUpperInvariant()}  //  {ult.ToUpperInvariant()}";
+                _lastHangarDeckHash = deckHash;
+                PopulateDeckStrip(
+                    _hangarDeckStrip,
+                    _basicChoices.Count > 0 ? _basicChoices[0].AbilityId : "proto_autocannon",
+                    ConnectionUI.SelectedSecondaryAbilityId,
+                    ConnectionUI.SelectedTacticalAbilityId,
+                    ConnectionUI.SelectedUltimateAbilityId);
             }
         }
 
@@ -1347,14 +1448,27 @@ namespace AirCroft.UI
                 return;
 
             _abilityDockRow.Clear();
+            AbilitySlotType[] slots = { AbilitySlotType.BasicFire, AbilitySlotType.SecondaryFire, AbilitySlotType.Tactical, AbilitySlotType.Ultimate };
             string[] keys = { "LMB", "RMB", "SPC", "E" };
-            string[] names = { "AUTOCANNON", "SECONDARY", "TACTICAL", "ULTIMATE" };
+            string[] names = { "Autocannon", "Secondary", "Tactical", "Ultimate" };
+            string[] cardVariantClasses = { "hud-slot-v2--basic", "hud-slot-v2--secondary", "hud-slot-v2--tactical", "hud-slot-v2--ultimate" };
+            string[] pillVariantClasses = { "slot-key-pill--basic", "slot-key-pill--secondary", "slot-key-pill--tactical", "slot-key-pill--ultimate" };
 
             for (int i = 0; i < NetworkAbilityLoadout.SlotCount; i++)
             {
+                bool isUlt = slots[i] == AbilitySlotType.Ultimate;
+                Color slotAccent = SlotColor(slots[i]);
+
                 VisualElement card = new VisualElement();
                 card.pickingMode = PickingMode.Ignore;
-                card.AddToClassList("hud-slot-card");
+                card.AddToClassList("hud-slot-v2");
+                card.AddToClassList(cardVariantClasses[i]);
+
+                VisualElement sweep = new VisualElement();
+                sweep.pickingMode = PickingMode.Ignore;
+                sweep.AddToClassList("hud-cooldown-sweep");
+                sweep.style.width = Length.Percent(0f);
+                card.Add(sweep);
 
                 VisualElement top = new VisualElement();
                 top.pickingMode = PickingMode.Ignore;
@@ -1362,58 +1476,102 @@ namespace AirCroft.UI
 
                 Label keyLbl = new Label(keys[i]);
                 keyLbl.pickingMode = PickingMode.Ignore;
-                keyLbl.AddToClassList("hud-slot-key");
+                keyLbl.AddToClassList("slot-key-pill");
+                keyLbl.AddToClassList(pillVariantClasses[i]);
+                top.Add(keyLbl);
 
+                Label ultReadyPill = null;
                 Label statusLbl = new Label("READY");
                 statusLbl.pickingMode = PickingMode.Ignore;
-                statusLbl.AddToClassList("hud-slot-status");
 
-                top.Add(keyLbl);
-                top.Add(statusLbl);
+                if (isUlt)
+                {
+                    VisualElement rightGrp = new VisualElement();
+                    rightGrp.pickingMode = PickingMode.Ignore;
+                    rightGrp.style.flexDirection = FlexDirection.Row;
+                    rightGrp.style.alignItems = Align.Center;
+
+                    ultReadyPill = new Label("READY");
+                    ultReadyPill.pickingMode = PickingMode.Ignore;
+                    ultReadyPill.AddToClassList("slot-key-pill");
+                    ultReadyPill.AddToClassList("hidden");
+                    ultReadyPill.style.backgroundColor = Yellow;
+                    ultReadyPill.style.color = new Color(0.035f, 0.024f, 0.039f, 1f);
+                    ultReadyPill.style.marginRight = 8;
+
+                    statusLbl.text = "0%";
+                    statusLbl.AddToClassList("hud-ult-pct");
+
+                    rightGrp.Add(ultReadyPill);
+                    rightGrp.Add(statusLbl);
+                    top.Add(rightGrp);
+                }
+                else
+                {
+                    statusLbl.AddToClassList("type-label");
+                    top.Add(statusLbl);
+                }
 
                 VisualElement mid = new VisualElement();
                 mid.pickingMode = PickingMode.Ignore;
-                mid.AddToClassList("hud-slot-mid");
+                mid.AddToClassList("hud-slot-main");
 
                 AbilityGlyphElement glyph = new AbilityGlyphElement();
-                glyph.AddToClassList("hud-slot-glyph");
-                glyph.SetGlyph(string.Empty, Cyan);
+                glyph.style.width = 26;
+                glyph.style.height = 26;
+                glyph.SetGlyph(string.Empty, slotAccent);
+
+                VisualElement nameCol = new VisualElement();
+                nameCol.pickingMode = PickingMode.Ignore;
+                nameCol.AddToClassList("hud-slot-name-col");
 
                 Label nameLbl = new Label(names[i]);
                 nameLbl.pickingMode = PickingMode.Ignore;
-                nameLbl.AddToClassList("cp-label");
+                nameLbl.AddToClassList("type-body");
+                nameCol.Add(nameLbl);
 
                 mid.Add(glyph);
-                mid.Add(nameLbl);
+                mid.Add(nameCol);
 
                 SlantedBarElement bar = new SlantedBarElement
                 {
-                    SegmentCount = 10,
+                    SegmentCount = isUlt ? 14 : 10,
                     FillFraction = 1f,
-                    ActiveColor = Cyan,
-                    SkewPixels = 3f,
-                    GapPixels = 3f
+                    ActiveColor = slotAccent,
+                    InactiveColor = BarTrackDark,
+                    SkewPixels = 4f,
+                    GapPixels = 2.5f
                 };
-                bar.style.height = 7;
+                bar.style.height = isUlt ? 9 : 7;
 
-                Label footerLbl = new Label(string.Empty);
+                VisualElement footerStrip = new VisualElement();
+                footerStrip.pickingMode = PickingMode.Ignore;
+                footerStrip.AddToClassList("hud-slot-footer-v2");
+                footerStrip.AddToClassList("hud-slot-footer-v2--idle");
+
+                Label footerLbl = new Label("STANDBY");
                 footerLbl.pickingMode = PickingMode.Ignore;
-                footerLbl.AddToClassList("hud-slot-footer");
+                footerLbl.AddToClassList("hud-slot-footer-label");
+                footerLbl.style.color = Muted;
+                footerStrip.Add(footerLbl);
 
                 card.Add(top);
                 card.Add(mid);
                 card.Add(bar);
-                card.Add(footerLbl);
+                card.Add(footerStrip);
                 _abilityDockRow.Add(card);
 
                 _hudSlots[i] = new HudSlotRefs
                 {
                     Root = card,
+                    CooldownSweep = sweep,
                     KeyLabel = keyLbl,
+                    UltReadyPill = ultReadyPill,
                     StatusLabel = statusLbl,
                     Glyph = glyph,
                     NameLabel = nameLbl,
                     Bar = bar,
+                    FooterContainer = footerStrip,
                     FooterLabel = footerLbl
                 };
             }
@@ -1468,111 +1626,246 @@ namespace AirCroft.UI
             _quickStrips.Add(new QuickStripRefs { Slot = slot, Buttons = btns });
         }
 
+        private void SetPauseTab(bool showAudio)
+        {
+            OnUiSoundCue?.Invoke("select");
+            _pauseTabLoadout?.EnableInClassList("pause-tab-btn--active", !showAudio);
+            _pauseTabAudio?.EnableInClassList("pause-tab-btn--active", showAudio);
+            _pausePaneLoadout?.EnableInClassList("hidden", showAudio);
+            _pausePaneAudio?.EnableInClassList("hidden", !showAudio);
+            if (showAudio)
+                RefreshAudioMixerUi();
+        }
+
         private void BuildPauseMenuUi()
         {
-            _pauseSlotsContainer.Clear();
-            _pauseCards.Clear();
-            _pauseSlotStatusLabels.Clear();
-
-            AddPauseSlotGroup("BASIC [LMB]", AbilitySlotType.BasicFire, _basicChoices, 0);
-            AddPauseSlotGroup("SECONDARY [RMB]", AbilitySlotType.SecondaryFire, _secondaryChoices, 1);
-            AddPauseSlotGroup("TACTICAL [SPACE]", AbilitySlotType.Tactical, _tacticalChoices, 2);
-            AddPauseSlotGroup("ULTIMATE [E]", AbilitySlotType.Ultimate, _ultimateChoices, 3);
+            _lastPauseDeckHash = string.Empty;
+            RebuildPauseSlotSelectorsAndGrid();
 
             if (_secondaryChoices.Count > 0)
                 InspectPauseAbility(AbilitySlotType.SecondaryFire, _secondaryChoices[0], Cyan);
         }
 
-        private void AddPauseSlotGroup(string title, AbilitySlotType slot, List<AbilityDefinitionSO> choices, int delayIdx)
+        private void RebuildPauseSlotSelectorsAndGrid()
         {
-            VisualElement wrap = new VisualElement();
-            wrap.AddToClassList("pause-slot-row");
-            wrap.AddToClassList($"pause-slot-delay-{Mathf.Clamp(delayIdx, 0, 3)}");
+            if (_pauseSlotSelectorRow == null || _pauseOptionsGrid == null)
+                return;
 
-            VisualElement hdrRow = new VisualElement();
-            hdrRow.style.flexDirection = FlexDirection.Row;
-            hdrRow.style.alignItems = Align.Center;
+            _pauseSlotSelectorRow.Clear();
+            _pauseCards.Clear();
 
-            Label titleLbl = new Label(title);
-            titleLbl.AddToClassList("cp-label");
-            titleLbl.style.color = Yellow;
-            titleLbl.style.marginRight = 14;
-
-            Label statusLbl = new Label("NOW: -");
-            statusLbl.AddToClassList("cp-micro-bold");
-            statusLbl.style.color = Cyan;
-            _pauseSlotStatusLabels.Add(statusLbl);
-
-            hdrRow.Add(titleLbl);
-            hdrRow.Add(statusLbl);
-            wrap.Add(hdrRow);
-
-            VisualElement grid = new VisualElement();
-            grid.AddToClassList("pause-opt-grid");
-            wrap.Add(grid);
-
-            for (int i = 0; i < choices.Count; i++)
+            AbilitySlotType[] slots = { AbilitySlotType.BasicFire, AbilitySlotType.SecondaryFire, AbilitySlotType.Tactical, AbilitySlotType.Ultimate };
+            for (int i = 0; i < slots.Length; i++)
             {
-                AbilityDefinitionSO opt = choices[i];
-                string abilityId = opt.AbilityId;
+                AbilitySlotType slot = slots[i];
+                Color accent = SlotColor(slot);
+                AbilityDefinitionSO activeDef = _cachedLoadout != null ? _cachedLoadout.GetSlotDefinition((int)slot) : null;
+                string pendingId = _cachedLoadout != null ? _cachedLoadout.GetPendingRespawnAbilityId((int)slot) : string.Empty;
+                string displayName = !string.IsNullOrEmpty(pendingId)
+                    ? ResolveAbilityName(pendingId, pendingId)
+                    : (activeDef != null ? activeDef.DisplayName : ResolveFallbackSlotName(slot));
 
-                VisualElement card = new VisualElement();
-                card.pickingMode = PickingMode.Position;
-                card.AddToClassList("pause-opt-card");
-
-                Label badge = new Label(string.Empty);
-                badge.pickingMode = PickingMode.Ignore;
-                badge.AddToClassList("cp-micro-bold");
-
-                VisualElement nameRow = new VisualElement();
-                nameRow.pickingMode = PickingMode.Ignore;
-                nameRow.style.flexDirection = FlexDirection.Row;
-                nameRow.style.alignItems = Align.Center;
-
-                AbilityGlyphElement optGlyph = new AbilityGlyphElement();
-                optGlyph.style.width = 18;
-                optGlyph.style.height = 18;
-                optGlyph.style.marginRight = 6;
-                optGlyph.style.flexShrink = 0;
-                Color slotCol = slot == AbilitySlotType.Ultimate ? Crimson : (slot == AbilitySlotType.Tactical ? Yellow : Cyan);
-                optGlyph.SetGlyph(abilityId, slotCol);
-
-                Label nameLbl = new Label(opt.DisplayName);
-                nameLbl.pickingMode = PickingMode.Ignore;
-                nameLbl.AddToClassList("cp-body");
-
-                nameRow.Add(optGlyph);
-                nameRow.Add(nameLbl);
-
-                card.Add(badge);
-                card.Add(nameRow);
-
-                AbilityDefinitionSO capturedOpt = opt;
-                Color capturedSlotCol = slotCol;
-
-                card.RegisterCallback<PointerEnterEvent>(_ =>
+                VisualElement btn = new VisualElement();
+                btn.pickingMode = PickingMode.Position;
+                btn.AddToClassList("pause-slot-btn");
+                if (i == slots.Length - 1) btn.AddToClassList("pause-slot-btn--last");
+                btn.style.borderLeftColor = accent;
+                if (slot == _pauseActiveSlot)
                 {
-                    InspectPauseAbility(slot, capturedOpt, capturedSlotCol);
-                    OnUiSoundCue?.Invoke("hover");
+                    btn.AddToClassList("pause-slot-btn--active");
+                    btn.style.borderTopColor = accent;
+                    btn.style.borderRightColor = accent;
+                    btn.style.borderBottomColor = accent;
+                }
+
+                Label k = new Label($"{SlotKey(slot)}  •  {SlotShortTitle(slot)}");
+                k.pickingMode = PickingMode.Ignore;
+                k.AddToClassList("type-micro-bold");
+                k.style.color = accent;
+
+                Label n = new Label(displayName);
+                n.pickingMode = PickingMode.Ignore;
+                n.AddToClassList("type-body");
+
+                btn.Add(k);
+                btn.Add(n);
+
+                AbilitySlotType capSlot = slot;
+                btn.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
+                btn.RegisterCallback<ClickEvent>(_ =>
+                {
+                    _pauseActiveSlot = capSlot;
+                    OnUiSoundCue?.Invoke("select");
+                    _lastPauseDeckHash = string.Empty;
+                    RebuildPauseSlotSelectorsAndGrid();
                 });
 
-                card.RegisterCallback<ClickEvent>(_ =>
-                {
-                    InspectPauseAbility(slot, capturedOpt, capturedSlotCol);
-                    if (_cachedLoadout != null)
-                    {
-                        SelectPreJoinAbility(slot, abilityId);
-                        _cachedLoadout.QueueNextRespawnAbilityServerRpc((byte)slot, abilityId);
-                        FlashCard(card);
-                        OnUiSoundCue?.Invoke("select");
-                    }
-                });
-
-                grid.Add(card);
-                _pauseCards.Add(new PauseOptRef { Slot = slot, AbilityId = abilityId, Card = card, Badge = badge });
+                _pauseSlotSelectorRow.Add(btn);
             }
 
-            _pauseSlotsContainer.Add(wrap);
+            _pauseOptionsGrid.Clear();
+            List<AbilityDefinitionSO> choices = GetChoicesForSlot(_pauseActiveSlot);
+            Color activeAccent = SlotColor(_pauseActiveSlot);
+            if (_pauseSlotOptionsTitle != null)
+            {
+                _pauseSlotOptionsTitle.text = $"{SlotName(_pauseActiveSlot)} OPTIONS [{SlotKey(_pauseActiveSlot)}]";
+                _pauseSlotOptionsTitle.style.color = activeAccent;
+            }
+
+            AbilityDefinitionSO slotActiveDef = _cachedLoadout != null ? _cachedLoadout.GetSlotDefinition((int)_pauseActiveSlot) : null;
+            string slotPendingId = _cachedLoadout != null ? _cachedLoadout.GetPendingRespawnAbilityId((int)_pauseActiveSlot) : string.Empty;
+
+            int totalRows = Mathf.Max(1, Mathf.CeilToInt(choices.Count / 3f));
+            for (int rIdx = 0; rIdx < totalRows; rIdx++)
+            {
+                VisualElement rowEl = new VisualElement();
+                rowEl.AddToClassList("pause-options-row");
+                if (rIdx == totalRows - 1) rowEl.AddToClassList("pause-options-row--last");
+
+                for (int cIdx = 0; cIdx < 3; cIdx++)
+                {
+                    int idx = rIdx * 3 + cIdx;
+                    if (idx >= choices.Count)
+                    {
+                        VisualElement spacer = new VisualElement();
+                        spacer.AddToClassList("pause-option-card");
+                        spacer.AddToClassList("pause-option-card--spacer");
+                        if (cIdx == 2) spacer.AddToClassList("pause-option-card--rowend");
+                        rowEl.Add(spacer);
+                        continue;
+                    }
+
+                    AbilityDefinitionSO opt = choices[idx];
+                    string abilityId = opt.AbilityId;
+                    bool isQueued = !string.IsNullOrEmpty(slotPendingId) && slotPendingId == abilityId;
+                    bool isActive = !isQueued && slotActiveDef != null && slotActiveDef.AbilityId == abilityId;
+
+                    VisualElement card = new VisualElement();
+                    card.pickingMode = PickingMode.Position;
+                    card.AddToClassList("pause-option-card");
+                    if (cIdx == 2) card.AddToClassList("pause-option-card--rowend");
+
+                    if (isQueued || isActive)
+                    {
+                        Color hiCol = isQueued ? Yellow : activeAccent;
+                        card.style.backgroundColor = new Color(0.110f, 0.086f, 0.102f, 0.98f);
+                        card.style.borderTopWidth = 2;
+                        card.style.borderRightWidth = 2;
+                        card.style.borderBottomWidth = 2;
+                        card.style.borderLeftWidth = 5;
+                        card.style.borderTopColor = hiCol;
+                        card.style.borderRightColor = hiCol;
+                        card.style.borderBottomColor = hiCol;
+                        card.style.borderLeftColor = hiCol;
+                    }
+
+                    VisualElement top = new VisualElement();
+                    top.pickingMode = PickingMode.Ignore;
+                    top.AddToClassList("ability-card-top");
+
+                    Label badge = new Label(isQueued ? "NEXT LIFE" : (isActive ? "ACTIVE" : GetPrimaryKeyStat(opt)));
+                    badge.pickingMode = PickingMode.Ignore;
+                    if (isQueued || isActive)
+                    {
+                        badge.AddToClassList("ability-equipped-tag");
+                        badge.style.backgroundColor = isQueued ? Yellow : activeAccent;
+                    }
+                    else
+                    {
+                        badge.AddToClassList("type-micro-bold");
+                        badge.style.color = Muted;
+                    }
+                    top.Add(badge);
+
+                    VisualElement body = new VisualElement();
+                    body.pickingMode = PickingMode.Ignore;
+                    body.AddToClassList("ability-card-body");
+
+                    AbilityGlyphElement optGlyph = new AbilityGlyphElement();
+                    optGlyph.style.width = 24;
+                    optGlyph.style.height = 24;
+                    optGlyph.style.marginRight = 8;
+                    optGlyph.SetGlyph(abilityId, activeAccent);
+
+                    Label nameLbl = new Label(opt.DisplayName);
+                    nameLbl.pickingMode = PickingMode.Ignore;
+                    nameLbl.AddToClassList("type-body");
+
+                    body.Add(optGlyph);
+                    body.Add(nameLbl);
+                    card.Add(top);
+                    card.Add(body);
+
+                    AbilityDefinitionSO capturedOpt = opt;
+                    AbilitySlotType capturedSlot = _pauseActiveSlot;
+                    Color capturedAccent = activeAccent;
+
+                    card.RegisterCallback<PointerEnterEvent>(_ =>
+                    {
+                        InspectPauseAbility(capturedSlot, capturedOpt, capturedAccent);
+                        OnUiSoundCue?.Invoke("hover");
+                    });
+                    card.RegisterCallback<ClickEvent>(_ =>
+                    {
+                        InspectPauseAbility(capturedSlot, capturedOpt, capturedAccent);
+                        if (_cachedLoadout != null)
+                        {
+                            SelectPreJoinAbility(capturedSlot, abilityId);
+                            _cachedLoadout.QueueNextRespawnAbilityServerRpc((byte)capturedSlot, abilityId);
+                            FlashCard(card);
+                            OnUiSoundCue?.Invoke("select");
+                            _lastPauseDeckHash = string.Empty;
+                        }
+                    });
+
+                    rowEl.Add(card);
+                    _pauseCards.Add(new PauseOptRef { Slot = capturedSlot, AbilityId = abilityId, Card = card, Badge = badge });
+                }
+
+                _pauseOptionsGrid.Add(rowEl);
+            }
+
+            // Right-column queued next-respawn deck
+            if (_pauseQueuedDeckCol != null)
+            {
+                _pauseQueuedDeckCol.Clear();
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    AbilitySlotType slot = slots[i];
+                    AbilityDefinitionSO activeDef = _cachedLoadout != null ? _cachedLoadout.GetSlotDefinition((int)slot) : null;
+                    string pendingId = _cachedLoadout != null ? _cachedLoadout.GetPendingRespawnAbilityId((int)slot) : string.Empty;
+                    bool hasSwap = !string.IsNullOrEmpty(pendingId) && (activeDef == null || pendingId != activeDef.AbilityId);
+                    string labelName = hasSwap
+                        ? $"{ResolveAbilityName(pendingId, pendingId)} (NEXT)"
+                        : (activeDef != null ? activeDef.DisplayName : ResolveFallbackSlotName(slot));
+
+                    VisualElement r = new VisualElement();
+                    r.style.flexDirection = FlexDirection.Row;
+                    r.style.justifyContent = Justify.SpaceBetween;
+                    r.style.alignItems = Align.Center;
+                    r.style.marginBottom = i == slots.Length - 1 ? 0 : 6;
+                    r.style.paddingLeft = 8;
+                    r.style.borderLeftWidth = 3;
+                    r.style.borderLeftColor = SlotColor(slot);
+
+                    Label kl = new Label(SlotKey(slot));
+                    kl.AddToClassList("type-micro-bold");
+                    kl.style.color = SlotColor(slot);
+
+                    Label nl = new Label(labelName);
+                    nl.AddToClassList("type-body-sm");
+                    nl.style.color = hasSwap ? Yellow : White;
+
+                    r.Add(kl);
+                    r.Add(nl);
+                    _pauseQueuedDeckCol.Add(r);
+                }
+            }
+
+            if (slotActiveDef != null)
+                InspectPauseAbility(_pauseActiveSlot, slotActiveDef, activeAccent);
+            else if (choices.Count > 0)
+                InspectPauseAbility(_pauseActiveSlot, choices[0], activeAccent);
         }
 
         private void RefreshPauseMenuState()
@@ -1580,44 +1873,20 @@ namespace AirCroft.UI
             if (_cachedLoadout == null)
                 return;
 
-            for (int s = 0; s < _pauseSlotStatusLabels.Count; s++)
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(128);
+            sb.Append((int)_pauseActiveSlot);
+            for (int s = 0; s < NetworkAbilityLoadout.SlotCount; s++)
             {
                 AbilityDefinitionSO activeDef = _cachedLoadout.GetSlotDefinition(s);
                 string pendingId = _cachedLoadout.GetPendingRespawnAbilityId(s);
-                string activeName = activeDef != null ? activeDef.DisplayName : "Empty";
-                string nextPart = !string.IsNullOrEmpty(pendingId)
-                    ? $"   ▸   NEXT RESPAWN: {ResolveAbilityName(pendingId, pendingId)}"
-                    : string.Empty;
-                _pauseSlotStatusLabels[s].text = $"NOW: {activeName}{nextPart}";
+                sb.Append('|').Append(activeDef != null ? activeDef.AbilityId : "").Append('>').Append(pendingId ?? "");
             }
 
-            for (int i = 0; i < _pauseCards.Count; i++)
+            string nextHash = sb.ToString();
+            if (nextHash != _lastPauseDeckHash)
             {
-                PauseOptRef opt = _pauseCards[i];
-                int slotIdx = (int)opt.Slot;
-                AbilityDefinitionSO activeDef = _cachedLoadout.GetSlotDefinition(slotIdx);
-                string pendingId = _cachedLoadout.GetPendingRespawnAbilityId(slotIdx);
-
-                bool isActive = activeDef != null && activeDef.AbilityId == opt.AbilityId;
-                bool isQueued = !string.IsNullOrEmpty(pendingId) && pendingId == opt.AbilityId;
-
-                opt.Card.EnableInClassList("pause-opt-card--queued", isQueued);
-                opt.Card.EnableInClassList("pause-opt-card--active", !isQueued && isActive);
-
-                if (isQueued)
-                {
-                    opt.Badge.text = "NEXT LIFE";
-                    opt.Badge.style.color = Yellow;
-                }
-                else if (isActive)
-                {
-                    opt.Badge.text = "ACTIVE";
-                    opt.Badge.style.color = Cyan;
-                }
-                else
-                {
-                    opt.Badge.text = string.Empty;
-                }
+                _lastPauseDeckHash = nextHash;
+                RebuildPauseSlotSelectorsAndGrid();
             }
 
             if (_pauseCancelSwapsBtn != null)
@@ -1633,6 +1902,8 @@ namespace AirCroft.UI
             _wasPauseMenuOpen = open;
             if (open)
             {
+                _lastPauseDeckHash = string.Empty;
+                RefreshPauseMenuState();
                 RefreshAudioMixerUi();
                 _pauseBackdrop.RemoveFromClassList("hidden");
                 _pauseBackdrop.schedule.Execute(() =>
@@ -1749,6 +2020,14 @@ namespace AirCroft.UI
                 return;
             _lastLeaderboardHash = hash;
 
+            if (_lbMetaLabel != null)
+            {
+                NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+                string activeArena = (lobby != null && lobby.IsSpawned) ? lobby.SelectedArenaScene : ConnectionUI.SelectedArenaSceneName;
+                int pCount = _leaderboardSort.Count;
+                _lbMetaLabel.text = $"{ConnectionUI.GetArenaDisplayName(activeArena)}  •  {pCount} PILOT{(pCount == 1 ? "" : "S")}";
+            }
+
             _leaderboardRows.Clear();
             for (int i = 0; i < _leaderboardSort.Count; i++)
             {
@@ -1761,18 +2040,38 @@ namespace AirCroft.UI
 
                 VisualElement row = new VisualElement();
                 row.pickingMode = PickingMode.Ignore;
-                row.AddToClassList("lb-row");
-                row.AddToClassList($"lb-row-delay-{Mathf.Min(i, 5)}");
-                if (ac.IsOwner)
-                    row.AddToClassList("lb-row--self");
+                row.AddToClassList("lb-row-v2");
+                if (i == 0) row.AddToClassList("lb-row-v2--rank1");
+                if (ac.IsOwner) row.AddToClassList("lb-row-v2--you");
 
-                Color c = ac.IsOwner ? Cyan : (isAlive ? new Color(0.902f, 0.965f, 1f, 1f) : Muted);
-                AddLbCell(row, $"{i + 1:00}", "lb-col-rank", c);
-                AddLbCell(row, ac.IsOwner ? $"{ac.PlayerName} (You)" : ac.PlayerName, "lb-col-pilot", c);
-                AddLbCell(row, kills.ToString(), "lb-col-num", c);
-                AddLbCell(row, deaths.ToString(), "lb-col-num", c);
-                AddLbCell(row, $"{kd:F2}", "lb-col-num", c);
-                AddLbCell(row, isAlive ? "FLYING" : "RESPAWN", "lb-col-status", isAlive ? Cyan : Crimson);
+                Label rankLbl = new Label($"#{i + 1:00}");
+                rankLbl.pickingMode = PickingMode.Ignore;
+                rankLbl.AddToClassList("type-label");
+                rankLbl.AddToClassList("lb-col-rank");
+                rankLbl.style.color = i == 0 ? Yellow : Muted;
+                row.Add(rankLbl);
+
+                VisualElement pilotCol = new VisualElement();
+                pilotCol.pickingMode = PickingMode.Ignore;
+                pilotCol.AddToClassList("lb-col-pilot");
+                Label pilotLbl = new Label(ac.PlayerName);
+                pilotLbl.pickingMode = PickingMode.Ignore;
+                pilotLbl.AddToClassList("type-body");
+                pilotLbl.style.color = isAlive ? White : Muted;
+                pilotCol.Add(pilotLbl);
+                if (ac.IsOwner)
+                {
+                    Label youBadge = new Label("YOU");
+                    youBadge.pickingMode = PickingMode.Ignore;
+                    youBadge.AddToClassList("lb-you-badge");
+                    pilotCol.Add(youBadge);
+                }
+                row.Add(pilotCol);
+
+                AddLbCell(row, kills.ToString(), "lb-col-num", isAlive ? White : Muted);
+                AddLbCell(row, deaths.ToString(), "lb-col-num", Muted);
+                AddLbCell(row, $"{kd:F2}", "lb-col-num", ac.IsOwner ? Cyan : White);
+                AddLbCell(row, isAlive ? "FLYING" : "RESPAWN", "lb-col-status", isAlive ? ReadyGreen : Crimson);
                 _leaderboardRows.Add(row);
             }
         }
@@ -1781,7 +2080,7 @@ namespace AirCroft.UI
         {
             Label l = new Label(text);
             l.pickingMode = PickingMode.Ignore;
-            l.AddToClassList("cp-micro-bold");
+            l.AddToClassList("type-body");
             l.AddToClassList(colClass);
             l.style.color = color;
             row.Add(l);
@@ -1867,17 +2166,16 @@ namespace AirCroft.UI
             bool spawnShield = _cachedHealth != null && _cachedHealth.IsSpawnProtected;
 
             if (_hullBar != null)
-                _hullBar.SetProgress(hpFrac, spawnShield ? Teal : Color.Lerp(Crimson, Cyan, hpFrac > 0.45f ? 0f : 0f));
+                _hullBar.SetProgress(hpFrac, spawnShield ? Teal : Crimson);
             if (_hullValueLabel != null)
                 _hullValueLabel.text = $"{Mathf.CeilToInt(hpCur)} / {Mathf.RoundToInt(hpMax)}{(spawnShield ? " [SHIELD]" : string.Empty)}";
+            if (_hudHullSubLabel != null)
+                _hudHullSubLabel.text = $"{AircraftCatalogSO.GetDisplayNameStatic(ConnectionUI.SelectedJetId)}  •  60HZ";
 
-            bool serverUp = _networkManager != null && _networkManager.IsServerStarted;
             int kills = _cachedHealth != null ? _cachedHealth.Kills : 0;
             int deaths = _cachedHealth != null ? _cachedHealth.Deaths : 0;
-            if (_hudStatusLine != null)
-                _hudStatusLine.text = $"{(serverUp ? "HOST" : "CLIENT")} // {local.PlayerName} // K:{kills} D:{deaths} // [ESC] MENU";
             if (_feedKdLabel != null)
-                _feedKdLabel.text = $"K:{kills}  D:{deaths}";
+                _feedKdLabel.text = $"K: {kills}   D: {deaths}";
 
             bool radarHacked = NetworkHackingDrone.IsAircraftHacked(local, out NetworkHackingDrone activeHacker);
             if (_hudLockLine != null)
@@ -1968,13 +2266,26 @@ namespace AirCroft.UI
                 }
                 string killer = string.IsNullOrEmpty(_cachedHealth.LastAttackerName) ? "ENEMY FIRE" : _cachedHealth.LastAttackerName.ToUpperInvariant();
                 if (_respawnKillerLabel != null) _respawnKillerLabel.text = $"TERMINATED BY: {killer}";
-                if (_respawnTimerLabel != null) _respawnTimerLabel.text = $"{_cachedHealth.RespawnRemainingSeconds:F1}s";
+                if (_respawnTimerLabel != null) _respawnTimerLabel.text = $"{_cachedHealth.RespawnRemainingSeconds:F1}S";
                 if (_respawnKillsLabel != null) _respawnKillsLabel.text = _cachedHealth.Kills.ToString();
                 if (_respawnDeathsLabel != null) _respawnDeathsLabel.text = _cachedHealth.Deaths.ToString();
                 if (_respawnBar != null)
                 {
                     float total = Mathf.Max(0.5f, _cachedOwner != null && _cachedOwner.Stats != null ? _cachedOwner.Stats.RespawnDelaySeconds : 3f);
                     _respawnBar.SetProgress(1f - Mathf.Clamp01(_cachedHealth.RespawnRemainingSeconds / total), Crimson);
+                }
+                if (_respawnDeckStrip != null && _cachedLoadout != null)
+                {
+                    string id0 = ResolveNextRespawnAbilityId(0);
+                    string id1 = ResolveNextRespawnAbilityId(1);
+                    string id2 = ResolveNextRespawnAbilityId(2);
+                    string id3 = ResolveNextRespawnAbilityId(3);
+                    string rHash = $"{id0}|{id1}|{id2}|{id3}";
+                    if (rHash != _lastRespawnDeckHash)
+                    {
+                        _lastRespawnDeckHash = rHash;
+                        PopulateDeckStrip(_respawnDeckStrip, id0, id1, id2, id3);
+                    }
                 }
             }
             else if (!_respawnModal.ClassListContains("hidden"))
@@ -2155,18 +2466,27 @@ namespace AirCroft.UI
                 if (slotUi.Root == null)
                     continue;
 
+                AbilitySlotType slotType = (AbilitySlotType)i;
+                bool isUltSlot = slotType == AbilitySlotType.Ultimate;
+                Color slotAccent = SlotColor(slotType);
+
                 AbilityDefinitionSO def = _cachedLoadout.GetSlotDefinition(i);
                 AbilitySlotNetState netState = _cachedLoadout.GetSlotNetState(i);
                 AbilityRuntimeBase runtime = _cachedLoadout.GetSlotRuntime(i);
                 slotUi.NameLabel.text = def != null ? def.DisplayName : "Empty";
 
-                string statusText = "READY";
+                string statusText = isUltSlot ? "0%" : "READY";
                 float barFill = 1f;
-                Color barColor = Cyan;
-                bool isActiveState = false;
+                Color barColor = slotAccent;
+                Color statusColor = ReadyGreen;
+                bool isUltReady = false;
                 bool isCooldownState = false;
                 bool isJammedState = false;
-                string footer = string.Empty;
+                float sweepPct = 0f;
+
+                string footerText = "STANDBY";
+                string footerStateClass = "hud-slot-footer-v2--idle";
+                Color footerColor = Muted;
 
                 if (def != null && runtime != null)
                 {
@@ -2181,13 +2501,14 @@ namespace AirCroft.UI
                             {
                                 statusText = $"OVERHEAT {cd:F1}s";
                                 barColor = Crimson;
+                                statusColor = Crimson;
                                 isJammedState = true;
                             }
                             else
                             {
                                 statusText = $"HEAT {Mathf.RoundToInt(barFill * 100f)}%";
-                                barColor = Color.Lerp(Cyan, Yellow, barFill);
-                                isActiveState = barFill > 0.05f;
+                                barColor = barFill > 0.72f ? Yellow : White;
+                                statusColor = barFill > 0.72f ? Yellow : White;
                             }
                             break;
 
@@ -2195,26 +2516,21 @@ namespace AirCroft.UI
                             float regen = _cachedLoadout.GetChargeRegenRemainingSeconds(i);
                             statusText = (netState.Charges < p.MaxCharges && regen > 0.05f)
                                 ? $"{netState.Charges}/{p.MaxCharges} (+{regen:F1}s)"
-                                : $"{netState.Charges}/{p.MaxCharges}";
+                                : $"{netState.Charges} / {p.MaxCharges} CHG";
                             barFill = p.MaxCharges > 0 ? netState.Charges / (float)p.MaxCharges : 0f;
-                            barColor = netState.Charges > 0 ? Yellow : Muted;
+                            barColor = netState.Charges > 0 ? slotAccent : Muted;
+                            statusColor = netState.Charges > 0 ? slotAccent : Muted;
                             isCooldownState = netState.Charges == 0;
+                            if (netState.Charges < p.MaxCharges) sweepPct = barFill * 100f;
                             break;
 
                         case AbilityResourceMode.UltimateCharge:
                             float ultPct = p.UltCost > 0f ? Mathf.Clamp01(netState.ResourceValue / p.UltCost) : 1f;
                             barFill = ultPct;
-                            if (ultPct >= 0.999f && cd <= 0.05f)
-                            {
-                                statusText = "ULT READY!";
-                                barColor = Yellow;
-                                isActiveState = true;
-                            }
-                            else
-                            {
-                                statusText = $"{Mathf.RoundToInt(ultPct * 100f)}% ULT";
-                                barColor = Cyan;
-                            }
+                            statusText = $"{Mathf.RoundToInt(ultPct * 100f)}%";
+                            barColor = Crimson;
+                            statusColor = Crimson;
+                            isUltReady = ultPct >= 0.999f && cd <= 0.05f;
                             break;
 
                         default:
@@ -2223,7 +2539,14 @@ namespace AirCroft.UI
                                 statusText = $"{cd:F1}s";
                                 barFill = p.CooldownSeconds > 0f ? 1f - Mathf.Clamp01(cd / p.CooldownSeconds) : 0f;
                                 barColor = Muted;
+                                statusColor = Muted;
                                 isCooldownState = true;
+                                sweepPct = barFill * 100f;
+                            }
+                            else
+                            {
+                                statusText = "READY";
+                                statusColor = ReadyGreen;
                             }
                             break;
                     }
@@ -2233,22 +2556,23 @@ namespace AirCroft.UI
                         statusText = $"REWIND {_cachedLoadout.TemporalAnchorRemainingSeconds:F1}s";
                         barFill = 1f;
                         barColor = Yellow;
-                        isActiveState = true;
+                        statusColor = Yellow;
                     }
                     if (def is InvisibilityAbilitySO && _cachedLoadout.IsStealthed)
                     {
                         statusText = $"CLOAK {_cachedLoadout.StealthRemainingSeconds:F1}s";
                         barFill = 1f;
                         barColor = Teal;
-                        isActiveState = true;
+                        statusColor = Teal;
                     }
                     if (_cachedLoadout.IsKamikazeActive)
                     {
-                        if (i == (int)AbilitySlotType.Ultimate)
+                        if (isUltSlot)
                         {
-                            statusText = $"DETONATE {_cachedLoadout.KamikazeRemainingSeconds:F1}s";
+                            statusText = $"DET {_cachedLoadout.KamikazeRemainingSeconds:F1}s";
                             barFill = 1f;
                             barColor = Crimson;
+                            statusColor = Crimson;
                             isJammedState = true;
                         }
                         else
@@ -2256,6 +2580,7 @@ namespace AirCroft.UI
                             statusText = "LOCKED";
                             barFill = 1f;
                             barColor = Muted;
+                            statusColor = Muted;
                             isCooldownState = true;
                         }
                     }
@@ -2264,55 +2589,95 @@ namespace AirCroft.UI
                         statusText = "JAMMED";
                         barFill = 1f;
                         barColor = Crimson;
+                        statusColor = Crimson;
                         isJammedState = true;
                     }
 
+                    // Per-slot target-lock range & next-life telemetry footer
                     string pendingId = _cachedLoadout.GetPendingRespawnAbilityId(i);
                     bool hasPending = !string.IsNullOrEmpty(pendingId) && pendingId != def.AbilityId;
-                    bool showRange = hasLocked && def.UsesTargetRange && p.Range > 0f && !(def.RequiresRadarLock && radarJammed);
-                    bool slotInRange = false;
-                    bool slotOffBore = false;
+                    bool usesRange = def.UsesTargetRange && p.Range > 0f;
+
                     if (hasPending)
                     {
-                        footer = $"NEXT LIFE: {ConnectionUI.GetShortAbilityLabel(ResolveAbilityName(pendingId, pendingId))}";
+                        footerText = $"NEXT LIFE: {ConnectionUI.GetShortAbilityLabel(ResolveAbilityName(pendingId, pendingId)).ToUpperInvariant()}";
+                        footerStateClass = "hud-slot-footer-v2--pending";
+                        footerColor = Cyan;
                     }
-                    else if (showRange)
+                    else if (def.RequiresRadarLock && radarJammed)
+                    {
+                        footerText = "RADAR JAMMED";
+                        footerStateClass = "hud-slot-footer-v2--out";
+                        footerColor = Crimson;
+                    }
+                    else if (hasLocked && usesRange)
                     {
                         bool distOk = lockedDist <= p.Range;
                         bool coneOk = IsTargetInWeaponCone(local, lockedTransform.position, def);
-                        slotInRange = distOk && coneOk;
-                        slotOffBore = distOk && !coneOk;
-                        if (slotInRange)
-                            footer = $"[IN RANGE] {Mathf.RoundToInt(lockedDist)}M";
-                        else if (slotOffBore)
-                            footer = "[ALIGN NOSE]";
+                        if (distOk && coneOk)
+                        {
+                            footerText = $"IN RANGE  •  {Mathf.RoundToInt(lockedDist)}M";
+                            footerStateClass = "hud-slot-footer-v2--ready";
+                            footerColor = ReadyGreen;
+                        }
+                        else if (distOk && !coneOk)
+                        {
+                            footerText = $"ALIGN NOSE  •  {Mathf.RoundToInt(lockedDist)}M";
+                            footerStateClass = "hud-slot-footer-v2--warn";
+                            footerColor = Yellow;
+                        }
                         else
-                            footer = $"[OUT > {Mathf.RoundToInt(p.Range)}M]";
+                        {
+                            footerText = $"OUT > {Mathf.RoundToInt(p.Range)}M";
+                            footerStateClass = "hud-slot-footer-v2--out";
+                            footerColor = Crimson;
+                        }
                     }
-
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--ready", !hasPending && showRange && slotInRange);
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--warn", !hasPending && showRange && slotOffBore);
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--out", !hasPending && showRange && !slotInRange && !slotOffBore);
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--pending", hasPending);
-                }
-                else
-                {
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--ready", false);
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--warn", false);
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--out", false);
-                    slotUi.FooterLabel.EnableInClassList("hud-slot-footer--pending", false);
+                    else if (def.RequiresRadarLock)
+                    {
+                        footerText = "NO LOCK  [MMB]";
+                        footerStateClass = "hud-slot-footer-v2--idle";
+                        footerColor = Muted;
+                    }
+                    else if (usesRange)
+                    {
+                        footerText = $"MAX RNG {Mathf.RoundToInt(p.Range)}M";
+                        footerStateClass = "hud-slot-footer-v2--idle";
+                        footerColor = Muted;
+                    }
+                    else
+                    {
+                        footerText = "SELF / UTILITY";
+                        footerStateClass = "hud-slot-footer-v2--idle";
+                        footerColor = Muted;
+                    }
                 }
 
                 slotUi.StatusLabel.text = statusText;
-                slotUi.StatusLabel.style.color = barColor;
-                slotUi.Glyph?.SetGlyph(def != null ? def.AbilityId : string.Empty, barColor);
-                slotUi.FooterLabel.text = footer;
-                slotUi.FooterLabel.EnableInClassList("hidden", string.IsNullOrEmpty(footer));
+                slotUi.StatusLabel.style.color = statusColor;
+                slotUi.UltReadyPill?.EnableInClassList("hidden", !isUltReady);
+                slotUi.Glyph?.SetGlyph(def != null ? def.AbilityId : string.Empty, isJammedState ? Crimson : slotAccent);
                 slotUi.Bar.SetProgress(barFill, barColor);
+                if (slotUi.CooldownSweep != null)
+                    slotUi.CooldownSweep.style.width = Length.Percent(sweepPct);
 
-                slotUi.Root.EnableInClassList("hud-slot-card--jammed", isJammedState);
-                slotUi.Root.EnableInClassList("hud-slot-card--active", !isJammedState && isActiveState);
-                slotUi.Root.EnableInClassList("hud-slot-card--cooldown", !isJammedState && !isActiveState && isCooldownState);
+                if (slotUi.FooterContainer != null)
+                {
+                    slotUi.FooterContainer.EnableInClassList("hud-slot-footer-v2--ready", footerStateClass == "hud-slot-footer-v2--ready");
+                    slotUi.FooterContainer.EnableInClassList("hud-slot-footer-v2--warn", footerStateClass == "hud-slot-footer-v2--warn");
+                    slotUi.FooterContainer.EnableInClassList("hud-slot-footer-v2--out", footerStateClass == "hud-slot-footer-v2--out");
+                    slotUi.FooterContainer.EnableInClassList("hud-slot-footer-v2--pending", footerStateClass == "hud-slot-footer-v2--pending");
+                    slotUi.FooterContainer.EnableInClassList("hud-slot-footer-v2--idle", footerStateClass == "hud-slot-footer-v2--idle");
+                }
+                if (slotUi.FooterLabel != null)
+                {
+                    slotUi.FooterLabel.text = footerText;
+                    slotUi.FooterLabel.style.color = footerColor;
+                }
+
+                slotUi.Root.EnableInClassList("hud-slot-v2--ult-ready", isUltSlot && isUltReady);
+                slotUi.Root.EnableInClassList("hud-slot-v2--jammed", isJammedState);
+                slotUi.Root.EnableInClassList("hud-slot-v2--cooldown", !isJammedState && isCooldownState);
             }
         }
 
@@ -2961,16 +3326,13 @@ namespace AirCroft.UI
             if (def == null)
                 return;
 
-            glyph?.SetGlyph(def.AbilityId, accent);
+            Color slotCol = SlotColor(slot);
+            glyph?.SetGlyph(def.AbilityId, slotCol);
 
             if (slotTag != null)
             {
-                string keyTag = slot == AbilitySlotType.SecondaryFire ? "RMB // SECONDARY"
-                    : slot == AbilitySlotType.Tactical ? "SPACE // TACTICAL"
-                    : slot == AbilitySlotType.Ultimate ? "E // ULTIMATE"
-                    : "LMB // BASIC";
-                slotTag.text = $"SYSTEM TELEMETRY // {keyTag}";
-                slotTag.style.color = accent;
+                slotTag.text = $"{SlotKey(slot)} // {SlotName(slot)}";
+                slotTag.style.color = slotCol;
             }
 
             if (nameLabel != null)
@@ -2979,17 +3341,36 @@ namespace AirCroft.UI
             if (statsRow != null)
             {
                 statsRow.Clear();
-                def.FillTelemetryChips(_telemetryChipBuffer);
-                for (int i = 0; i < _telemetryChipBuffer.Count; i++)
+                AbilityRuntimeParams p = def.BaseParams;
+                List<AbilityDefinitionSO> peers = GetChoicesForSlot(slot);
+
+                float maxDmg = 1f, maxRng = 1f, maxCd = 1f;
+                for (int i = 0; i < peers.Count; i++)
                 {
-                    Label chip = new Label(_telemetryChipBuffer[i]);
-                    chip.AddToClassList("inspector-stat-chip");
-                    if (i == 0)
-                        chip.AddToClassList("inspector-stat-chip--primary");
-                    else
-                        chip.style.borderLeftColor = accent;
-                    statsRow.Add(chip);
+                    maxDmg = Mathf.Max(maxDmg, peers[i].BaseParams.Damage);
+                    maxRng = Mathf.Max(maxRng, peers[i].BaseParams.Range);
+                    float peerCd = peers[i].ResourceMode == AbilityResourceMode.Charges
+                        ? peers[i].BaseParams.ChargeRegenSeconds
+                        : Mathf.Max(peers[i].BaseParams.CooldownSeconds, peers[i].BaseParams.DurationSeconds);
+                    maxCd = Mathf.Max(maxCd, peerCd);
                 }
+
+                float dmgFrac = p.Damage > 0.1f ? Mathf.Clamp01(p.Damage / maxDmg) : (p.DurationSeconds > 0.1f ? Mathf.Clamp01(p.DurationSeconds / 10f) : 0.45f);
+                string dmgLabel = p.Damage > 0.1f ? "POWER" : "EFFECT";
+                string dmgVal = p.Damage > 0.1f ? $"{Mathf.RoundToInt(p.Damage)} DMG" : (p.DurationSeconds > 0.1f ? $"{p.DurationSeconds:0.#}S DUR" : "UTILITY");
+
+                float rngFrac = p.Range > 1f ? Mathf.Clamp01(p.Range / Mathf.Max(maxRng, 500f)) : 0.35f;
+                string rngVal = p.Range > 1f ? $"{Mathf.RoundToInt(p.Range)}M" : "SELF";
+
+                float cdSec = def.ResourceMode == AbilityResourceMode.Charges ? p.ChargeRegenSeconds : p.CooldownSeconds;
+                float cdFrac = def.ResourceMode == AbilityResourceMode.UltimateCharge ? 1f : Mathf.Clamp01(1f - (cdSec / Mathf.Max(maxCd + 2f, 12f)));
+                string cdVal = def.ResourceMode == AbilityResourceMode.UltimateCharge ? "100% ULT"
+                    : def.ResourceMode == AbilityResourceMode.Charges ? $"{p.MaxCharges}X / {p.ChargeRegenSeconds:0.#}S"
+                    : $"{cdSec:0.#}S CD";
+
+                AddComparisonBar(statsRow, dmgLabel, dmgFrac, dmgVal, slotCol, false);
+                AddComparisonBar(statsRow, "RANGE", rngFrac, rngVal, slotCol, false);
+                AddComparisonBar(statsRow, "CYCLE", cdFrac, cdVal, slotCol, true);
             }
 
             if (descLabel != null)
@@ -3001,6 +3382,156 @@ namespace AirCroft.UI
                         : "Modular Cyberdeck flight combat system. Armed immediately on launch.");
                 descLabel.text = desc;
             }
+        }
+
+        private void AddComparisonBar(VisualElement parent, string label, float frac, string valText, Color accent, bool isLast)
+        {
+            VisualElement row = new VisualElement();
+            row.AddToClassList("stat-bar-row");
+            if (isLast) row.AddToClassList("stat-bar-row--last");
+
+            Label lbl = new Label(label);
+            lbl.AddToClassList("stat-bar-label");
+
+            SlantedBarElement bar = new SlantedBarElement
+            {
+                SegmentCount = 12,
+                FillFraction = Mathf.Clamp(frac, 0.12f, 1f),
+                ActiveColor = accent,
+                InactiveColor = BarTrackDark,
+                SkewPixels = 3f,
+                GapPixels = 2.5f
+            };
+            bar.AddToClassList("stat-bar-track");
+
+            Label val = new Label(valText);
+            val.AddToClassList("stat-bar-val");
+
+            row.Add(lbl);
+            row.Add(bar);
+            row.Add(val);
+            parent.Add(row);
+        }
+
+        private void PopulateDeckStrip(VisualElement container, string basicId, string secId, string tacId, string ultId)
+        {
+            if (container == null) return;
+            container.Clear();
+
+            AbilitySlotType[] slots = { AbilitySlotType.BasicFire, AbilitySlotType.SecondaryFire, AbilitySlotType.Tactical, AbilitySlotType.Ultimate };
+            string[] ids = { basicId, secId, tacId, ultId };
+            string[] deckClasses = { "deck-chip-v2--basic", "deck-chip-v2--secondary", "deck-chip-v2--tactical", "deck-chip-v2--ultimate" };
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                AbilitySlotType slot = slots[i];
+                Color accent = SlotColor(slot);
+                string abilityId = ids[i];
+                string displayName = ResolveAbilityName(abilityId, ResolveFallbackSlotName(slot));
+
+                VisualElement chip = new VisualElement();
+                chip.pickingMode = PickingMode.Ignore;
+                chip.AddToClassList("deck-chip-v2");
+                chip.AddToClassList(deckClasses[i]);
+                if (i == slots.Length - 1) chip.AddToClassList("deck-chip-v2--last");
+
+                VisualElement gWrap = new VisualElement();
+                gWrap.pickingMode = PickingMode.Ignore;
+                gWrap.AddToClassList("deck-chip-glyph");
+                AbilityGlyphElement glyph = new AbilityGlyphElement();
+                glyph.SetGlyph(string.IsNullOrEmpty(abilityId) ? "proto_autocannon" : abilityId, accent);
+                glyph.style.width = 20;
+                glyph.style.height = 20;
+                gWrap.Add(glyph);
+
+                VisualElement txt = new VisualElement();
+                txt.pickingMode = PickingMode.Ignore;
+                txt.AddToClassList("deck-chip-text");
+
+                Label k = new Label(SlotKey(slot));
+                k.pickingMode = PickingMode.Ignore;
+                k.AddToClassList("deck-chip-key");
+                k.style.color = accent;
+
+                Label n = new Label(displayName);
+                n.pickingMode = PickingMode.Ignore;
+                n.AddToClassList("deck-chip-name");
+
+                txt.Add(k);
+                txt.Add(n);
+                chip.Add(gWrap);
+                chip.Add(txt);
+                container.Add(chip);
+            }
+        }
+
+        private string ResolveNextRespawnAbilityId(int slotIndex)
+        {
+            if (_cachedLoadout == null) return string.Empty;
+            string pending = _cachedLoadout.GetPendingRespawnAbilityId(slotIndex);
+            if (!string.IsNullOrEmpty(pending)) return pending;
+            AbilityDefinitionSO def = _cachedLoadout.GetSlotDefinition(slotIndex);
+            return def != null ? def.AbilityId : string.Empty;
+        }
+
+        private string GetPrimaryKeyStat(AbilityDefinitionSO def)
+        {
+            if (def == null) return string.Empty;
+            _telemetryChipBuffer.Clear();
+            def.FillTelemetryChips(_telemetryChipBuffer);
+            return _telemetryChipBuffer.Count > 0 ? _telemetryChipBuffer[0] : string.Empty;
+        }
+
+        private List<AbilityDefinitionSO> GetChoicesForSlot(AbilitySlotType slot)
+        {
+            switch (slot)
+            {
+                case AbilitySlotType.BasicFire: return _basicChoices;
+                case AbilitySlotType.SecondaryFire: return _secondaryChoices;
+                case AbilitySlotType.Tactical: return _tacticalChoices;
+                case AbilitySlotType.Ultimate: return _ultimateChoices;
+                default: return _secondaryChoices;
+            }
+        }
+
+        private static Color SlotColor(AbilitySlotType slot)
+        {
+            switch (slot)
+            {
+                case AbilitySlotType.BasicFire: return White;
+                case AbilitySlotType.SecondaryFire: return Cyan;
+                case AbilitySlotType.Tactical: return Yellow;
+                case AbilitySlotType.Ultimate: return Crimson;
+                default: return Cyan;
+            }
+        }
+
+        private static string SlotKey(AbilitySlotType slot) =>
+            slot == AbilitySlotType.BasicFire ? "LMB"
+            : slot == AbilitySlotType.SecondaryFire ? "RMB"
+            : slot == AbilitySlotType.Tactical ? "SPC" : "E";
+
+        private static string SlotName(AbilitySlotType slot) =>
+            slot == AbilitySlotType.BasicFire ? "BASIC FIRE"
+            : slot == AbilitySlotType.SecondaryFire ? "SECONDARY FIRE"
+            : slot == AbilitySlotType.Tactical ? "TACTICAL THRUST" : "ULTIMATE SYSTEM";
+
+        private static string SlotShortTitle(AbilitySlotType slot) =>
+            slot == AbilitySlotType.BasicFire ? "BASIC"
+            : slot == AbilitySlotType.SecondaryFire ? "SECONDARY"
+            : slot == AbilitySlotType.Tactical ? "TACTICAL" : "ULTIMATE";
+
+        private static string ResolveFallbackSlotName(AbilitySlotType slot) =>
+            slot == AbilitySlotType.BasicFire ? "Autocannon"
+            : slot == AbilitySlotType.SecondaryFire ? "Secondary"
+            : slot == AbilitySlotType.Tactical ? "Tactical" : "Ultimate";
+
+        private static string TrimSentence(string s, int maxLen)
+        {
+            if (string.IsNullOrWhiteSpace(s) || s.Length <= maxLen) return s ?? string.Empty;
+            int cut = s.LastIndexOf(' ', maxLen);
+            if (cut < 24) cut = maxLen;
+            return s.Substring(0, cut).TrimEnd(',', '.', ' ') + ".";
         }
 
         private void UpdateKiroshiParallaxAndFx(NetworkAircraft local, float hpCur, float hpFrac, bool isDead, bool radarHacked)
