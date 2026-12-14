@@ -9,6 +9,7 @@ Cyberpunk multiplayer aerial combat over **Victoria Bay**, built with **Unity 6 
 - **19 Modular Cyberdeck Abilities:** 4-slot loadout (`Basic [LMB]`, `Secondary [RMB]`, `Tactical [Space]`, `Ultimate [E]`) with live Hangar & Pause Menu telemetry stat bars and respawn-queued mid-match swapping.
 - **3 Victoria Bay Arenas:** Host-selectable **Neon Night**, **Coastal Noon Day**, and **Golden Hour Sunset** synced across all connected clients via FishNet global scene loading, complete with full skyscraper/bridge/terrain collision physics and smart homing missile obstacle avoidance.
 - **Kiroshi Cyberpunk UI & Visor:** High-visibility enemy diamonds with dark contrast halos, off-screen directional chevrons, weapon-in-range gauges, kill confirmations, Hold `TAB` leaderboard, and an `ESC` Pause Menu with a 5-channel persistent Audio Mixer.
+- **Full Gamepad & Hot-Switch Input:** Seamless `Keyboard/Mouse ↔ Xbox/PlayStation Gamepad` support with Combat Triggers layout, dynamic HUD button prompts, virtual Kiroshi menu cursor, persisted Invert Pitch Y & dual-motor rumble haptics.
 - **Procedural Cyberpunk Audio:** 37 synthesized weapons, ability, RWR radar, and 4-layer dynamic jet/Doppler flyby sounds generated in-engine with zero external audio asset dependencies.
 
 ---
@@ -21,19 +22,19 @@ Cyberpunk multiplayer aerial combat over **Victoria Bay**, built with **Unity 6 
 ---
 
 ## Controls
-| Input | Action |
-|---|---|
-| **Mouse** | Steer aircraft toward cursor |
-| **`W` / `S`** | Throttle up / down |
-| **`A` / `D`** | Roll left / right |
-| **`LMB` / `RMB`** | Basic Fire / Secondary Fire (hold & release for `360 Rail Gun`) |
-| **`Space` / `E`** | Tactical Ability / Ultimate (`100%` charge) |
-| **`MMB`** | Target lock / unlock |
-| **Hold `C`** | 360° Free-Look camera (`MMB` locks while looking around) |
-| **Scroll Wheel** | Camera zoom |
-| **Hold `Tab`** | Scoreboard |
-| **`T` / `Enter`** | Match Chat |
-| **`Esc`** | Pause Menu (queue respawn loadout swaps, Audio Mixer, Return to Hangar, Quit) |
+| Action | Keyboard + Mouse | Gamepad (Combat Triggers) |
+|---|---|---|
+| **Steer (Pitch & Yaw)** | Mouse | Left Stick (Invert Y toggle in Pause Menu) |
+| **Throttle Up / Down** | `W` / `S` | `RB` / `LB` |
+| **Manual Roll** | `A` / `D` | Right Stick `X` |
+| **Basic / Secondary Fire** | `LMB` / `RMB` | `RT` / `LT` |
+| **Tactical / Ultimate** | `Space` / `E` | `A` / `X` |
+| **Target Lock** | `MMB` | `Y` |
+| **360° Free-Look** | Hold `C` | Hold `B` or `R3` + Right Stick |
+| **Camera Zoom** | Scroll Wheel | Right Stick `Y` |
+| **Scoreboard / Pause** | Hold `Tab` / `Esc` | Hold `View` / `Start` |
+| **Gamepad Menus** | — | Left Stick cursor, `A` select/drag, `Right Stick Y` scroll, `LB`/`RB` Pause tabs, `B` back |
+| **Match Chat** | `T` / `Enter` | Keyboard |
 
 ---
 

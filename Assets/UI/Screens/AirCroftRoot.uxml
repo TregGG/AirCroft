@@ -391,10 +391,13 @@
                         <ui:VisualElement style="border-top-width: 1px; border-top-color: #3A2830; margin-top: 14px; padding-top: 12px;">
                             <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
                                 <ui:Label text="FLIGHT CONTROLLER // GAMEPAD" class="type-h2" style="color: #5EF6FF;" />
-                                <ui:Button name="pause-invert-y-btn" text="INVERT PITCH Y: OFF" class="btn-v2 btn-v2--secondary" style="height: 34px;" />
+                                <ui:VisualElement style="flex-direction: row; align-items: center;">
+                                    <ui:Button name="pause-rumble-btn" text="RUMBLE: ON" class="btn-v2 btn-v2--primary" style="height: 34px; margin-right: 8px;" />
+                                    <ui:Button name="pause-invert-y-btn" text="INVERT PITCH Y: OFF" class="btn-v2 btn-v2--secondary" style="height: 34px;" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
                             <ui:Label name="pause-gamepad-status" text="GAMEPAD: NOT DETECTED (AUTO-SWITCHES ON INPUT)" class="type-micro-bold" style="color: #FCEE09; margin-bottom: 4px;" />
-                            <ui:Label text="L-STICK: STEER  •  R-STICK: ROLL / ZOOM / 360°  •  RT/LT: FIRE  •  RB/LB: THROTTLE  •  A: TAC  •  X: ULT  •  Y: LOCK  •  B/R3: FREE-LOOK" class="type-micro" style="color: #A8BAC8; white-space: normal;" />
+                            <ui:Label text="L-STICK: STEER / CURSOR  •  R-STICK: ROLL / ZOOM / 360° / SCROLL  •  RT/LT: FIRE  •  RB/LB: THROTTLE / TABS  •  A: TAC / SELECT  •  B/R3: FREE-LOOK / BACK  •  X: ULT  •  Y: LOCK" class="type-micro" style="color: #A8BAC8; white-space: normal;" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -411,6 +414,12 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Virtual Kiroshi Gamepad Cursor (visible only in menus when controller is active) -->
+        <ui:VisualElement name="gamepad-cursor" class="gamepad-cursor hidden" picking-mode="Ignore">
+            <ui:VisualElement class="gamepad-cursor-ring" picking-mode="Ignore" />
+            <ui:VisualElement class="gamepad-cursor-dot" picking-mode="Ignore" />
         </ui:VisualElement>
 
     </ui:VisualElement>

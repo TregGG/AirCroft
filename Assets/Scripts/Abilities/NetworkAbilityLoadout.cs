@@ -729,6 +729,8 @@ namespace AirCroft.Abilities
         {
             if (slotIndex >= SlotCount) return;
             _runtimes[slotIndex]?.ExecuteClientEffects(origin, direction);
+            if (IsOwner)
+                AirCroftGamepadHaptics.PulseForSlot(slotIndex, _activeDefinitions[slotIndex]?.AbilityId);
         }
 
         [ObserversRpc]

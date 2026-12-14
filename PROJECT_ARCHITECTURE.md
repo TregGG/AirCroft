@@ -9,6 +9,7 @@
 | Feature / System | Primary File(s) | Key Entry Points / Assets |
 |---|---|---|
 | **Flight physics & 2 km altitude ceiling** | `Assets/Scripts/Aircraft/AircraftFlightMath.cs`, `Assets/Scripts/Aircraft/AircraftStatsSO.cs` | `AircraftFlightMath.Step(...)`, `MaxAltitude = 2000`, `Assets/Settings/DefaultAircraftStats.asset` |
+| **Controller / Gamepad input & hot-switching** | `Assets/Scripts/Aircraft/AirCroftInput.cs`, `Assets/Scripts/Aircraft/AirCroftGamepadHaptics.cs` | `AirCroftInput.Poll()`, radial deadzones, `InvertPitchY`, dual-motor `AirCroftGamepadHaptics` (`RumbleEnabled`), virtual menu cursor |
 | **FishNet aircraft prediction, input & modifiers** | `Assets/Scripts/Aircraft/NetworkAircraft.cs`, `Assets/Scripts/Aircraft/FlightModifier.cs` | `PerformReplicate`, `CreateReconcile`, `ServerTeleport`, `BeginCobraTurnServer`, `IsEmpShocked` |
 | **Chase camera, scroll zoom & Hold `C` 360° Free-Look** | `Assets/Scripts/Aircraft/AircraftChaseCamera.cs`, `Assets/Scripts/Abilities/NetworkAbilityLoadout.cs` | `IsFreeAiming`, `FreeAimDirection`, `_manualFreeLookHeld` (`[C]` key) |
 | **Building / ground / water crash collisions** | `Assets/Scripts/Aircraft/NetworkAircraft.cs`, `Assets/Scripts/Combat/AirCroftLayers.cs`, `Assets/Editor/AirCroftMegacityBuilder.cs` | `EnvironmentCollisionRadius = 2.6f`, `AirCroftLayers.EnvironmentMask` (Layer 6), `SubdivideLargeTriangles` |
@@ -93,9 +94,11 @@
 
 ## 4. Complete Runtime Codebase Map (`Assets/Scripts/`)
 
-### A. Aircraft & Camera (`Assets/Scripts/Aircraft/` — 7 Scripts)
+### A. Aircraft & Camera (`Assets/Scripts/Aircraft/` — 9 Scripts)
 | Script | Responsibility |
 |---|---|
+| `AirCroftInput.cs` | Centralized Mouse/Keyboard ↔ Xbox/PlayStation Gamepad input layer: radial stick deadzones (`0.14`), curved analog steering, `0.25` trigger edge detection, persisted `InvertPitchY`, and dynamic HUD prompt labels (`RT`/`LT`/`A`/`X`/`Y`/`B/R3`). |
+| `AirCroftGamepadHaptics.cs` | Decoupled dual-motor controller rumble manager (weapon/ability bursts, hull impact, EMP buzz, kill confirm, death blast, UI clicks) with persisted `Enabled` toggle and automatic motor safety stop on focus loss/quit/pause. |
 | `NetworkAircraft.cs` | Server-authoritative FishNet prediction (`[Replicate]` / `[Reconcile]`), deadzone/curved cursor steering, `SyncList<FlightModifier>`, `ServerTeleport(...)` (with `hasSpeedOverride` guard), `BeginCobraTurnServer(...)` (restores pre-Cobra speed on exit), `IsEmpShocked`, environment sphere-cast crash detection (`EnvironmentCollisionRadius = 2.6f`), stealth/Kamikaze material swaps, `LocalPlayer` & `ActiveAircraft` registries. |
 | `AircraftFlightMath.cs` | Pure deterministic flight physics (`Step(...)`): airspeed/throttle, turn-induced drag, auto-bank vs manual `A`/`D` roll, soft nose-leveling near `MaxAltitude` (`2000 m`), and hard 2 km operational ceiling clamp. Zero FishNet/UI dependencies. |
 | `AircraftStatsSO.cs` | `ScriptableObject` holding flight speeds, turn/roll inertia, altitude limits (`MinAltitude`, `MaxAltitude`, `EnforceMinAltitudeFloor`), combat HP/respawn tuning, and camera FOV/offset tuning. |
@@ -264,19 +267,20 @@ All **19 abilities** registered in `Assets/Settings/Abilities/AbilityRegistry.as
 
 ## 9. Player Controls Reference
 
-| Input | Action |
-|---|---|
-| **Mouse** | Pitch & yaw aircraft nose toward cursor |
-| **`W` / `S`** | Throttle up / down |
-| **`A` / `D`** | Manual barrel roll left / right |
-| **`LMB`** | Basic Fire (Autocannon) |
-| **`RMB`** | Secondary Fire (Hold & release for `360 Rail Gun`) |
-| **`Space`** | Tactical Ability (Afterburner / Cobra / Phase Blink / Temporal Rewind / Spatial Switch / Holo-Clone) |
-| **`E`** | Ultimate Ability (when `100%` charged) |
-| **`MMB` (Middle Click)** | Lock / unlock hostile target under cursor (works during Hold `C` Free-Look too) |
-| **Hold `C`** | War Thunder-style 360° Free-Look camera without steering aircraft |
-| **Mouse Wheel** | Smooth camera zoom in / out |
-| **Hold `Tab`** | Live scoreboard / K-D Leaderboard |
-| **`T` / `Enter`** | Open / send Match Chat |
-| **`Esc`** | Pause Menu (queue next-respawn Cyberdeck swaps, 5-channel Audio Mixer, Return to Hangar, Disconnect, Quit) |
-| **`Alt + Enter`** | Toggle Fullscreen / Windowed mode (standalone build) |
+| Action | Keyboard + Mouse | Gamepad (Combat Triggers) |
+|---|---|---|
+| **Pitch & Yaw Steer** | Mouse cursor | Left Stick (Normal default; Invert Y toggle in Pause Menu) |
+| **Throttle Up / Down** | `W` / `S` | `RB` / `LB` |
+| **Manual Barrel Roll** | `A` / `D` | Right Stick `X` |
+| **Basic Fire (Autocannon)** | `LMB` | `RT` |
+| **Secondary Fire** | `RMB` (Hold & release for `360 Rail Gun`) | `LT` (Hold & release for `360 Rail Gun`) |
+| **Tactical Ability** | `Space` | `A` (Cross / South) |
+| **Ultimate Ability (`100%`)** | `E` | `X` (Square / West) |
+| **Target Lock / Switch** | `MMB` (Middle Click) | `Y` (Triangle / North) |
+| **360° Free-Look Camera** | Hold `C` + Mouse | Hold `B` or `R3` + Right Stick |
+| **Camera Zoom** | Mouse Wheel | Right Stick `Y` (during normal flight) |
+| **Scoreboard / Leaderboard** | Hold `Tab` | Hold `Select` / `View` |
+| **Pause Menu / Resume** | `Esc` | `Start` / `Menu` (`B` closes Pause) |
+| **Menu Navigation (Gamepad)** | Mouse click & scroll | Left Stick virtual cursor (`A` click/drag slider, `Right Stick Y` scroll, `D-Pad` slider nudge, `LB`/`RB` Pause tabs, `B` back) |
+| **Match Chat** | `T` / `Enter` | Keyboard |
+| **Toggle Fullscreen** | `Alt + Enter` | `Alt + Enter` |

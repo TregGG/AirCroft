@@ -1527,3 +1527,49 @@
 .unity-scroller__high-button {
     display: none;
 }
+
+/* Virtual Kiroshi Gamepad Menu Cursor & Hover Highlight */
+.gamepad-cursor {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    margin-top: -14px;
+    justify-content: center;
+    align-items: center;
+}
+
+.gamepad-cursor-ring {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    border-width: 2px;
+    border-color: var(--accent-yellow);
+    background-color: rgba(94, 246, 255, 0.14);
+    rotate: 45deg;
+}
+
+.gamepad-cursor--hover .gamepad-cursor-ring {
+    border-color: var(--accent-cyan);
+    background-color: rgba(252, 238, 9, 0.24);
+    scale: 1.18 1.18;
+}
+
+.gamepad-cursor-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-cyan);
+    border-width: 1px;
+    border-color: #09060A;
+    border-radius: 3px;
+}
+
+.gp-hover {
+    border-color: var(--accent-yellow);
+    border-top-color: var(--accent-yellow);
+    border-bottom-color: var(--accent-yellow);
+    border-left-color: var(--accent-yellow);
+    border-right-color: var(--accent-yellow);
+}

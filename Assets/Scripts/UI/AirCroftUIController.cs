@@ -186,8 +186,15 @@ namespace AirCroft.UI
         private Button _pauseDisconnectBtn;
         private Button _pauseQuitBtn;
         private Button _pauseAudioMuteBtn;
+        private Button _pauseRumbleBtn;
         private Button _pauseInvertYBtn;
         private Label _pauseGamepadStatus;
+        private VisualElement _gamepadCursor;
+        private Vector2 _gamepadCursorPos;
+        private bool _gamepadCursorInit;
+        private VisualElement _gamepadHoveredEl;
+        private bool _wasDeadForHaptics;
+        private bool _wasEmpForHaptics;
         private Slider _pauseVolMaster;
         private Slider _pauseVolSfx;
         private Slider _pauseVolEngines;
@@ -514,8 +521,10 @@ namespace AirCroft.UI
             _pauseQuitBtn = _root.Q<Button>("pause-quit-btn");
 
             _pauseAudioMuteBtn = _root.Q<Button>("pause-audio-mute-btn");
+            _pauseRumbleBtn = _root.Q<Button>("pause-rumble-btn");
             _pauseInvertYBtn = _root.Q<Button>("pause-invert-y-btn");
             _pauseGamepadStatus = _root.Q<Label>("pause-gamepad-status");
+            _gamepadCursor = _root.Q<VisualElement>("gamepad-cursor");
             _pauseVolMaster = _root.Q<Slider>("pause-vol-master");
             _pauseVolSfx = _root.Q<Slider>("pause-vol-sfx");
             _pauseVolEngines = _root.Q<Slider>("pause-vol-engines");
@@ -814,6 +823,7 @@ namespace AirCroft.UI
                 card.Add(stage);
 
                 string jetId = entry.JetId;
+                card.AddToClassList("gp-interactive");
                 card.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
                 card.RegisterCallback<ClickEvent>(_ =>
                 {
@@ -1042,6 +1052,18 @@ namespace AirCroft.UI
                 };
             }
 
+            if (_pauseRumbleBtn != null)
+            {
+                _pauseRumbleBtn.clicked += () =>
+                {
+                    AirCroftGamepadHaptics.Enabled = !AirCroftGamepadHaptics.Enabled;
+                    RefreshControllerSettingsUi();
+                    OnUiSoundCue?.Invoke("select");
+                    if (AirCroftGamepadHaptics.Enabled)
+                        AirCroftGamepadHaptics.Pulse(0.28f, 0.36f, 0.10f);
+                };
+            }
+
             if (_pauseInvertYBtn != null)
             {
                 _pauseInvertYBtn.clicked += () =>
@@ -1058,6 +1080,14 @@ namespace AirCroft.UI
 
         private void RefreshControllerSettingsUi()
         {
+            if (_pauseRumbleBtn != null)
+            {
+                bool on = AirCroftGamepadHaptics.Enabled;
+                _pauseRumbleBtn.text = on ? "RUMBLE: ON" : "RUMBLE: OFF";
+                _pauseRumbleBtn.EnableInClassList("btn-v2--primary", on);
+                _pauseRumbleBtn.EnableInClassList("btn-v2--secondary", !on);
+            }
+
             if (_pauseInvertYBtn != null)
             {
                 bool inv = AirCroftInput.InvertPitchY;
@@ -1244,8 +1274,203 @@ namespace AirCroft.UI
                 }
             }
 
+            bool menuActive = !connected || !isDeployed || _isPauseMenuOpen;
+            if (_isPauseMenuOpen && !_wasPauseMenuOpen)
+                AirCroftGamepadHaptics.StopImmediate();
+            UpdateGamepadMenuNavigation(menuActive, connected, isDeployed, typingChat);
+            AirCroftGamepadHaptics.Tick();
+
             bool pointerOverUi = _isPauseMenuOpen || !connected || IsPointerOverInteractiveElement();
             ConnectionUI.SetExternalUiState(pointerOverUi, typingChat, _isPauseMenuOpen);
+        }
+
+        private void UpdateGamepadMenuNavigation(bool menuActive, bool connected, bool isDeployed, bool typingChat)
+        {
+            Gamepad gp = Gamepad.current;
+            if (!menuActive || !AirCroftInput.IsGamepadActive || gp == null || !Application.isFocused || _root?.panel == null)
+            {
+                _gamepadCursor?.AddToClassList("hidden");
+                ClearGamepadHover();
+                return;
+            }
+
+            Vector2 panelSize = _root.layout.size;
+            if (panelSize.x < 10f || panelSize.y < 10f)
+                return;
+
+            if (!_gamepadCursorInit || (_gamepadCursor != null && _gamepadCursor.ClassListContains("hidden")))
+            {
+                _gamepadCursorPos = panelSize * 0.5f;
+                _gamepadCursorInit = true;
+            }
+
+            // Quick B-button back navigation (closes Pause Menu or Main Menu connect form)
+            if (gp.buttonEast.wasPressedThisFrame)
+            {
+                if (typingChat)
+                {
+                    _root.panel.focusController?.focusedElement?.Blur();
+                    return;
+                }
+                if (_isPauseMenuOpen)
+                {
+                    SetPauseMenuOpen(false);
+                    OnUiSoundCue?.Invoke("menu_close");
+                    return;
+                }
+                if (!connected && _mmConnectPanel != null && !_mmConnectPanel.ClassListContains("hidden"))
+                {
+                    CloseMainMenuConnectPanel();
+                    OnUiSoundCue?.Invoke("select");
+                    return;
+                }
+            }
+
+            // Pause Menu LB / RB quick tab switching (Cyberdeck <-> Audio & Gamepad)
+            if (_isPauseMenuOpen)
+            {
+                if (gp.leftShoulder.wasPressedThisFrame)
+                    SetPauseTab(false);
+                else if (gp.rightShoulder.wasPressedThisFrame)
+                    SetPauseTab(true);
+            }
+
+            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0.001f, 0.05f);
+            Vector2 stick = AirCroftInput.GetSteerStick();
+            Vector2 dpad = gp.dpad.ReadValue();
+
+            // If hovering a Slider, D-Pad Left/Right adjusts value cleanly without moving cursor off the slider
+            Slider hoveredSlider = _gamepadHoveredEl as Slider;
+            bool dpadUsedForSlider = hoveredSlider != null && Mathf.Abs(dpad.x) > 0.25f;
+            if (dpadUsedForSlider)
+            {
+                float step = (hoveredSlider.highValue - hoveredSlider.lowValue) * 0.55f * dt * Mathf.Sign(dpad.x);
+                hoveredSlider.value = Mathf.Clamp(hoveredSlider.value + step, hoveredSlider.lowValue, hoveredSlider.highValue);
+            }
+
+            Vector2 move = stick;
+            if (move.sqrMagnitude < 0.0001f && !dpadUsedForSlider && dpad.sqrMagnitude > 0.04f)
+                move = dpad.normalized * 0.65f;
+
+            // Subtle magnetic slowdown when hovering an interactive target (Console-menu aim assist)
+            float speed = _gamepadHoveredEl != null ? 460f : 960f;
+            _gamepadCursorPos.x = Mathf.Clamp(_gamepadCursorPos.x + move.x * speed * dt, 8f, panelSize.x - 8f);
+            _gamepadCursorPos.y = Mathf.Clamp(_gamepadCursorPos.y - move.y * speed * dt, 8f, panelSize.y - 8f);
+
+            if (_gamepadCursor != null)
+            {
+                _gamepadCursor.RemoveFromClassList("hidden");
+                _gamepadCursor.style.left = _gamepadCursorPos.x;
+                _gamepadCursor.style.top = _gamepadCursorPos.y;
+            }
+
+            // Right Stick Y scrolls any ScrollView under the cursor
+            Vector2 rightStick = AirCroftInput.GetRightStick(0.16f);
+            VisualElement picked = _root.panel.Pick(_gamepadCursorPos);
+            if (Mathf.Abs(rightStick.y) > 0.05f && picked != null)
+            {
+                ScrollView sv = FindAncestorOfType<ScrollView>(picked);
+                if (sv != null)
+                {
+                    Vector2 off = sv.scrollOffset;
+                    off.y = Mathf.Max(0f, off.y - rightStick.y * 620f * dt);
+                    sv.scrollOffset = off;
+                }
+            }
+
+            VisualElement interactive = FindInteractiveAncestor(picked);
+            if (interactive != _gamepadHoveredEl)
+            {
+                ClearGamepadHover();
+                _gamepadHoveredEl = interactive;
+                if (_gamepadHoveredEl != null)
+                {
+                    _gamepadHoveredEl.AddToClassList("gp-hover");
+                    using (PointerEnterEvent enterEvt = PointerEnterEvent.GetPooled())
+                    {
+                        enterEvt.target = _gamepadHoveredEl;
+                        _gamepadHoveredEl.SendEvent(enterEvt);
+                    }
+                }
+            }
+
+            _gamepadCursor?.EnableInClassList("gamepad-cursor--hover", _gamepadHoveredEl != null);
+
+            // Hold A on a Slider to drag smoothly along track
+            if (gp.buttonSouth.isPressed && _gamepadHoveredEl is Slider dragSlider)
+            {
+                Rect wb = dragSlider.worldBound;
+                if (wb.width > 10f)
+                {
+                    float t = Mathf.Clamp01((_gamepadCursorPos.x - wb.xMin) / wb.width);
+                    dragSlider.value = Mathf.Lerp(dragSlider.lowValue, dragSlider.highValue, t);
+                }
+            }
+
+            // Press A to activate Button / TextField / Clickable Card
+            if (gp.buttonSouth.wasPressedThisFrame && _gamepadHoveredEl != null)
+            {
+                if (_gamepadHoveredEl is Button btn)
+                {
+                    btn.Focus();
+                    using (NavigationSubmitEvent submitEvt = NavigationSubmitEvent.GetPooled())
+                    {
+                        submitEvt.target = btn;
+                        btn.SendEvent(submitEvt);
+                    }
+                    AirCroftGamepadHaptics.PulseUiClick();
+                }
+                else if (_gamepadHoveredEl is TextField tf)
+                {
+                    tf.Focus();
+                    AirCroftGamepadHaptics.PulseUiClick();
+                }
+                else if (!(_gamepadHoveredEl is Slider))
+                {
+                    using (ClickEvent clickEvt = ClickEvent.GetPooled())
+                    {
+                        clickEvt.target = _gamepadHoveredEl;
+                        _gamepadHoveredEl.SendEvent(clickEvt);
+                    }
+                    AirCroftGamepadHaptics.PulseUiClick();
+                }
+            }
+        }
+
+        private void ClearGamepadHover()
+        {
+            if (_gamepadHoveredEl != null)
+            {
+                _gamepadHoveredEl.RemoveFromClassList("gp-hover");
+                _gamepadHoveredEl = null;
+            }
+        }
+
+        private static VisualElement FindInteractiveAncestor(VisualElement el)
+        {
+            VisualElement cur = el;
+            while (cur != null)
+            {
+                if (cur.enabledInHierarchy && !cur.ClassListContains("hidden"))
+                {
+                    if (cur is Button || cur is Slider || cur is TextField || cur.ClassListContains("gp-interactive"))
+                        return cur;
+                }
+                cur = cur.parent;
+            }
+            return null;
+        }
+
+        private static T FindAncestorOfType<T>(VisualElement el) where T : VisualElement
+        {
+            VisualElement cur = el;
+            while (cur != null)
+            {
+                if (cur is T match)
+                    return match;
+                cur = cur.parent;
+            }
+            return null;
         }
 
         private bool IsAnyTextFieldFocused()
@@ -1418,6 +1643,7 @@ namespace AirCroft.UI
                 string abilityId = def.AbilityId;
                 AbilityDefinitionSO capturedDef = def;
                 Color capturedAccent = accent;
+                card.AddToClassList("gp-interactive");
                 card.RegisterCallback<ClickEvent>(_ =>
                 {
                     SelectPreJoinAbility(slot, abilityId);
@@ -1738,6 +1964,7 @@ namespace AirCroft.UI
                 btn.Add(n);
 
                 AbilitySlotType capSlot = slot;
+                btn.AddToClassList("gp-interactive");
                 btn.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
                 btn.RegisterCallback<ClickEvent>(_ =>
                 {
@@ -1846,6 +2073,7 @@ namespace AirCroft.UI
                     AbilityDefinitionSO capturedOpt = opt;
                     AbilitySlotType capturedSlot = _pauseActiveSlot;
                     Color capturedAccent = activeAccent;
+                    card.AddToClassList("gp-interactive");
 
                     card.RegisterCallback<PointerEnterEvent>(_ =>
                     {
@@ -2353,6 +2581,7 @@ namespace AirCroft.UI
             _killPopupDuration = 2.4f;
             _killPopupUntil = now + _killPopupDuration;
             OnUiSoundCue?.Invoke("kill");
+            AirCroftGamepadHaptics.PulseKillConfirm();
 
             if (_killPopup == null)
                 return;
@@ -3588,9 +3817,21 @@ namespace AirCroft.UI
         {
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0.001f, 0.05f);
 
-            // Hull damage impact detection -> brief crimson retinal flash + chromatic glitch bars
+            // Hull damage impact detection -> brief crimson retinal flash + chromatic glitch bars + gamepad haptics
             if (_lastHullValue >= 0f && hpCur < _lastHullValue - 0.1f && !isDead)
+            {
                 _damageFlash01 = 1f;
+                AirCroftGamepadHaptics.PulseHullHit(_lastHullValue - hpCur);
+            }
+            if (isDead && !_wasDeadForHaptics)
+                AirCroftGamepadHaptics.PulseDeathExplosion();
+            _wasDeadForHaptics = isDead;
+
+            bool isEmpNow = local != null && local.IsEmpShocked && !isDead;
+            if (isEmpNow && !_wasEmpForHaptics)
+                AirCroftGamepadHaptics.PulseEmpShock();
+            _wasEmpForHaptics = isEmpNow;
+
             _lastHullValue = hpCur;
             _damageFlash01 = Mathf.MoveTowards(_damageFlash01, 0f, dt * 3.8f);
 
