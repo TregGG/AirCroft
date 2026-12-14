@@ -186,6 +186,8 @@ namespace AirCroft.UI
         private Button _pauseDisconnectBtn;
         private Button _pauseQuitBtn;
         private Button _pauseAudioMuteBtn;
+        private Button _pauseInvertYBtn;
+        private Label _pauseGamepadStatus;
         private Slider _pauseVolMaster;
         private Slider _pauseVolSfx;
         private Slider _pauseVolEngines;
@@ -512,6 +514,8 @@ namespace AirCroft.UI
             _pauseQuitBtn = _root.Q<Button>("pause-quit-btn");
 
             _pauseAudioMuteBtn = _root.Q<Button>("pause-audio-mute-btn");
+            _pauseInvertYBtn = _root.Q<Button>("pause-invert-y-btn");
+            _pauseGamepadStatus = _root.Q<Label>("pause-gamepad-status");
             _pauseVolMaster = _root.Q<Slider>("pause-vol-master");
             _pauseVolSfx = _root.Q<Slider>("pause-vol-sfx");
             _pauseVolEngines = _root.Q<Slider>("pause-vol-engines");
@@ -1038,7 +1042,44 @@ namespace AirCroft.UI
                 };
             }
 
+            if (_pauseInvertYBtn != null)
+            {
+                _pauseInvertYBtn.clicked += () =>
+                {
+                    AirCroftInput.InvertPitchY = !AirCroftInput.InvertPitchY;
+                    RefreshControllerSettingsUi();
+                    OnUiSoundCue?.Invoke("select");
+                };
+            }
+
             RefreshAudioMixerUi();
+            RefreshControllerSettingsUi();
+        }
+
+        private void RefreshControllerSettingsUi()
+        {
+            if (_pauseInvertYBtn != null)
+            {
+                bool inv = AirCroftInput.InvertPitchY;
+                _pauseInvertYBtn.text = inv ? "INVERT PITCH Y: ON" : "INVERT PITCH Y: OFF";
+                _pauseInvertYBtn.EnableInClassList("btn-v2--primary", inv);
+                _pauseInvertYBtn.EnableInClassList("btn-v2--secondary", !inv);
+            }
+
+            if (_pauseGamepadStatus != null)
+            {
+                if (AirCroftInput.HasGamepadConnected)
+                {
+                    string modeTag = AirCroftInput.IsGamepadActive ? "ACTIVE" : "STANDBY";
+                    _pauseGamepadStatus.text = $"GAMEPAD: {AirCroftInput.ConnectedGamepadName.ToUpperInvariant()}  •  {modeTag}";
+                    _pauseGamepadStatus.style.color = ReadyGreen;
+                }
+                else
+                {
+                    _pauseGamepadStatus.text = "GAMEPAD: NOT DETECTED (CONNECT XBOX / PS CONTROLLER TO AUTO-SWITCH)";
+                    _pauseGamepadStatus.style.color = Yellow;
+                }
+            }
         }
 
         private void BindAudioSlider(Slider slider, Label pctLabel, AirCroftAudioBus bus)
@@ -1126,6 +1167,7 @@ namespace AirCroft.UI
             if (isDeployed)
                 _spawnRequestPending = false;
 
+            AirCroftInput.Poll();
             bool typingChat = IsAnyTextFieldFocused();
             Keyboard kb = Keyboard.current;
 
@@ -1154,9 +1196,10 @@ namespace AirCroft.UI
                 _lobbyScreen?.AddToClassList("hidden");
                 _hudLayer?.RemoveFromClassList("hidden");
 
-                if (kb != null && Application.isFocused)
+                if (Application.isFocused)
                 {
-                    if (kb.escapeKey.wasPressedThisFrame)
+                    bool pausePressed = (kb != null && kb.escapeKey.wasPressedThisFrame) || AirCroftInput.WasGamepadPausePressed();
+                    if (pausePressed)
                     {
                         if (typingChat)
                         {
@@ -1169,13 +1212,14 @@ namespace AirCroft.UI
                             OnUiSoundCue?.Invoke(_isPauseMenuOpen ? "menu_open" : "menu_close");
                         }
                     }
-                    else if (!typingChat && !_isPauseMenuOpen && kb.tKey.wasPressedThisFrame && _chatInput != null)
+                    else if (!typingChat && !_isPauseMenuOpen && kb != null && kb.tKey.wasPressedThisFrame && _chatInput != null)
                     {
                         _chatInput.Focus();
                         typingChat = true;
                     }
 
-                    bool tabHeldNow = !_isPauseMenuOpen && !typingChat && kb.tabKey.isPressed;
+                    bool tabHeldNow = !_isPauseMenuOpen && !typingChat
+                        && ((kb != null && kb.tabKey.isPressed) || AirCroftInput.IsGamepadLeaderboardHeld());
                     if (tabHeldNow != _tabHeld)
                     {
                         _tabHeld = tabHeldNow;
@@ -1194,7 +1238,10 @@ namespace AirCroft.UI
                 UpdateFeedAndChat();
                 UpdateFlightHud(_isLeaderboardOpen);
                 if (_isPauseMenuOpen)
+                {
                     RefreshPauseMenuState();
+                    RefreshControllerSettingsUi();
+                }
             }
 
             bool pointerOverUi = _isPauseMenuOpen || !connected || IsPointerOverInteractiveElement();
@@ -2201,7 +2248,7 @@ namespace AirCroft.UI
                 }
                 else
                 {
-                    _hudLockLine.text = "LOCK: NONE (MMB)";
+                    _hudLockLine.text = $"LOCK: NONE ({AirCroftInput.GetLockPrompt()})";
                     _hudLockLine.style.color = Cyan;
                 }
             }
@@ -2474,6 +2521,8 @@ namespace AirCroft.UI
                 AbilitySlotNetState netState = _cachedLoadout.GetSlotNetState(i);
                 AbilityRuntimeBase runtime = _cachedLoadout.GetSlotRuntime(i);
                 slotUi.NameLabel.text = def != null ? def.DisplayName : "Empty";
+                if (slotUi.KeyLabel != null)
+                    slotUi.KeyLabel.text = SlotKey(slotType);
 
                 string statusText = isUltSlot ? "0%" : "READY";
                 float barFill = 1f;
@@ -2752,8 +2801,8 @@ namespace AirCroft.UI
             {
                 bool isRailHold = _cachedLoadout != null && _cachedLoadout.IsWeaponFreeAimActive;
                 string freeLabel = isRailHold
-                    ? "360° RAIL AIM — RELEASE RMB"
-                    : "360° FREE LOOK [HOLD C] — MMB LOCK";
+                    ? $"360° RAIL AIM — RELEASE {AirCroftInput.GetSecondaryPrompt()}"
+                    : $"360° FREE LOOK [HOLD {AirCroftInput.GetFreeLookPrompt()}] — {AirCroftInput.GetLockPrompt()} LOCK";
                 PlaceVisorLabel(panelCenter + new Vector2(0f, 44f), freeLabel, isRailHold ? Cyan : Yellow, 280f);
             }
 
@@ -3507,9 +3556,10 @@ namespace AirCroft.UI
         }
 
         private static string SlotKey(AbilitySlotType slot) =>
-            slot == AbilitySlotType.BasicFire ? "LMB"
-            : slot == AbilitySlotType.SecondaryFire ? "RMB"
-            : slot == AbilitySlotType.Tactical ? "SPC" : "E";
+            slot == AbilitySlotType.BasicFire ? AirCroftInput.GetBasicPrompt()
+            : slot == AbilitySlotType.SecondaryFire ? AirCroftInput.GetSecondaryPrompt()
+            : slot == AbilitySlotType.Tactical ? AirCroftInput.GetTacticalPrompt()
+            : AirCroftInput.GetUltimatePrompt();
 
         private static string SlotName(AbilitySlotType slot) =>
             slot == AbilitySlotType.BasicFire ? "BASIC FIRE"
@@ -3561,14 +3611,23 @@ namespace AirCroft.UI
                 }
                 _prevAircraftForward = fwd;
 
-                Mouse mouse = Mouse.current;
-                if (mouse != null && Screen.width > 10 && Screen.height > 10)
+                if (AirCroftInput.IsGamepadActive)
                 {
-                    Vector2 m = mouse.position.ReadValue();
-                    float nx = (m.x / Screen.width) * 2f - 1f;
-                    float ny = (m.y / Screen.height) * 2f - 1f;
-                    targetParallax.x -= Mathf.Clamp(nx * 4.5f, -4.5f, 4.5f);
-                    targetParallax.y += Mathf.Clamp(ny * 3.5f, -3.5f, 3.5f);
+                    Vector2 st = AirCroftInput.GetSteerStick();
+                    targetParallax.x -= Mathf.Clamp(st.x * 4.5f, -4.5f, 4.5f);
+                    targetParallax.y += Mathf.Clamp(st.y * 3.5f, -3.5f, 3.5f);
+                }
+                else
+                {
+                    Mouse mouse = Mouse.current;
+                    if (mouse != null && Screen.width > 10 && Screen.height > 10)
+                    {
+                        Vector2 m = mouse.position.ReadValue();
+                        float nx = (m.x / Screen.width) * 2f - 1f;
+                        float ny = (m.y / Screen.height) * 2f - 1f;
+                        targetParallax.x -= Mathf.Clamp(nx * 4.5f, -4.5f, 4.5f);
+                        targetParallax.y += Mathf.Clamp(ny * 3.5f, -3.5f, 3.5f);
+                    }
                 }
 
                 // Add brief micro-jitter during hull damage impact

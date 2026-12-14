@@ -142,9 +142,17 @@ namespace AirCroft.Combat
             if (NetworkHackingDrone.IsAircraftHacked(_aircraft, out _))
                 return;
 
+            AirCroftInput.Poll();
             Mouse mouse = Mouse.current;
             if (mouse != null && mouse.middleButton.wasPressedThisFrame)
                 TryToggleOrSwitchLock(mouse.position.ReadValue());
+            else if (AirCroftInput.WasGamepadTargetLockPressed())
+            {
+                Vector2 anchor = (_aircraft != null && _aircraft.HasValidCursorAim && !_aircraft.IsInsideDeadzone)
+                    ? _aircraft.CursorScreenPos
+                    : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                TryToggleOrSwitchLock(anchor);
+            }
         }
 
         private void TryToggleOrSwitchLock(Vector2 mouseScreenPos)

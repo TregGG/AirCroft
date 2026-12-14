@@ -102,15 +102,23 @@ namespace AirCroft.Aircraft
 
         private void UpdateScrollZoom()
         {
-            Mouse mouse = Mouse.current;
-            if (mouse != null && Application.isFocused && !ConnectionUI.IsPointerOverConnectionPanel && !ConnectionUI.IsTypingChat && !ConnectionUI.IsPauseMenuOpen)
+            AirCroftInput.Poll();
+            if (Application.isFocused && !ConnectionUI.IsPointerOverConnectionPanel && !ConnectionUI.IsTypingChat && !ConnectionUI.IsPauseMenuOpen)
             {
-                float scrollY = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scrollY) > 0.01f)
+                Mouse mouse = Mouse.current;
+                if (mouse != null)
                 {
-                    float notches = Mathf.Abs(scrollY) >= 20f ? scrollY / 120f : Mathf.Sign(scrollY);
-                    _targetZoom = Mathf.Clamp01(_targetZoom + notches * _zoomStepPerNotch);
+                    float scrollY = mouse.scroll.ReadValue().y;
+                    if (Mathf.Abs(scrollY) > 0.01f)
+                    {
+                        float notches = Mathf.Abs(scrollY) >= 20f ? scrollY / 120f : Mathf.Sign(scrollY);
+                        _targetZoom = Mathf.Clamp01(_targetZoom + notches * _zoomStepPerNotch);
+                    }
                 }
+
+                float gpZoom = AirCroftInput.GetGamepadZoomAxis(_isFreeAiming);
+                if (Mathf.Abs(gpZoom) > 0.01f)
+                    _targetZoom = Mathf.Clamp01(_targetZoom + gpZoom * 1.45f * Time.deltaTime);
             }
 
             float zoomT = 1f - Mathf.Exp(-Mathf.Max(1f, _zoomSmoothSpeed) * Time.deltaTime);
@@ -151,6 +159,15 @@ namespace AirCroft.Aircraft
                         Vector2 delta = mouse.delta.ReadValue();
                         _freeYaw += delta.x * _freeAimSensitivity;
                         _freePitch = Mathf.Clamp(_freePitch - delta.y * _freeAimSensitivity, -80f, 80f);
+                    }
+
+                    Vector2 gpOrbit = AirCroftInput.GetRightStick(0.12f);
+                    if (gpOrbit.sqrMagnitude > 0.0001f)
+                    {
+                        const float gamepadOrbitDegPerSec = 155f;
+                        float pitchSign = AirCroftInput.InvertPitchY ? 1f : -1f;
+                        _freeYaw += gpOrbit.x * gamepadOrbitDegPerSec * Time.deltaTime;
+                        _freePitch = Mathf.Clamp(_freePitch + gpOrbit.y * pitchSign * gamepadOrbitDegPerSec * Time.deltaTime, -80f, 80f);
                     }
 
                     Quaternion orbitRot = Quaternion.Euler(_freePitch, _freeYaw, 0f);

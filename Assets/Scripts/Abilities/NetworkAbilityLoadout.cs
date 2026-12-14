@@ -312,15 +312,17 @@ namespace AirCroft.Abilities
 
         private void SampleSlotInputs()
         {
+            AirCroftInput.Poll();
             Mouse mouse = Mouse.current;
             Keyboard kb = Keyboard.current;
             bool pointerOverHud = ConnectionUI.IsPointerOverConnectionPanel;
 
-            // War Thunder-style Hold [C] 360-degree Free-Look camera orbit (aircraft flies straight, MMB locks in any direction).
-            bool cFreeLook = kb != null && kb.cKey.isPressed && !ConnectionUI.IsTypingChat && !ConnectionUI.IsPauseMenuOpen;
-            if (cFreeLook != _manualFreeLookHeld)
+            // War Thunder-style Hold [C] / Gamepad [B or R3] 360-degree Free-Look camera orbit (aircraft flies straight, MMB/Y locks in any direction).
+            bool freeLookHeld = !ConnectionUI.IsTypingChat && !ConnectionUI.IsPauseMenuOpen
+                && ((kb != null && kb.cKey.isPressed) || AirCroftInput.IsGamepadFreeLookHeld());
+            if (freeLookHeld != _manualFreeLookHeld)
             {
-                _manualFreeLookHeld = cFreeLook;
+                _manualFreeLookHeld = freeLookHeld;
                 RefreshFreeAimState();
             }
 
@@ -423,6 +425,8 @@ namespace AirCroft.Abilities
                         isDown = mouse.leftButton.isPressed;
                         wasPressed = mouse.leftButton.wasPressedThisFrame;
                     }
+                    isDown |= AirCroftInput.IsGamepadBasicFireHeld();
+                    wasPressed |= AirCroftInput.WasGamepadBasicFirePressed();
                     break;
                 case AbilitySlotType.SecondaryFire:
                     if (!pointerOverHud && mouse != null)
@@ -430,6 +434,8 @@ namespace AirCroft.Abilities
                         isDown = mouse.rightButton.isPressed;
                         wasPressed = mouse.rightButton.wasPressedThisFrame;
                     }
+                    isDown |= AirCroftInput.IsGamepadSecondaryFireHeld();
+                    wasPressed |= AirCroftInput.WasGamepadSecondaryFirePressed();
                     break;
                 case AbilitySlotType.Tactical:
                     if (kb != null)
@@ -437,6 +443,8 @@ namespace AirCroft.Abilities
                         isDown = kb.spaceKey.isPressed;
                         wasPressed = kb.spaceKey.wasPressedThisFrame;
                     }
+                    isDown |= AirCroftInput.IsGamepadTacticalHeld();
+                    wasPressed |= AirCroftInput.WasGamepadTacticalPressed();
                     break;
                 case AbilitySlotType.Ultimate:
                     if (kb != null)
@@ -444,6 +452,8 @@ namespace AirCroft.Abilities
                         isDown = kb.eKey.isPressed;
                         wasPressed = kb.eKey.wasPressedThisFrame;
                     }
+                    isDown |= AirCroftInput.IsGamepadUltimateHeld();
+                    wasPressed |= AirCroftInput.WasGamepadUltimatePressed();
                     break;
             }
         }

@@ -339,6 +339,8 @@ namespace AirCroft.Aircraft
                 return new ReplicateData(fallbackForward, 0f, 0f);
             }
 
+            AirCroftInput.Poll();
+
             float throttleInput = 0f;
             float rollInput = 0f;
 
@@ -352,6 +354,9 @@ namespace AirCroft.Aircraft
                 if (kb.dKey.isPressed) rollInput += 1f;
             }
 
+            throttleInput = Mathf.Clamp(throttleInput + AirCroftInput.GetGamepadThrottleInput(), -1f, 1f);
+            rollInput = Mathf.Clamp(rollInput + AirCroftInput.GetGamepadRollInput(IsFreeAiming), -1f, 1f);
+
             Vector3 aimDirection;
             if (IsFreeAiming)
             {
@@ -360,11 +365,74 @@ namespace AirCroft.Aircraft
                 CurrentAimDirection = fallbackForward;
                 aimDirection = fallbackForward;
             }
+            else if (AirCroftInput.IsGamepadActive)
+            {
+                aimDirection = ComputeGamepadAimDirection(fallbackForward);
+            }
             else
             {
                 aimDirection = ComputeMouseAimDirection(fallbackForward);
             }
             return new ReplicateData(aimDirection, throttleInput, rollInput);
+        }
+
+        private Vector3 ComputeGamepadAimDirection(Vector3 fallbackForward)
+        {
+            if (_localCamera == null)
+                _localCamera = Camera.main;
+
+            Vector2 stick = AirCroftInput.GetSteerStick();
+            Vector2 screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+
+            if (stick.sqrMagnitude < 0.0001f)
+            {
+                IsInsideDeadzone = true;
+                AimWorldPoint = _state.Position + fallbackForward * _stats.AimProjectionDistance;
+                CurrentAimDirection = fallbackForward;
+                CursorScreenPos = screenCenter;
+                HasValidCursorAim = Screen.width > 0 && Screen.height > 0;
+                return fallbackForward;
+            }
+
+            IsInsideDeadzone = false;
+
+            float maxConeDeg = Mathf.Max(_stats.TurnRampAngleDeg * 1.15f, 38f);
+            float yawDeg = stick.x * maxConeDeg;
+            float pitchSign = AirCroftInput.InvertPitchY ? 1f : -1f;
+            float pitchDeg = stick.y * pitchSign * maxConeDeg;
+
+            Vector3 refUp = _localCamera != null ? _localCamera.transform.up : (_state.Rotation * Vector3.up);
+            Vector3 refRight = _localCamera != null ? _localCamera.transform.right : (_state.Rotation * Vector3.right);
+            if (refUp.sqrMagnitude < 0.001f) refUp = Vector3.up;
+            if (refRight.sqrMagnitude < 0.001f) refRight = Vector3.right;
+
+            Quaternion steerRot = Quaternion.AngleAxis(yawDeg, refUp.normalized) * Quaternion.AngleAxis(pitchDeg, refRight.normalized);
+            Vector3 aimDir = (steerRot * fallbackForward).normalized;
+
+            AimWorldPoint = _state.Position + aimDir * _stats.AimProjectionDistance;
+            CurrentAimDirection = aimDir;
+
+            if (_localCamera != null && Screen.width > 0 && Screen.height > 0)
+            {
+                Vector3 sp = _localCamera.WorldToScreenPoint(AimWorldPoint);
+                if (sp.z > 0f)
+                {
+                    CursorScreenPos = new Vector2(Mathf.Clamp(sp.x, 0f, Screen.width), Mathf.Clamp(sp.y, 0f, Screen.height));
+                    HasValidCursorAim = true;
+                }
+                else
+                {
+                    CursorScreenPos = screenCenter;
+                    HasValidCursorAim = true;
+                }
+            }
+            else
+            {
+                CursorScreenPos = screenCenter;
+                HasValidCursorAim = false;
+            }
+
+            return aimDir;
         }
 
         private Vector3 ComputeMouseAimDirection(Vector3 fallbackForward)
