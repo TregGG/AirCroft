@@ -120,45 +120,115 @@
         </ui:VisualElement>
 
         <!-- ==========================================
-             1B. MAIN MENU SCREEN (DISCONNECTED — v2)
+             1B. MAIN MENU SCREEN (PLAY / SETTINGS / QUIT — v3)
              ========================================== -->
         <ui:VisualElement name="main-menu-screen" class="main-menu-screen" picking-mode="Position">
             <ac:CyberBackdropElement grid-spacing="72" scanline-opacity="0.045" glow-color="#FF3B5C1A" class="screen-root" />
 
-            <ui:VisualElement class="main-menu-card">
+            <ui:VisualElement name="main-menu-card" class="main-menu-card">
                 <ac:ChamferFrameElement cut-size="22" stroke-width="1.5" rail-width="6" stroke-color="#FF3B5CB8" rail-color="#FCEE09" corner-accent-color="#5EF6FF" fill-color="#12090FF0" class="screen-root" />
 
                 <ui:VisualElement class="main-menu-brand">
                     <ui:Label text="VICTORIA BAY // AERIAL INTERCEPTION" class="main-menu-kicker" />
                     <ui:Label text="AIRCROFT" class="type-display" />
-                    <ui:Label text="TUGBOAT UDP  •  60HZ SERVER-AUTHORITATIVE" class="main-menu-sub" />
+                    <ui:Label name="mm-net-subtitle" text="STEAM SDR P2P + LAN  •  60HZ SERVER-AUTHORITATIVE" class="main-menu-sub" />
+                    <ui:Label name="mm-steam-status-pill" text="○ STEAM OFFLINE // LAN MODE" class="steam-status-pill" />
                 </ui:VisualElement>
 
                 <ui:VisualElement name="main-menu-primary" class="main-menu-btn-stack">
-                    <ui:Button name="mm-host-btn" text="01 // HOST MATCH" class="btn-v2 btn-v2--primary main-menu-btn" />
-                    <ui:Button name="mm-join-btn" text="02 // JOIN SERVER" class="btn-v2 btn-v2--secondary main-menu-btn main-menu-btn--last" />
-                </ui:VisualElement>
-
-                <ui:VisualElement name="main-menu-connect-panel" class="main-menu-connect-form hidden">
-                    <ui:VisualElement class="connect-header-row">
-                        <ui:Label name="mm-connect-title" text="HOST NEW SERVER" class="type-h2" style="color: #5EF6FF;" />
-                    </ui:VisualElement>
-
-                    <ui:TextField name="lobby-callsign-input" label="CALLSIGN" max-length="18" class="field-v2" />
-                    <ui:TextField name="lobby-ip-input" label="HOST IP ADDRESS" class="field-v2" />
-                    <ui:TextField name="lobby-port-input" label="UDP PORT" class="field-v2" />
-
-                    <ui:VisualElement class="connect-actions-row">
-                        <ui:VisualElement class="connect-submit-wrap">
-                            <ui:Button name="mm-confirm-connect-btn" text="LAUNCH SERVER" class="btn-v2 btn-v2--primary" style="width: 100%;" />
-                        </ui:VisualElement>
-                        <ui:Button name="mm-back-btn" text="BACK" class="btn-v2 btn-v2--ghost" style="height: 48px; min-width: 96px;" />
-                    </ui:VisualElement>
+                    <ui:Button name="mm-play-btn" text="01 // PLAY" class="btn-v2 btn-v2--primary main-menu-btn" />
+                    <ui:Button name="mm-settings-btn" text="02 // SETTINGS" class="btn-v2 btn-v2--secondary main-menu-btn" />
+                    <ui:Button name="mm-quit-btn" text="03 // QUIT GAME" class="btn-v2 btn-v2--ghost-danger main-menu-btn main-menu-btn--last" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="main-menu-footer">
                     <ui:Label text="3 CHASSIS  •  19 SYSTEMS" class="type-micro-bold" style="color: #9AB0BE;" />
-                    <ui:Button name="mm-quit-btn" text="QUIT GAME" class="btn-v2 btn-v2--ghost-danger" />
+                    <ui:Label text="STEAM MULTIPLAYER" class="type-micro-bold" style="color: #5EF6FF;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==========================================
+             1C. SPLIT-SCREEN LOBBY BROWSER (PLAY SCREEN)
+             ========================================== -->
+        <ui:VisualElement name="play-browser-screen" class="lobby-screen hidden" picking-mode="Position">
+            <ac:CyberBackdropElement grid-spacing="64" scanline-opacity="0.045" glow-color="#FF3B5C1A" class="screen-root" />
+
+            <ui:VisualElement class="lobby-header">
+                <ui:VisualElement class="lobby-title-block">
+                    <ui:Label text="AIRCROFT // LOBBY BROWSER" class="type-title" />
+                    <ui:Label text="SEARCH PUBLIC &amp; PRIVATE LOBBIES OR HOST YOUR OWN SECTOR" class="type-micro" style="color: #9AB0BE; margin-top: 2px;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="browser-header-right">
+                    <ui:Label name="browser-steam-status-pill" text="○ STEAM OFFLINE // LAN MODE" class="steam-status-pill" style="margin-top: 0; margin-right: 12px;" />
+                    <ui:Button name="browser-back-btn" text="BACK TO MENU" class="btn-v2 btn-v2--ghost" style="height: 38px; min-width: 132px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="lobby-body">
+                <!-- Left Column: Pilot + Search + Host CTA + LAN Fallback -->
+                <ui:VisualElement class="lobby-left-panel">
+                    <ac:ChamferFrameElement cut-size="20" stroke-width="1.5" rail-width="5" stroke-color="#FF3B5C99" rail-color="#FF3B5C" corner-accent-color="#FCEE09" fill-color="#12090FF0" class="screen-root" />
+
+                    <ui:VisualElement class="panel-section-hdr">
+                        <ui:Label text="01 // PILOT &amp; SEARCH" class="type-h2" style="color: #FCEE09;" />
+                    </ui:VisualElement>
+
+                    <ui:TextField name="lobby-callsign-input" label="CALLSIGN" max-length="18" class="field-v2" />
+                    <ui:TextField name="mm-lobby-search-input" label="SEARCH LOBBY NAME (CAPS)" max-length="28" placeholder-text="TYPE LOBBY OR HOST NAME…" class="field-v2" />
+
+                    <ui:VisualElement class="steam-filter-row" style="margin-bottom: 10px;">
+                        <ui:Button name="mm-filter-all-btn" text="ALL" class="steam-filter-chip is-active" />
+                        <ui:Button name="mm-filter-public-btn" text="PUBLIC" class="steam-filter-chip" />
+                        <ui:Button name="mm-filter-private-btn" text="PRIVATE" class="steam-filter-chip steam-filter-chip--last" />
+                    </ui:VisualElement>
+
+                    <ui:Button name="mm-lobby-refresh-btn" text="REFRESH LOBBIES" class="btn-v2 btn-v2--secondary" style="height: 40px; margin-bottom: 18px;" />
+
+                    <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
+                        <ui:Label text="02 // HOST MATCH" class="type-h2" style="color: #5EF6FF;" />
+                        <ui:Label text="STEAM P2P" class="type-micro-bold" style="color: #9AB0BE;" />
+                    </ui:VisualElement>
+
+                    <ui:Button name="browser-host-btn" text="+ HOST NEW LOBBY" class="btn-v2 btn-v2--primary" style="height: 48px; margin-bottom: 16px;" />
+
+                    <!-- Collapsible Direct IP / LAN Fallback -->
+                    <ui:VisualElement class="browser-lan-box">
+                        <ui:Button name="browser-lan-toggle-btn" text="03 // DIRECT IP (LAN)  ▸" class="browser-lan-toggle" />
+                        <ui:VisualElement name="mm-lan-section" class="steam-section hidden" style="margin-top: 10px;">
+                            <ui:TextField name="lobby-ip-input" label="HOST IP ADDRESS" class="field-v2" />
+                            <ui:TextField name="lobby-port-input" label="UDP PORT" class="field-v2" />
+                            <ui:VisualElement class="steam-seg-row" style="margin-bottom: 0;">
+                                <ui:Button name="lan-host-btn" text="HOST LAN" class="btn-v2 btn-v2--secondary" style="flex-grow: 1; height: 36px; margin-right: 8px;" />
+                                <ui:Button name="lan-join-btn" text="JOIN IP" class="btn-v2 btn-v2--primary" style="flex-grow: 1; height: 36px;" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="lobby-left-spacer" />
+
+                    <ui:Label name="mm-steam-feedback-label" text="" class="steam-feedback-label hidden" />
+                </ui:VisualElement>
+
+                <!-- Right Column: Full-Height Public & Private Lobbies List -->
+                <ui:VisualElement class="lobby-right-panel">
+                    <ac:ChamferFrameElement cut-size="22" stroke-width="1.5" rail-width="5" stroke-color="#5EF6FF88" rail-color="#FCEE09" corner-accent-color="#FF3B5C" fill-color="#12090FF0" class="screen-root" />
+
+                    <ui:VisualElement class="panel-section-hdr">
+                        <ui:Label text="ACTIVE AIRCROFT LOBBIES" class="type-h2" style="color: #5EF6FF;" />
+                        <ui:Label name="browser-lobby-count" text="0 LOBBIES" class="type-micro-bold" style="color: #FCEE09;" />
+                    </ui:VisualElement>
+
+                    <ui:ScrollView name="mm-lobby-browser-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="browser-full-scroll" />
+
+                    <ui:VisualElement name="mm-join-password-box" class="steam-pw-prompt hidden">
+                        <ui:Label name="mm-join-password-title" text="ENTER PASSWORD FOR LOBBY" class="type-micro-bold" style="color: #FCEE09; margin-bottom: 6px;" />
+                        <ui:VisualElement class="steam-pw-inline-row">
+                            <ui:TextField name="mm-join-password-input" max-length="24" placeholder-text="ENTER PASSWORD (CAPS)…" class="field-v2 steam-search-field" />
+                            <ui:Button name="mm-join-password-submit-btn" text="UNLOCK &amp; JOIN" class="btn-v2 btn-v2--primary" style="height: 38px; min-width: 148px; margin-right: 8px;" />
+                            <ui:Button name="mm-join-password-cancel-btn" text="CANCEL" class="btn-v2 btn-v2--ghost" style="height: 38px; min-width: 84px;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -225,6 +295,7 @@
 
                     <ui:VisualElement class="lobby-left-spacer" />
 
+                    <ui:Button name="hangar-invite-steam-btn" text="INVITE STEAM FRIENDS" class="btn-v2 btn-v2--secondary hidden" style="margin-bottom: 10px;" />
                     <ui:Button name="hangar-disconnect-btn" text="DISCONNECT TO MENU" class="btn-v2 btn-v2--danger" />
                 </ui:VisualElement>
 
@@ -406,11 +477,158 @@
                 <ui:VisualElement class="pause-footer-v2">
                     <ui:VisualElement class="pause-footer-group">
                         <ui:Button name="pause-resume-btn" text="RESUME (ESC)" class="btn-v2 btn-v2--primary pause-footer-btn" />
-                        <ui:Button name="pause-hangar-btn" text="RETURN TO HANGAR" class="btn-v2 btn-v2--secondary pause-footer-btn pause-footer-btn--last" />
+                        <ui:Button name="pause-hangar-btn" text="RETURN TO HANGAR" class="btn-v2 btn-v2--secondary pause-footer-btn" />
+                        <ui:Button name="pause-invite-steam-btn" text="INVITE FRIENDS" class="btn-v2 btn-v2--secondary pause-footer-btn pause-footer-btn--last hidden" />
                     </ui:VisualElement>
                     <ui:VisualElement class="pause-footer-group">
                         <ui:Button name="pause-disconnect-btn" text="DISCONNECT" class="btn-v2 btn-v2--danger pause-footer-btn" />
                         <ui:Button name="pause-quit-btn" text="QUIT GAME" class="btn-v2 btn-v2--ghost-danger pause-footer-btn--last" style="height: 44px; min-width: 132px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==========================================
+             5. INVITE STEAM FRIENDS MODAL (PHASE 5A)
+             ========================================== -->
+        <ui:VisualElement name="invite-friends-backdrop" class="modal-backdrop-v2 hidden" picking-mode="Position">
+            <ui:VisualElement name="invite-friends-modal" class="invite-modal-v2" picking-mode="Position">
+                <ac:ChamferFrameElement cut-size="20" stroke-width="1.5" rail-width="6" stroke-color="#5EF6FFCC" rail-color="#FCEE09" corner-accent-color="#FF3B5C" fill-color="#12090FF7" class="screen-root" />
+
+                <ui:VisualElement class="modal-top-bar-v2">
+                    <ui:Label text="INVITE STEAM FRIENDS" class="type-h2" style="color: #09060A;" />
+                    <ui:Label name="invite-modal-lobby-label" text="STEAM LOBBY" class="type-label" style="color: #09060A;" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-body-v2">
+                    <ui:VisualElement class="steam-search-row">
+                        <ui:TextField name="invite-friend-search-input" max-length="28" placeholder-text="FILTER FRIENDS BY NAME (CAPS)…" class="field-v2 steam-search-field" />
+                        <ui:Button name="invite-friend-refresh-btn" text="REFRESH" class="btn-v2 btn-v2--secondary steam-refresh-btn" />
+                    </ui:VisualElement>
+
+                    <ui:ScrollView name="invite-friends-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="invite-friends-scroll" />
+
+                    <ui:Label name="invite-modal-feedback" text="" class="steam-feedback-label hidden" />
+
+                    <ui:VisualElement class="invite-footer-row">
+                        <ui:VisualElement class="invite-footer-left">
+                            <ui:Button name="invite-copy-link-btn" text="COPY JOIN LINK" class="btn-v2 btn-v2--secondary invite-action-btn" />
+                            <ui:Button name="invite-overlay-btn" text="STEAM OVERLAY" class="btn-v2 btn-v2--ghost invite-action-btn" />
+                        </ui:VisualElement>
+                        <ui:Button name="invite-close-btn" text="DONE (ESC)" class="btn-v2 btn-v2--primary" style="height: 40px; min-width: 120px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==========================================
+             6. HOST LOBBY SETUP POPUP MODAL (PHASE 5B)
+             ========================================== -->
+        <ui:VisualElement name="host-setup-backdrop" class="modal-backdrop-v2 hidden" picking-mode="Position">
+            <ui:VisualElement name="host-setup-modal" class="host-modal-v2" picking-mode="Position">
+                <ac:ChamferFrameElement cut-size="22" stroke-width="1.5" rail-width="6" stroke-color="#FCEE09CC" rail-color="#FF3B5C" corner-accent-color="#5EF6FF" fill-color="#12090FF7" class="screen-root" />
+
+                <ui:VisualElement class="modal-top-bar-v2">
+                    <ui:Label text="HOST NEW STEAM LOBBY" class="type-h2" style="color: #09060A;" />
+                    <ui:Label text="[ESC] CANCEL" class="type-label" style="color: #09060A;" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-body-v2">
+                    <ui:TextField name="host-popup-callsign-input" label="PILOT CALLSIGN" max-length="18" class="field-v2" />
+                    <ui:TextField name="mm-lobby-name-input" label="LOBBY NAME (CAPS)" max-length="28" class="field-v2" />
+
+                    <ui:Label text="LOBBY ACCESS" class="type-micro-bold" style="color: #9AB0BE; margin-bottom: 6px;" />
+                    <ui:VisualElement class="steam-seg-row" style="margin-bottom: 10px;">
+                        <ui:Button name="mm-privacy-public-btn" text="PUBLIC LOBBY" class="steam-seg-btn is-active" />
+                        <ui:Button name="mm-privacy-private-btn" text="PRIVATE (PASSWORD)" class="steam-seg-btn steam-seg-btn--last" />
+                    </ui:VisualElement>
+
+                    <ui:TextField name="mm-lobby-password-input" label="LOBBY PASSWORD (CAPS)" max-length="24" class="field-v2 hidden" />
+
+                    <ui:Label text="MAX PILOTS" class="type-micro-bold" style="color: #9AB0BE; margin-bottom: 6px;" />
+                    <ui:VisualElement class="steam-filter-row" style="margin-bottom: 12px;">
+                        <ui:Button name="host-max-4" text="4" class="steam-filter-chip" />
+                        <ui:Button name="host-max-8" text="8" class="steam-filter-chip" />
+                        <ui:Button name="host-max-12" text="12" class="steam-filter-chip" />
+                        <ui:Button name="host-max-16" text="16" class="steam-filter-chip steam-filter-chip--last is-active" />
+                    </ui:VisualElement>
+
+                    <ui:Label text="STARTING SECTOR &amp; LIGHTING" class="type-micro-bold" style="color: #9AB0BE; margin-bottom: 6px;" />
+                    <ui:VisualElement class="steam-filter-row" style="margin-bottom: 12px;">
+                        <ui:Button name="host-arena-night" text="NEON NIGHT" class="steam-filter-chip is-active" />
+                        <ui:Button name="host-arena-day" text="COASTAL NOON" class="steam-filter-chip" />
+                        <ui:Button name="host-arena-sunset" text="GOLDEN HOUR" class="steam-filter-chip steam-filter-chip--last" />
+                    </ui:VisualElement>
+
+                    <ui:Label name="host-popup-feedback" text="" class="steam-feedback-label hidden" />
+
+                    <ui:VisualElement class="connect-actions-row" style="margin-top: 10px;">
+                        <ui:Button name="host-popup-cancel-btn" text="CANCEL" class="btn-v2 btn-v2--ghost" style="height: 46px; min-width: 112px; margin-right: 12px;" />
+                        <ui:VisualElement style="flex-grow: 1;">
+                            <ui:Button name="mm-confirm-connect-btn" text="CREATE LOBBY" class="btn-v2 btn-v2--primary" style="width: 100%; height: 46px;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==========================================
+             7. MAIN MENU SETTINGS MODAL (PHASE 5B)
+             ========================================== -->
+        <ui:VisualElement name="settings-backdrop" class="modal-backdrop-v2 hidden" picking-mode="Position">
+            <ui:VisualElement name="settings-modal" class="settings-modal-v2" picking-mode="Position">
+                <ac:ChamferFrameElement cut-size="22" stroke-width="1.5" rail-width="6" stroke-color="#5EF6FFCC" rail-color="#FCEE09" corner-accent-color="#FF3B5C" fill-color="#12090FF7" class="screen-root" />
+
+                <ui:VisualElement class="modal-top-bar-v2">
+                    <ui:Label text="SYSTEM SETTINGS // AUDIO &amp; CONTROLS" class="type-h2" style="color: #09060A;" />
+                    <ui:Label text="[ESC] CLOSE" class="type-label" style="color: #09060A;" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-body-v2">
+                    <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 14px;">
+                        <ui:Label text="KIROSHI ACOUSTICS // CHANNEL MIXER" class="type-h2" style="color: #FCEE09;" />
+                        <ui:Button name="mm-audio-mute-btn" text="AUDIO: ACTIVE" class="btn-v2 btn-v2--secondary" style="height: 36px;" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="pause-audio-row">
+                        <ui:Label text="MASTER VOLUME" class="type-label audio-label-col" />
+                        <ui:Slider name="mm-vol-master" low-value="0" high-value="100" value="85" class="audio-slider-v2" />
+                        <ui:Label name="mm-vol-master-pct" text="85%" class="type-label audio-pct-col" style="color: #FCEE09;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="pause-audio-row">
+                        <ui:Label text="WEAPONS / SFX" class="type-label audio-label-col" />
+                        <ui:Slider name="mm-vol-sfx" low-value="0" high-value="100" value="90" class="audio-slider-v2" />
+                        <ui:Label name="mm-vol-sfx-pct" text="90%" class="type-label audio-pct-col" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="pause-audio-row">
+                        <ui:Label text="JET ENGINES" class="type-label audio-label-col" />
+                        <ui:Slider name="mm-vol-engines" low-value="0" high-value="100" value="72" class="audio-slider-v2" />
+                        <ui:Label name="mm-vol-engines-pct" text="72%" class="type-label audio-pct-col" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="pause-audio-row">
+                        <ui:Label text="RADAR / UI CUES" class="type-label audio-label-col" />
+                        <ui:Slider name="mm-vol-ui" low-value="0" high-value="100" value="80" class="audio-slider-v2" />
+                        <ui:Label name="mm-vol-ui-pct" text="80%" class="type-label audio-pct-col" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="pause-audio-row pause-audio-row--last">
+                        <ui:Label text="CITY AMBIENCE" class="type-label audio-label-col" />
+                        <ui:Slider name="mm-vol-ambience" low-value="0" high-value="100" value="36" class="audio-slider-v2" />
+                        <ui:Label name="mm-vol-ambience-pct" text="36%" class="type-label audio-pct-col" style="color: #5EF6FF;" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement style="border-top-width: 1px; border-top-color: #3A2830; margin-top: 14px; padding-top: 12px;">
+                        <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
+                            <ui:Label text="FLIGHT CONTROLLER // GAMEPAD" class="type-h2" style="color: #5EF6FF;" />
+                            <ui:VisualElement style="flex-direction: row; align-items: center;">
+                                <ui:Button name="mm-rumble-btn" text="RUMBLE: ON" class="btn-v2 btn-v2--primary" style="height: 34px; margin-right: 8px;" />
+                                <ui:Button name="mm-invert-y-btn" text="INVERT PITCH Y: OFF" class="btn-v2 btn-v2--secondary" style="height: 34px;" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="mm-gamepad-status" text="GAMEPAD: NOT DETECTED (AUTO-SWITCHES ON INPUT)" class="type-micro-bold" style="color: #FCEE09;" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="invite-footer-row" style="margin-top: 18px; justify-content: flex-end;">
+                        <ui:Button name="settings-close-btn" text="DONE (ESC)" class="btn-v2 btn-v2--primary" style="height: 42px; min-width: 136px;" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

@@ -7,7 +7,9 @@ using FishNet.Managing;
 using FishNet.Managing.Scened;
 using FishNet.Object;
 using FishNet.Transporting;
+using FishNet.Transporting.Multipass;
 using FishNet.Transporting.Tugboat;
+using SteamTransport = FishySteamworks.FishySteamworks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -20,6 +22,12 @@ namespace AirCroft.Networking
     /// </summary>
     public class ConnectionUI : MonoBehaviour
     {
+        public enum TransportMode
+        {
+            Lan = 0,
+            Steam = 1
+        }
+
         public const string SceneNight  = "SampleScene";
         public const string SceneDay    = "SampleScene_Day";
         public const string SceneSunset = "SampleScene_Sunset";
@@ -29,14 +37,17 @@ namespace AirCroft.Networking
         public static string LocalPlayerName { get; private set; } = "Pilot";
         public static string SelectedArenaSceneName { get; private set; } = SceneNight;
         public static string SelectedJetId { get; private set; } = AircraftCatalogSO.JetIdCyberJet;
+        public static TransportMode ActiveTransportMode { get; private set; } = TransportMode.Lan;
         public static event System.Action<string> ArenaSelectionChanged;
         public static event System.Action<string> JetSelectionChanged;
+        public static event System.Action ConnectionsStopped;
         public static string SelectedSecondaryAbilityId { get; private set; } = string.Empty;
         public static string SelectedTacticalAbilityId { get; private set; } = string.Empty;
         public static string SelectedUltimateAbilityId { get; private set; } = string.Empty;
         public static bool IsPointerOverConnectionPanel { get; private set; }
         public static bool IsTypingChat { get; private set; }
         public static bool IsPauseMenuOpen { get; private set; }
+        public static bool IsSteamOverlayActive { get; private set; }
 
         public static float HitmarkerUntil => s_hitmarkerUntil;
         public static bool HitmarkerWasKill => s_hitmarkerWasKill;
@@ -79,9 +90,19 @@ namespace AirCroft.Networking
 
         public static void SetExternalUiState(bool pointerOverUi, bool typingChat, bool pauseMenuOpen)
         {
-            IsPointerOverConnectionPanel = pointerOverUi || pauseMenuOpen;
+            IsPointerOverConnectionPanel = pointerOverUi || pauseMenuOpen || IsSteamOverlayActive;
             IsTypingChat = typingChat;
-            IsPauseMenuOpen = pauseMenuOpen;
+            IsPauseMenuOpen = pauseMenuOpen || IsSteamOverlayActive;
+        }
+
+        public static void SetSteamOverlayActive(bool active)
+        {
+            IsSteamOverlayActive = active;
+            if (active)
+            {
+                IsPointerOverConnectionPanel = true;
+                IsPauseMenuOpen = true;
+            }
         }
 
         public static void SetSelectedAbilityIds(string secondaryId, string tacticalId, string ultimateId)
@@ -124,12 +145,15 @@ namespace AirCroft.Networking
         private bool _showLeaderboard;
 
         private NetworkManager _networkManager;
+        private Multipass _multipass;
+        private SteamTransport _steamTransport;
         private Tugboat _tugboat;
         private PlayerSpawner _playerSpawner;
         private NetworkMatchFeed _matchFeed;
         private bool _pendingHostGlobalScene;
         private bool _pendingHostClientConnect;
         private bool _fishNetEventsBound;
+        private string _pendingSteamClientAddress = string.Empty;
         private Texture2D _pixelTex;
         private Texture2D _circleTex;
         private Texture2D _diamondTex;
@@ -168,7 +192,7 @@ namespace AirCroft.Networking
 
             if (_networkManager != null)
             {
-                _tugboat = _networkManager.GetComponent<Tugboat>();
+                CacheTransportRefs();
                 _playerSpawner = _networkManager.GetComponent<PlayerSpawner>();
                 // FishNet PlayerSpawner subscribes in Awake() even when disabled; destroy it so
                 // NetworkMatchLobby has full authority over Hangar Lobby deferred spawning.
@@ -343,6 +367,7 @@ namespace AirCroft.Networking
                 else
                 {
                     _pendingHostClientConnect = false;
+                    PrepareActiveClientTransport();
                     _networkManager?.ClientManager.StartConnection();
                 }
             }
@@ -361,7 +386,10 @@ namespace AirCroft.Networking
             {
                 _pendingHostClientConnect = false;
                 if (_networkManager != null && _networkManager.IsServerStarted && !_networkManager.IsClientStarted)
+                {
+                    PrepareActiveClientTransport();
                     _networkManager.ClientManager.StartConnection();
+                }
             }
         }
 
@@ -373,27 +401,92 @@ namespace AirCroft.Networking
 
         public void StartHost()
         {
-            if (!EnsureNetworkRefs()) return;
-            BindFishNetSceneEvents();
-            LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? "HostPilot" : _playerName.Trim();
-            ConfigureTugboat(_address, _port);
-            NetworkMatchLobby.ResetServerSessionCache(SelectedArenaSceneName);
-            _pendingHostGlobalScene = true;
-            _pendingHostClientConnect = false;
-            _networkManager.ServerManager.StartConnection();
+            StartHostLan();
         }
 
         public void StartClient(string address = null)
         {
-            if (!EnsureNetworkRefs()) return;
+            StartClientLan(address);
+        }
+
+        public bool StartHostLan()
+        {
+            if (!EnsureNetworkRefs()) return false;
             BindFishNetSceneEvents();
+            ActiveTransportMode = TransportMode.Lan;
+            LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? "HostPilot" : _playerName.Trim();
+            ConfigureTugboat(_address, _port);
+            PrepareActiveClientTransport();
+            NetworkMatchLobby.ResetServerSessionCache(SelectedArenaSceneName);
+            _pendingHostGlobalScene = true;
+            _pendingHostClientConnect = false;
+            bool started = StartServerOnTransport(_tugboat);
+            if (!started)
+                _pendingHostGlobalScene = false;
+            return started;
+        }
+
+        public bool StartClientLan(string address = null)
+        {
+            if (!EnsureNetworkRefs()) return false;
+            BindFishNetSceneEvents();
+            ActiveTransportMode = TransportMode.Lan;
             _pendingHostGlobalScene = false;
             _pendingHostClientConnect = false;
             LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? $"Pilot-{Random.Range(100, 999)}" : _playerName.Trim();
             if (!string.IsNullOrWhiteSpace(address))
                 _address = address.Trim();
             ConfigureTugboat(_address, _port);
-            _networkManager.ClientManager.StartConnection();
+            PrepareActiveClientTransport();
+            return _networkManager.ClientManager.StartConnection();
+        }
+
+        public bool StartHostSteam(string hostSteamId)
+        {
+            if (!EnsureNetworkRefs()) return false;
+            if (_steamTransport == null)
+            {
+                Debug.LogError("[ConnectionUI] FishySteamworks transport is not configured on NetworkManager.");
+                return false;
+            }
+
+            BindFishNetSceneEvents();
+            ActiveTransportMode = TransportMode.Steam;
+            _pendingSteamClientAddress = string.IsNullOrWhiteSpace(hostSteamId) ? string.Empty : hostSteamId.Trim();
+            LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? "HostPilot" : _playerName.Trim();
+            PrepareActiveClientTransport();
+            NetworkMatchLobby.ResetServerSessionCache(SelectedArenaSceneName);
+            _pendingHostGlobalScene = true;
+            _pendingHostClientConnect = false;
+            bool started = StartServerOnTransport(_steamTransport);
+            if (!started)
+                _pendingHostGlobalScene = false;
+            return started;
+        }
+
+        public bool StartClientSteam(string hostSteamId)
+        {
+            if (!EnsureNetworkRefs()) return false;
+            if (_steamTransport == null)
+            {
+                Debug.LogError("[ConnectionUI] FishySteamworks transport is not configured on NetworkManager.");
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(hostSteamId))
+            {
+                Debug.LogError("[ConnectionUI] Cannot connect over Steam without a valid host SteamID.");
+                return false;
+            }
+
+            BindFishNetSceneEvents();
+            ActiveTransportMode = TransportMode.Steam;
+            _pendingHostGlobalScene = false;
+            _pendingHostClientConnect = false;
+            _pendingSteamClientAddress = hostSteamId.Trim();
+            LocalPlayerName = string.IsNullOrWhiteSpace(_playerName) ? $"Pilot-{Random.Range(100, 999)}" : _playerName.Trim();
+            PrepareActiveClientTransport();
+            return _networkManager.ClientManager.StartConnection();
         }
 
         public void StopConnections()
@@ -403,25 +496,117 @@ namespace AirCroft.Networking
             _pausePanelRect = Rect.zero;
             _pendingHostGlobalScene = false;
             _pendingHostClientConnect = false;
-            if (_networkManager == null) return;
-            if (_networkManager.IsClientStarted)
-                _networkManager.ClientManager.StopConnection();
-            if (_networkManager.IsServerStarted)
+            if (_networkManager != null)
             {
-                _networkManager.ServerManager.StopConnection(true);
+                if (_networkManager.IsClientStarted)
+                    _networkManager.ClientManager.StopConnection();
+
+                StopAllServerTransports();
                 NetworkMatchLobby.ResetServerSessionCache(SelectedArenaSceneName);
             }
+
+            ConnectionsStopped?.Invoke();
         }
 
         private bool EnsureNetworkRefs()
         {
             if (_networkManager == null)
                 _networkManager = FindFirstObjectByType<NetworkManager>();
-            if (_networkManager != null && _tugboat == null)
-                _tugboat = _networkManager.GetComponent<Tugboat>();
+            if (_networkManager != null)
+                CacheTransportRefs();
             if (_matchFeed == null)
                 _matchFeed = FindFirstObjectByType<NetworkMatchFeed>();
             return _networkManager != null;
+        }
+
+        private void CacheTransportRefs()
+        {
+            if (_networkManager == null)
+                return;
+
+            if (_multipass == null)
+                _multipass = _networkManager.GetComponent<Multipass>();
+
+            if (_steamTransport == null)
+                _steamTransport = _multipass != null
+                    ? _multipass.GetTransport<SteamTransport>()
+                    : _networkManager.GetComponent<SteamTransport>();
+
+            if (_tugboat == null)
+                _tugboat = _multipass != null
+                    ? _multipass.GetTransport<Tugboat>()
+                    : _networkManager.GetComponent<Tugboat>();
+        }
+
+        private int GetMultipassTransportIndex(Transport target)
+        {
+            if (_multipass == null || target == null || _multipass.Transports == null)
+                return -1;
+
+            for (int i = 0; i < _multipass.Transports.Count; i++)
+            {
+                if (_multipass.Transports[i] == target)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private void PrepareActiveClientTransport()
+        {
+            if (ActiveTransportMode == TransportMode.Steam && _steamTransport != null)
+            {
+                if (!string.IsNullOrWhiteSpace(_pendingSteamClientAddress))
+                    _steamTransport.SetClientAddress(_pendingSteamClientAddress);
+                if (_multipass != null)
+                    _multipass.SetClientTransport(_steamTransport);
+            }
+            else if (_tugboat != null)
+            {
+                ConfigureTugboat(_address, _port);
+                if (_multipass != null)
+                    _multipass.SetClientTransport(_tugboat);
+            }
+        }
+
+        private bool StartServerOnTransport(Transport target)
+        {
+            if (_networkManager == null)
+                return false;
+
+            if (_multipass != null && !_multipass.GlobalServerActions)
+            {
+                int idx = GetMultipassTransportIndex(target);
+                if (idx < 0)
+                {
+                    Debug.LogError($"[ConnectionUI] Transport '{target?.GetType().Name ?? "null"}' not found inside Multipass.");
+                    return false;
+                }
+
+                return _multipass.StartConnection(true, idx);
+            }
+
+            return _networkManager.ServerManager.StartConnection();
+        }
+
+        private void StopAllServerTransports()
+        {
+            if (_networkManager == null)
+                return;
+
+            if (_multipass != null && !_multipass.GlobalServerActions && _multipass.Transports != null)
+            {
+                for (int i = 0; i < _multipass.Transports.Count; i++)
+                {
+                    Transport t = _multipass.Transports[i];
+                    if (t != null && t.GetConnectionState(true) != LocalConnectionState.Stopped)
+                        _multipass.StopServerConnection(true, i);
+                }
+                return;
+            }
+
+            if (_networkManager.IsServerStarted)
+                _networkManager.ServerManager.StopConnection(true);
         }
 
         private void ConfigureTugboat(string address, ushort port)

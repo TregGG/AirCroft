@@ -16,6 +16,7 @@ namespace AirCroft.Editor
     {
         private const string OutputDir = "Builds/Windows";
         private const string OutputExe = "Builds/Windows/AirCroft.exe";
+        private const string SteamAppIdFileName = "steam_appid.txt";
 
         [MenuItem("AirCroft/Build/Build Windows 64-bit (Release)")]
         public static void BuildWindows64Release()
@@ -80,6 +81,7 @@ namespace AirCroft.Editor
 
             if (summary.result == BuildResult.Succeeded)
             {
+                CopySteamAppIdToOutput();
                 double mb = summary.totalSize / (1024.0 * 1024.0);
                 Debug.Log($"[AirCroftBuildPipeline] BUILD SUCCEEDED in {summary.totalTime.TotalSeconds:F1}s | Size: {mb:F1} MB | Errors: {summary.totalErrors} | Warnings: {summary.totalWarnings} | Output: {Path.GetFullPath(OutputExe)}");
             }
@@ -87,6 +89,21 @@ namespace AirCroft.Editor
             {
                 Debug.LogError($"[AirCroftBuildPipeline] BUILD FAILED ({summary.result}) | Errors: {summary.totalErrors} | Warnings: {summary.totalWarnings}");
             }
+        }
+
+        private static void CopySteamAppIdToOutput()
+        {
+            string sourcePath = Path.GetFullPath(SteamAppIdFileName);
+            string destPath = Path.GetFullPath(Path.Combine(OutputDir, SteamAppIdFileName));
+            if (!File.Exists(sourcePath))
+            {
+                Debug.LogWarning($"[AirCroftBuildPipeline] '{sourcePath}' not found; Steamworks will not initialize in standalone build without steam_appid.txt.");
+                return;
+            }
+
+            File.Copy(sourcePath, destPath, overwrite: true);
+            string appId = File.ReadAllText(destPath).Trim();
+            Debug.Log($"[AirCroftBuildPipeline] Copied {SteamAppIdFileName} (AppID={appId}) -> {destPath}");
         }
     }
 }

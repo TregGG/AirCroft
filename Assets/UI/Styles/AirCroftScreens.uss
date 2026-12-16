@@ -95,6 +95,379 @@
     flex-direction: column;
 }
 
+.main-menu-card--wide {
+    width: 600px;
+}
+
+.steam-status-pill {
+    margin-top: 10px;
+    padding: 5px 10px;
+    align-self: flex-start;
+    background-color: rgba(14, 9, 13, 0.85);
+    border-width: 1px;
+    border-left-width: 3px;
+    border-color: var(--border-idle);
+    border-left-color: var(--accent-amber);
+    color: var(--text-secondary);
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.steam-status-pill--online {
+    border-left-color: var(--status-ready);
+    color: var(--status-ready);
+}
+
+.steam-seg-row {
+    flex-direction: row;
+    margin-bottom: 12px;
+}
+
+.steam-seg-btn {
+    flex-grow: 1;
+    height: 36px;
+    margin: 0 8px 0 0;
+    padding: 0 10px;
+    background-color: var(--bg-card-idle);
+    border-width: 1px;
+    border-color: var(--border-idle);
+    border-radius: 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.steam-seg-btn--last {
+    margin-right: 0;
+}
+
+.steam-seg-btn:hover {
+    background-color: var(--bg-card-hover);
+    color: var(--text-primary);
+}
+
+.steam-seg-btn.is-active {
+    background-color: var(--bg-card-selected);
+    border-color: var(--accent-cyan);
+    border-left-width: 4px;
+    color: var(--accent-cyan);
+}
+
+.steam-seg-btn.is-active-private {
+    background-color: rgba(252, 238, 9, 0.14);
+    border-color: var(--accent-yellow);
+    border-left-width: 4px;
+    color: var(--accent-yellow);
+}
+
+.steam-section {
+    flex-direction: column;
+}
+
+.steam-search-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.steam-search-field {
+    flex-grow: 1;
+    margin-bottom: 0;
+    margin-right: 8px;
+}
+
+.steam-refresh-btn {
+    height: 38px;
+    min-width: 92px;
+    padding: 0 12px;
+}
+
+.steam-filter-row {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+.steam-filter-chip {
+    flex-grow: 1;
+    height: 28px;
+    margin: 0 6px 0 0;
+    background-color: rgba(14, 9, 13, 0.85);
+    border-width: 1px;
+    border-color: var(--border-idle);
+    border-radius: 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.steam-filter-chip--last {
+    margin-right: 0;
+}
+
+.steam-filter-chip.is-active {
+    border-color: var(--accent-yellow);
+    color: var(--accent-yellow);
+    background-color: rgba(252, 238, 9, 0.12);
+}
+
+.steam-browser-scroll {
+    height: 196px;
+    margin-bottom: 10px;
+    padding: 6px;
+    background-color: rgba(9, 6, 10, 0.78);
+    border-width: 1px;
+    border-color: var(--border-idle);
+}
+
+.steam-lobby-row {
+    flex-direction: column;
+    padding: 8px 12px;
+    margin: 0 0 6px 0;
+    background-color: var(--bg-card-idle);
+    border-width: 1px;
+    border-left-width: 4px;
+    border-color: var(--border-idle);
+    border-left-color: var(--accent-cyan);
+    border-radius: 0;
+    -unity-text-align: upper-left;
+}
+
+.steam-lobby-row--private {
+    border-left-color: var(--accent-yellow);
+}
+
+.steam-lobby-row:hover {
+    background-color: var(--bg-card-hover);
+    border-color: var(--text-secondary);
+}
+
+.steam-lobby-row.is-selected {
+    background-color: var(--bg-card-selected);
+    border-color: var(--accent-yellow);
+}
+
+.steam-lobby-row-top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+.steam-lobby-row-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.steam-lobby-badge {
+    padding: 2px 7px;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    border-width: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.steam-lobby-badge--public {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.steam-lobby-badge--private {
+    border-color: var(--accent-yellow);
+    color: var(--accent-yellow);
+    background-color: rgba(252, 238, 9, 0.12);
+}
+
+.steam-pw-prompt {
+    flex-direction: column;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background-color: rgba(24, 14, 18, 0.96);
+    border-width: 1px;
+    border-left-width: 4px;
+    border-color: var(--accent-yellow);
+}
+
+.steam-pw-actions {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.steam-feedback-label {
+    margin-top: 4px;
+    margin-bottom: 6px;
+    padding: 6px 10px;
+    background-color: rgba(14, 9, 13, 0.9);
+    border-left-width: 3px;
+    border-left-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    white-space: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.steam-feedback-label--error {
+    border-left-color: var(--accent-crimson);
+    color: var(--accent-crimson);
+}
+
+/* ===========================
+   SHARED MODALS & INVITE FRIENDS
+   =========================== */
+.modal-backdrop-v2 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(7, 4, 8, 0.78);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-top-bar-v2 {
+    height: 46px;
+    padding: 0 20px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--accent-yellow);
+}
+
+.modal-body-v2 {
+    flex-direction: column;
+    padding: 18px 22px 20px 24px;
+}
+
+.invite-modal-v2 {
+    width: 620px;
+    max-width: 92%;
+    flex-direction: column;
+}
+
+.invite-friends-scroll {
+    height: 290px;
+    margin-bottom: 10px;
+    padding: 6px;
+    background-color: rgba(9, 6, 10, 0.84);
+    border-width: 1px;
+    border-color: var(--border-idle);
+}
+
+.friend-row-v2 {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    background-color: var(--bg-card-idle);
+    border-width: 1px;
+    border-left-width: 4px;
+    border-color: var(--border-idle);
+    border-left-color: var(--border-idle);
+}
+
+.friend-row-v2--online {
+    border-left-color: var(--accent-cyan);
+}
+
+.friend-row-v2--ingame {
+    border-left-color: var(--status-ready);
+}
+
+.friend-info-col {
+    flex-direction: column;
+    justify-content: center;
+}
+
+.friend-invite-btn {
+    height: 32px;
+    min-width: 96px;
+    padding: 0 12px;
+}
+
+.invite-footer-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.invite-footer-left {
+    flex-direction: row;
+    align-items: center;
+}
+
+.invite-action-btn {
+    height: 40px;
+    margin-right: 8px;
+    padding: 0 14px;
+}
+
+/* ===========================
+   SPLIT LOBBY BROWSER & POPUPS
+   =========================== */
+.browser-header-right {
+    flex-direction: row;
+    align-items: center;
+}
+
+.browser-lan-box {
+    flex-direction: column;
+    padding: 10px 12px;
+    background-color: rgba(12, 7, 11, 0.82);
+    border-width: 1px;
+    border-color: var(--border-idle);
+}
+
+.browser-lan-toggle {
+    height: 30px;
+    padding: 0 6px;
+    margin: 0;
+    background-color: transparent;
+    border-width: 0;
+    color: var(--text-secondary);
+    -unity-text-align: middle-left;
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.browser-lan-toggle:hover {
+    color: var(--accent-cyan);
+}
+
+.browser-full-scroll {
+    flex-grow: 1;
+    margin-bottom: 10px;
+    padding: 8px;
+    background-color: rgba(9, 6, 10, 0.78);
+    border-width: 1px;
+    border-color: var(--border-idle);
+}
+
+.steam-pw-inline-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.host-modal-v2 {
+    width: 560px;
+    max-width: 92%;
+    flex-direction: column;
+}
+
+.settings-modal-v2 {
+    width: 680px;
+    max-width: 94%;
+    flex-direction: column;
+}
+
 .main-menu-brand {
     margin-bottom: 24px;
 }

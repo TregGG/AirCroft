@@ -166,6 +166,15 @@ namespace AirCroft.Networking
         {
             base.OnStartClient();
             Active = this;
+
+            // On a listen-server (both Tugboat & FishySteamworks), lock the Host's authoritative ClientId
+            // as soon as the local client connection is ready and reconcile any early roster entries.
+            if (IsServerStarted && ClientManager != null && ClientManager.Connection != null && ClientManager.Connection.IsValid)
+            {
+                s_cachedHostClientId = ClientManager.Connection.ClientId;
+                ReconcileHostFlagsServer();
+            }
+
             UpdateLobbyProfileServerRpc(ConnectionUI.LocalPlayerName, ConnectionUI.SelectedJetId);
             LobbyStateChanged?.Invoke();
         }
@@ -207,13 +216,13 @@ namespace AirCroft.Networking
                 return;
 
             int cid = conn.ClientId;
-            if (s_cachedHostClientId < 0)
+            if (ClientManager != null && ClientManager.Connection != null && ClientManager.Connection.IsValid && ClientManager.Connection.ClientId == cid)
             {
-                // On a listen-server (Host), the local client connection is always Host.
-                if (ClientManager != null && ClientManager.Connection != null && ClientManager.Connection.ClientId == cid)
-                    s_cachedHostClientId = cid;
-                else if (cid == 0)
-                    s_cachedHostClientId = cid;
+                s_cachedHostClientId = cid;
+            }
+            else if (s_cachedHostClientId < 0 && cid == 0 && (ClientManager == null || ClientManager.Connection == null || !ClientManager.Connection.IsValid))
+            {
+                s_cachedHostClientId = cid;
             }
 
             bool isHost = IsHostConnectionServer(conn);
@@ -259,9 +268,30 @@ namespace AirCroft.Networking
         {
             if (conn == null)
                 return false;
-            if (ClientManager != null && ClientManager.Connection != null && conn.ClientId == ClientManager.Connection.ClientId)
-                return true;
+            if (ClientManager != null && ClientManager.Connection != null && ClientManager.Connection.IsValid)
+            {
+                s_cachedHostClientId = ClientManager.Connection.ClientId;
+                return conn.ClientId == s_cachedHostClientId;
+            }
             return s_cachedHostClientId >= 0 && conn.ClientId == s_cachedHostClientId;
+        }
+
+        [Server]
+        private void ReconcileHostFlagsServer()
+        {
+            if (s_cachedHostClientId < 0)
+                return;
+
+            for (int i = 0; i < _players.Count; i++)
+            {
+                LobbyPlayerEntry entry = _players[i];
+                bool shouldBeHost = entry.ClientId == s_cachedHostClientId;
+                if (entry.IsHost != shouldBeHost)
+                {
+                    entry.IsHost = shouldBeHost;
+                    _players[i] = entry;
+                }
+            }
         }
 
         // =========================================================================

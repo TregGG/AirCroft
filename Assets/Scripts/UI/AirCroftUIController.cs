@@ -38,17 +38,98 @@ namespace AirCroft.UI
         private NetworkTargetLock _cachedTargetLock;
         private NetworkObject _lastGuidedTargetSent;
 
-        // Main Menu elements (Disconnected)
+        // Main Menu & Split Lobby Browser elements (Disconnected — v3)
         private VisualElement _mainMenuScreen;
+        private VisualElement _mmCard;
+        private Label _mmSteamStatusPill;
         private VisualElement _mmPrimaryStack;
-        private VisualElement _mmConnectPanel;
-        private Label _mmConnectTitle;
-        private Button _mmHostBtn;
-        private Button _mmJoinBtn;
+        private Button _mmPlayBtn;
+        private Button _mmSettingsBtn;
         private Button _mmQuitBtn;
+
+        private VisualElement _playBrowserScreen;
+        private Label _browserSteamStatusPill;
+        private Label _browserLobbyCountLabel;
+        private Button _browserBackBtn;
+        private Button _browserHostBtn;
+        private Button _browserLanToggleBtn;
+        private Button _lanHostBtn;
+        private Button _lanJoinBtn;
+        private VisualElement _mmLanSection;
+        private TextField _mmLobbySearchInput;
+        private Button _mmLobbyRefreshBtn;
+        private Button _mmFilterAllBtn;
+        private Button _mmFilterPublicBtn;
+        private Button _mmFilterPrivateBtn;
+        private ScrollView _mmLobbyBrowserScroll;
+        private VisualElement _mmJoinPasswordBox;
+        private Label _mmJoinPasswordTitle;
+        private TextField _mmJoinPasswordInput;
+        private Button _mmJoinPasswordSubmitBtn;
+        private Button _mmJoinPasswordCancelBtn;
+        private Label _mmSteamFeedbackLabel;
+
+        // Host Setup Popup Modal (Phase 5B)
+        private VisualElement _hostSetupBackdrop;
+        private TextField _hostPopupCallsignInput;
+        private TextField _mmLobbyNameInput;
+        private Button _mmPrivacyPublicBtn;
+        private Button _mmPrivacyPrivateBtn;
+        private TextField _mmLobbyPasswordInput;
+        private Button _hostMax4Btn;
+        private Button _hostMax8Btn;
+        private Button _hostMax12Btn;
+        private Button _hostMax16Btn;
+        private Button _hostArenaNightBtn;
+        private Button _hostArenaDayBtn;
+        private Button _hostArenaSunsetBtn;
+        private Label _hostPopupFeedback;
+        private Button _hostPopupCancelBtn;
         private Button _mmConfirmConnectBtn;
-        private Button _mmBackBtn;
-        private bool _mmHostMode = true;
+
+        // Main Menu Settings Modal (Phase 5B)
+        private VisualElement _settingsBackdrop;
+        private Button _settingsCloseBtn;
+        private Button _mmAudioMuteBtn;
+        private Button _mmRumbleBtn;
+        private Button _mmInvertYBtn;
+        private Label _mmGamepadStatus;
+        private Slider _mmVolMaster;
+        private Slider _mmVolSfx;
+        private Slider _mmVolEngines;
+        private Slider _mmVolUi;
+        private Slider _mmVolAmbience;
+        private Label _mmVolMasterPct;
+        private Label _mmVolSfxPct;
+        private Label _mmVolEnginesPct;
+        private Label _mmVolUiPct;
+        private Label _mmVolAmbiencePct;
+
+        private bool _isPlayBrowserOpen;
+        private bool _isHostSetupOpen;
+        private bool _isSettingsModalOpen;
+        private bool _isLanDrawerOpen;
+        private bool _mmHostPrivate;
+        private int _hostMaxPlayers = SteamLobbyManager.DefaultMaxMembers;
+        private int _mmBrowserFilter; // 0 = All, 1 = Public, 2 = Private
+        private bool _userEditedCallsign;
+        private SteamLobbyManager.SteamLobbySummary? _selectedPrivateLobby;
+        private SteamLobbyManager _steamLobbyMgr;
+        private bool _steamEventsBound;
+
+        // Invite Steam Friends Modal elements (Phase 5A)
+        private VisualElement _inviteFriendsBackdrop;
+        private Label _inviteModalLobbyLabel;
+        private TextField _inviteFriendSearchInput;
+        private Button _inviteFriendRefreshBtn;
+        private ScrollView _inviteFriendsScroll;
+        private Label _inviteModalFeedback;
+        private Button _inviteCopyLinkBtn;
+        private Button _inviteOverlayBtn;
+        private Button _inviteCloseBtn;
+        private bool _isInviteModalOpen;
+        private readonly HashSet<ulong> _invitedFriendIds = new HashSet<ulong>();
+        private List<SteamLobbyManager.SteamFriendInfo> _cachedSteamFriends = new List<SteamLobbyManager.SteamFriendInfo>();
 
         // Connected Hangar Lobby elements (Pre-Spawn & Late-Join)
         private VisualElement _lobbyScreen;
@@ -61,6 +142,7 @@ namespace AirCroft.UI
         private Label _hangarClientSectorLabel;
         private Button _hangarStartMatchBtn;
         private Button _hangarSpawnBtn;
+        private Button _hangarInviteSteamBtn;
         private Button _hangarDisconnectBtn;
         private VisualElement _hangarJetRow;
         private VisualElement _hangarDeckStrip;
@@ -182,6 +264,7 @@ namespace AirCroft.UI
         private ScrollView _pauseSlotsContainer;
         private Button _pauseResumeBtn;
         private Button _pauseHangarBtn;
+        private Button _pauseInviteSteamBtn;
         private Button _pauseCancelSwapsBtn;
         private Button _pauseDisconnectBtn;
         private Button _pauseQuitBtn;
@@ -324,6 +407,10 @@ namespace AirCroft.UI
             NetworkMatchLobby.LobbyStateChanged += HandleLobbyStateChanged;
             ConnectionUI.KillConfirmed += HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered += HandleWorldVisorFx;
+            SteamBootstrap.SteamInitializedChanged += HandleSteamInitializedChanged;
+            BindSteamLobbyEvents();
+            ApplyDefaultSteamCallsignAndLobbyName();
+            RefreshSteamStatusUi();
         }
 
         private void OnDisable()
@@ -334,6 +421,8 @@ namespace AirCroft.UI
             NetworkMatchLobby.LobbyStateChanged -= HandleLobbyStateChanged;
             ConnectionUI.KillConfirmed -= HandleKillConfirmed;
             LocalVisualEffectRunner.VisorFxTriggered -= HandleWorldVisorFx;
+            SteamBootstrap.SteamInitializedChanged -= HandleSteamInitializedChanged;
+            UnbindSteamLobbyEvents();
             ConnectionUI.SetExternalUiState(false, false, false);
         }
 
@@ -410,14 +499,68 @@ namespace AirCroft.UI
         private void BindElements()
         {
             _mainMenuScreen = _root.Q<VisualElement>("main-menu-screen");
+            _mmCard = _root.Q<VisualElement>("main-menu-card");
+            _mmSteamStatusPill = _root.Q<Label>("mm-steam-status-pill");
             _mmPrimaryStack = _root.Q<VisualElement>("main-menu-primary");
-            _mmConnectPanel = _root.Q<VisualElement>("main-menu-connect-panel");
-            _mmConnectTitle = _root.Q<Label>("mm-connect-title");
-            _mmHostBtn = _root.Q<Button>("mm-host-btn");
-            _mmJoinBtn = _root.Q<Button>("mm-join-btn");
+            _mmPlayBtn = _root.Q<Button>("mm-play-btn");
+            _mmSettingsBtn = _root.Q<Button>("mm-settings-btn");
             _mmQuitBtn = _root.Q<Button>("mm-quit-btn");
+
+            _playBrowserScreen = _root.Q<VisualElement>("play-browser-screen");
+            _browserSteamStatusPill = _root.Q<Label>("browser-steam-status-pill");
+            _browserLobbyCountLabel = _root.Q<Label>("browser-lobby-count");
+            _browserBackBtn = _root.Q<Button>("browser-back-btn");
+            _browserHostBtn = _root.Q<Button>("browser-host-btn");
+            _browserLanToggleBtn = _root.Q<Button>("browser-lan-toggle-btn");
+            _lanHostBtn = _root.Q<Button>("lan-host-btn");
+            _lanJoinBtn = _root.Q<Button>("lan-join-btn");
+            _mmLanSection = _root.Q<VisualElement>("mm-lan-section");
+            _mmLobbySearchInput = _root.Q<TextField>("mm-lobby-search-input");
+            _mmLobbyRefreshBtn = _root.Q<Button>("mm-lobby-refresh-btn");
+            _mmFilterAllBtn = _root.Q<Button>("mm-filter-all-btn");
+            _mmFilterPublicBtn = _root.Q<Button>("mm-filter-public-btn");
+            _mmFilterPrivateBtn = _root.Q<Button>("mm-filter-private-btn");
+            _mmLobbyBrowserScroll = _root.Q<ScrollView>("mm-lobby-browser-scroll");
+            _mmJoinPasswordBox = _root.Q<VisualElement>("mm-join-password-box");
+            _mmJoinPasswordTitle = _root.Q<Label>("mm-join-password-title");
+            _mmJoinPasswordInput = _root.Q<TextField>("mm-join-password-input");
+            _mmJoinPasswordSubmitBtn = _root.Q<Button>("mm-join-password-submit-btn");
+            _mmJoinPasswordCancelBtn = _root.Q<Button>("mm-join-password-cancel-btn");
+            _mmSteamFeedbackLabel = _root.Q<Label>("mm-steam-feedback-label");
+
+            _hostSetupBackdrop = _root.Q<VisualElement>("host-setup-backdrop");
+            _hostPopupCallsignInput = _root.Q<TextField>("host-popup-callsign-input");
+            _mmLobbyNameInput = _root.Q<TextField>("mm-lobby-name-input");
+            _mmPrivacyPublicBtn = _root.Q<Button>("mm-privacy-public-btn");
+            _mmPrivacyPrivateBtn = _root.Q<Button>("mm-privacy-private-btn");
+            _mmLobbyPasswordInput = _root.Q<TextField>("mm-lobby-password-input");
+            _hostMax4Btn = _root.Q<Button>("host-max-4");
+            _hostMax8Btn = _root.Q<Button>("host-max-8");
+            _hostMax12Btn = _root.Q<Button>("host-max-12");
+            _hostMax16Btn = _root.Q<Button>("host-max-16");
+            _hostArenaNightBtn = _root.Q<Button>("host-arena-night");
+            _hostArenaDayBtn = _root.Q<Button>("host-arena-day");
+            _hostArenaSunsetBtn = _root.Q<Button>("host-arena-sunset");
+            _hostPopupFeedback = _root.Q<Label>("host-popup-feedback");
+            _hostPopupCancelBtn = _root.Q<Button>("host-popup-cancel-btn");
             _mmConfirmConnectBtn = _root.Q<Button>("mm-confirm-connect-btn");
-            _mmBackBtn = _root.Q<Button>("mm-back-btn");
+
+            _settingsBackdrop = _root.Q<VisualElement>("settings-backdrop");
+            _settingsCloseBtn = _root.Q<Button>("settings-close-btn");
+            _mmAudioMuteBtn = _root.Q<Button>("mm-audio-mute-btn");
+            _mmRumbleBtn = _root.Q<Button>("mm-rumble-btn");
+            _mmInvertYBtn = _root.Q<Button>("mm-invert-y-btn");
+            _mmGamepadStatus = _root.Q<Label>("mm-gamepad-status");
+            _mmVolMaster = _root.Q<Slider>("mm-vol-master");
+            _mmVolSfx = _root.Q<Slider>("mm-vol-sfx");
+            _mmVolEngines = _root.Q<Slider>("mm-vol-engines");
+            _mmVolUi = _root.Q<Slider>("mm-vol-ui");
+            _mmVolAmbience = _root.Q<Slider>("mm-vol-ambience");
+            _mmVolMasterPct = _root.Q<Label>("mm-vol-master-pct");
+            _mmVolSfxPct = _root.Q<Label>("mm-vol-sfx-pct");
+            _mmVolEnginesPct = _root.Q<Label>("mm-vol-engines-pct");
+            _mmVolUiPct = _root.Q<Label>("mm-vol-ui-pct");
+            _mmVolAmbiencePct = _root.Q<Label>("mm-vol-ambience-pct");
 
             _lobbyScreen = _root.Q<VisualElement>("lobby-screen");
             _lobbyStatusPill = _root.Q<Label>("lobby-status-pill");
@@ -429,6 +572,7 @@ namespace AirCroft.UI
             _hangarClientSectorLabel = _root.Q<Label>("hangar-client-sector-label");
             _hangarStartMatchBtn = _root.Q<Button>("hangar-start-match-btn");
             _hangarSpawnBtn = _root.Q<Button>("hangar-spawn-btn");
+            _hangarInviteSteamBtn = _root.Q<Button>("hangar-invite-steam-btn");
             _hangarDisconnectBtn = _root.Q<Button>("hangar-disconnect-btn");
             _hangarJetRow = _root.Q<VisualElement>("hangar-jet-row");
             _hangarDeckStrip = _root.Q<VisualElement>("hangar-deck-strip");
@@ -516,7 +660,18 @@ namespace AirCroft.UI
             if (_pauseTabAudio != null) _pauseTabAudio.clicked += () => SetPauseTab(true);
             _pauseResumeBtn = _root.Q<Button>("pause-resume-btn");
             _pauseHangarBtn = _root.Q<Button>("pause-hangar-btn");
+            _pauseInviteSteamBtn = _root.Q<Button>("pause-invite-steam-btn");
             _pauseCancelSwapsBtn = _root.Q<Button>("pause-cancel-swaps-btn");
+
+            _inviteFriendsBackdrop = _root.Q<VisualElement>("invite-friends-backdrop");
+            _inviteModalLobbyLabel = _root.Q<Label>("invite-modal-lobby-label");
+            _inviteFriendSearchInput = _root.Q<TextField>("invite-friend-search-input");
+            _inviteFriendRefreshBtn = _root.Q<Button>("invite-friend-refresh-btn");
+            _inviteFriendsScroll = _root.Q<ScrollView>("invite-friends-scroll");
+            _inviteModalFeedback = _root.Q<Label>("invite-modal-feedback");
+            _inviteCopyLinkBtn = _root.Q<Button>("invite-copy-link-btn");
+            _inviteOverlayBtn = _root.Q<Button>("invite-overlay-btn");
+            _inviteCloseBtn = _root.Q<Button>("invite-close-btn");
             _pauseDisconnectBtn = _root.Q<Button>("pause-disconnect-btn");
             _pauseQuitBtn = _root.Q<Button>("pause-quit-btn");
 
@@ -549,6 +704,8 @@ namespace AirCroft.UI
             {
                 if (_callsignInput != null)
                     _callsignInput.SetValueWithoutNotify(ConnectionUI.LocalPlayerName);
+                if (_hostPopupCallsignInput != null)
+                    _hostPopupCallsignInput.SetValueWithoutNotify(ConnectionUI.LocalPlayerName);
                 if (_ipInput != null)
                     _ipInput.SetValueWithoutNotify(_connectionUi.ServerAddress);
                 if (_portInput != null)
@@ -559,6 +716,19 @@ namespace AirCroft.UI
             {
                 _callsignInput.RegisterValueChangedCallback(evt =>
                 {
+                    _userEditedCallsign = true;
+                    _hostPopupCallsignInput?.SetValueWithoutNotify(evt.newValue);
+                    if (_connectionUi != null)
+                        _connectionUi.SetLocalPlayerName(evt.newValue);
+                });
+            }
+
+            if (_hostPopupCallsignInput != null)
+            {
+                _hostPopupCallsignInput.RegisterValueChangedCallback(evt =>
+                {
+                    _userEditedCallsign = true;
+                    _callsignInput?.SetValueWithoutNotify(evt.newValue);
                     if (_connectionUi != null)
                         _connectionUi.SetLocalPlayerName(evt.newValue);
                 });
@@ -574,38 +744,254 @@ namespace AirCroft.UI
                 _portInput.RegisterValueChangedCallback(evt => SyncEndpointFromInputs());
             }
 
-            // Main Menu 3-Option Navigation (Host / Join / Quit)
-            BindHoverCue(_mmHostBtn);
-            BindHoverCue(_mmJoinBtn);
+            // Forced ALL CAPS Steam lobby inputs
+            BindUppercaseTextField(_mmLobbyNameInput);
+            BindUppercaseTextField(_mmLobbyPasswordInput);
+            BindUppercaseTextField(_mmLobbySearchInput, _ => RebuildSteamLobbyBrowserRows());
+            BindUppercaseTextField(_mmJoinPasswordInput);
+
+            if (_mmJoinPasswordInput != null)
+            {
+                _mmJoinPasswordInput.RegisterCallback<KeyDownEvent>(evt =>
+                {
+                    if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
+                    {
+                        SubmitPrivateLobbyPassword();
+                        evt.StopPropagation();
+                    }
+                });
+            }
+
+            // Main Menu (PLAY / SETTINGS / QUIT), Split Lobby Browser, Host Setup Popup, & Settings Modal
+            BindHoverCue(_mmPlayBtn);
+            BindHoverCue(_mmSettingsBtn);
             BindHoverCue(_mmQuitBtn);
+            BindHoverCue(_browserBackBtn);
+            BindHoverCue(_browserHostBtn);
+            BindHoverCue(_browserLanToggleBtn);
+            BindHoverCue(_lanHostBtn);
+            BindHoverCue(_lanJoinBtn);
+            BindHoverCue(_mmLobbyRefreshBtn);
+            BindHoverCue(_mmFilterAllBtn);
+            BindHoverCue(_mmFilterPublicBtn);
+            BindHoverCue(_mmFilterPrivateBtn);
+            BindHoverCue(_mmJoinPasswordSubmitBtn);
+            BindHoverCue(_mmJoinPasswordCancelBtn);
+            BindHoverCue(_mmPrivacyPublicBtn);
+            BindHoverCue(_mmPrivacyPrivateBtn);
+            BindHoverCue(_hostMax4Btn);
+            BindHoverCue(_hostMax8Btn);
+            BindHoverCue(_hostMax12Btn);
+            BindHoverCue(_hostMax16Btn);
+            BindHoverCue(_hostArenaNightBtn);
+            BindHoverCue(_hostArenaDayBtn);
+            BindHoverCue(_hostArenaSunsetBtn);
+            BindHoverCue(_hostPopupCancelBtn);
             BindHoverCue(_mmConfirmConnectBtn);
-            BindHoverCue(_mmBackBtn);
+            BindHoverCue(_settingsCloseBtn);
             BindHoverCue(_hangarStartMatchBtn);
             BindHoverCue(_hangarSpawnBtn);
+            BindHoverCue(_hangarInviteSteamBtn);
             BindHoverCue(_hangarDisconnectBtn);
+            BindHoverCue(_pauseInviteSteamBtn);
 
-            if (_mmHostBtn != null)
-                _mmHostBtn.clicked += () => OpenMainMenuConnectPanel(hostMode: true);
-            if (_mmJoinBtn != null)
-                _mmJoinBtn.clicked += () => OpenMainMenuConnectPanel(hostMode: false);
+            if (_mmPlayBtn != null)
+                _mmPlayBtn.clicked += OpenPlayBrowserScreen;
+            if (_mmSettingsBtn != null)
+                _mmSettingsBtn.clicked += OpenSettingsModal;
             if (_mmQuitBtn != null)
                 _mmQuitBtn.clicked += QuitApplication;
-            if (_mmBackBtn != null)
-                _mmBackBtn.clicked += CloseMainMenuConnectPanel;
 
-            if (_mmConfirmConnectBtn != null)
+            if (_browserBackBtn != null)
+                _browserBackBtn.clicked += ClosePlayBrowserScreen;
+            if (_browserHostBtn != null)
+                _browserHostBtn.clicked += OpenHostSetupModal;
+            if (_browserLanToggleBtn != null)
             {
-                _mmConfirmConnectBtn.clicked += () =>
+                _browserLanToggleBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    SetLanDrawerOpen(!_isLanDrawerOpen);
+                };
+            }
+
+            if (_lanHostBtn != null)
+            {
+                _lanHostBtn.clicked += () =>
                 {
                     SyncEndpointFromInputs();
                     if (_callsignInput != null && _connectionUi != null)
                         _connectionUi.SetLocalPlayerName(_callsignInput.value);
                     OnUiSoundCue?.Invoke("select");
                     _spawnRequestPending = false;
-                    if (_mmHostMode)
-                        _connectionUi?.StartHost();
+                    _connectionUi?.StartHostLan();
+                };
+            }
+
+            if (_lanJoinBtn != null)
+            {
+                _lanJoinBtn.clicked += () =>
+                {
+                    SyncEndpointFromInputs();
+                    if (_callsignInput != null && _connectionUi != null)
+                        _connectionUi.SetLocalPlayerName(_callsignInput.value);
+                    OnUiSoundCue?.Invoke("select");
+                    _spawnRequestPending = false;
+                    _connectionUi?.StartClientLan(_ipInput != null ? _ipInput.value : null);
+                };
+            }
+
+            if (_mmPrivacyPublicBtn != null)
+                _mmPrivacyPublicBtn.clicked += () => SetHostPrivacy(isPrivate: false);
+            if (_mmPrivacyPrivateBtn != null)
+                _mmPrivacyPrivateBtn.clicked += () => SetHostPrivacy(isPrivate: true);
+
+            if (_hostMax4Btn != null) _hostMax4Btn.clicked += () => SetHostMaxPlayers(4);
+            if (_hostMax8Btn != null) _hostMax8Btn.clicked += () => SetHostMaxPlayers(8);
+            if (_hostMax12Btn != null) _hostMax12Btn.clicked += () => SetHostMaxPlayers(12);
+            if (_hostMax16Btn != null) _hostMax16Btn.clicked += () => SetHostMaxPlayers(16);
+
+            if (_hostArenaNightBtn != null) _hostArenaNightBtn.clicked += () => SetHostPopupArena(ConnectionUI.SceneNight);
+            if (_hostArenaDayBtn != null) _hostArenaDayBtn.clicked += () => SetHostPopupArena(ConnectionUI.SceneDay);
+            if (_hostArenaSunsetBtn != null) _hostArenaSunsetBtn.clicked += () => SetHostPopupArena(ConnectionUI.SceneSunset);
+
+            if (_hostPopupCancelBtn != null)
+                _hostPopupCancelBtn.clicked += CloseHostSetupModal;
+
+            if (_settingsCloseBtn != null)
+                _settingsCloseBtn.clicked += CloseSettingsModal;
+
+            if (_mmLobbyRefreshBtn != null)
+            {
+                _mmLobbyRefreshBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    HidePrivatePasswordPrompt();
+                    EnsureSteamLobbyManager()?.RefreshLobbyList();
+                };
+            }
+
+            if (_mmFilterAllBtn != null)
+                _mmFilterAllBtn.clicked += () => SetBrowserPrivacyFilter(0);
+            if (_mmFilterPublicBtn != null)
+                _mmFilterPublicBtn.clicked += () => SetBrowserPrivacyFilter(1);
+            if (_mmFilterPrivateBtn != null)
+                _mmFilterPrivateBtn.clicked += () => SetBrowserPrivacyFilter(2);
+
+            if (_mmJoinPasswordSubmitBtn != null)
+                _mmJoinPasswordSubmitBtn.clicked += SubmitPrivateLobbyPassword;
+            if (_mmJoinPasswordCancelBtn != null)
+            {
+                _mmJoinPasswordCancelBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("menu_close");
+                    HidePrivatePasswordPrompt();
+                };
+            }
+
+            if (_mmConfirmConnectBtn != null)
+            {
+                _mmConfirmConnectBtn.clicked += () =>
+                {
+                    string callsign = _hostPopupCallsignInput != null
+                        ? _hostPopupCallsignInput.value
+                        : (_callsignInput != null ? _callsignInput.value : ConnectionUI.LocalPlayerName);
+                    if (_connectionUi != null)
+                        _connectionUi.SetLocalPlayerName(callsign);
+                    _callsignInput?.SetValueWithoutNotify(callsign);
+
+                    OnUiSoundCue?.Invoke("select");
+                    _spawnRequestPending = false;
+                    SetHostPopupFeedback(string.Empty, isError: false);
+
+                    SteamLobbyManager mgr = EnsureSteamLobbyManager();
+                    if (mgr == null)
+                    {
+                        SetHostPopupFeedback("STEAM LOBBY MANAGER UNAVAILABLE", isError: true);
+                        return;
+                    }
+
+                    string lobbyName = _mmLobbyNameInput != null ? _mmLobbyNameInput.value : string.Empty;
+                    string password = _mmLobbyPasswordInput != null ? _mmLobbyPasswordInput.value : string.Empty;
+                    if (!mgr.HostSteamLobby(lobbyName, _mmHostPrivate, password, _hostMaxPlayers))
+                    {
+                        SetHostPopupFeedback(mgr.LastStatusMessage, isError: true);
+                        return;
+                    }
+
+                    SetHostPopupFeedback("CREATING STEAM LOBBY — ROUTING TO DEPLOYMENT BAY…", isError: false);
+                };
+            }
+
+            if (_hangarInviteSteamBtn != null)
+            {
+                _hangarInviteSteamBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("menu_open");
+                    OpenInviteFriendsModal();
+                };
+            }
+
+            if (_pauseInviteSteamBtn != null)
+            {
+                _pauseInviteSteamBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("menu_open");
+                    OpenInviteFriendsModal();
+                };
+            }
+
+            BindUppercaseTextField(_inviteFriendSearchInput, _ => RebuildInviteFriendsRows());
+            BindHoverCue(_inviteFriendRefreshBtn);
+            BindHoverCue(_inviteCopyLinkBtn);
+            BindHoverCue(_inviteOverlayBtn);
+            BindHoverCue(_inviteCloseBtn);
+
+            if (_inviteFriendRefreshBtn != null)
+            {
+                _inviteFriendRefreshBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    RefreshInviteFriendsList();
+                };
+            }
+
+            if (_inviteCopyLinkBtn != null)
+            {
+                _inviteCopyLinkBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    SteamLobbyManager mgr = EnsureSteamLobbyManager();
+                    string link = mgr != null ? mgr.GetSteamJoinLink() : string.Empty;
+                    if (!string.IsNullOrEmpty(link))
+                    {
+                        GUIUtility.systemCopyBuffer = link;
+                        SetInviteModalFeedback("COPIED STEAM JOIN LINK TO CLIPBOARD ✓", isError: false);
+                    }
                     else
-                        _connectionUi?.StartClient(_ipInput != null ? _ipInput.value : null);
+                    {
+                        SetInviteModalFeedback("NO ACTIVE STEAM LOBBY LINK AVAILABLE", isError: true);
+                    }
+                };
+            }
+
+            if (_inviteOverlayBtn != null)
+            {
+                _inviteOverlayBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    SteamLobbyManager mgr = EnsureSteamLobbyManager();
+                    if (mgr != null && !mgr.OpenSteamOverlayInvite())
+                        SetInviteModalFeedback(mgr.LastStatusMessage, isError: true);
+                };
+            }
+
+            if (_inviteCloseBtn != null)
+            {
+                _inviteCloseBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("menu_close");
+                    CloseInviteFriendsModal();
                 };
             }
 
@@ -654,7 +1040,9 @@ namespace AirCroft.UI
                 {
                     OnUiSoundCue?.Invoke("menu_close");
                     _spawnRequestPending = false;
-                    CloseMainMenuConnectPanel();
+                    CloseInviteFriendsModal();
+                    CloseHostSetupModal();
+                    _isPlayBrowserOpen = false;
                     _connectionUi?.StopConnections();
                 };
             }
@@ -731,26 +1119,680 @@ namespace AirCroft.UI
             el.RegisterCallback<PointerEnterEvent>(_ => OnUiSoundCue?.Invoke("hover"));
         }
 
-        private void OpenMainMenuConnectPanel(bool hostMode)
+        private void OpenPlayBrowserScreen()
         {
-            _mmHostMode = hostMode;
             OnUiSoundCue?.Invoke("menu_open");
-            _mmPrimaryStack?.AddToClassList("hidden");
-            _mmConnectPanel?.RemoveFromClassList("hidden");
+            _isPlayBrowserOpen = true;
+            _isSettingsModalOpen = false;
+            _settingsBackdrop?.AddToClassList("hidden");
+            CloseHostSetupModal(silent: true);
+            HidePrivatePasswordPrompt();
+            ClearSteamFeedback();
+            ApplyDefaultSteamCallsignAndLobbyName();
 
-            if (_mmConnectTitle != null)
-                _mmConnectTitle.text = hostMode ? "/// HOST NEW SERVER" : "/// JOIN EXISTING SERVER";
-            if (_mmConfirmConnectBtn != null)
-                _mmConfirmConnectBtn.text = hostMode ? "LAUNCH SERVER" : "CONNECT TO SERVER";
-            if (_ipInput != null)
-                _ipInput.EnableInClassList("hidden", hostMode);
+            // Auto-expand LAN drawer only if Steam is offline so offline/MPPM users immediately see IP/Port.
+            SetLanDrawerOpen(!SteamBootstrap.IsSteamInitialized);
+            RefreshBrowserFilterChips();
+            RefreshSteamStatusUi();
+
+            _mainMenuScreen?.AddToClassList("hidden");
+            _playBrowserScreen?.RemoveFromClassList("hidden");
+
+            if (SteamBootstrap.IsSteamInitialized)
+                EnsureSteamLobbyManager()?.RefreshLobbyList();
+            else
+                RebuildSteamLobbyBrowserRows();
         }
 
-        private void CloseMainMenuConnectPanel()
+        private void ClosePlayBrowserScreen()
         {
             OnUiSoundCue?.Invoke("menu_close");
-            _mmConnectPanel?.AddToClassList("hidden");
-            _mmPrimaryStack?.RemoveFromClassList("hidden");
+            _isPlayBrowserOpen = false;
+            CloseHostSetupModal(silent: true);
+            HidePrivatePasswordPrompt();
+            ClearSteamFeedback();
+            _playBrowserScreen?.AddToClassList("hidden");
+            _mainMenuScreen?.RemoveFromClassList("hidden");
+        }
+
+        private void OpenHostSetupModal()
+        {
+            OnUiSoundCue?.Invoke("menu_open");
+            _isHostSetupOpen = true;
+            HidePrivatePasswordPrompt();
+            ApplyDefaultSteamCallsignAndLobbyName();
+            if (_hostPopupCallsignInput != null)
+                _hostPopupCallsignInput.SetValueWithoutNotify(ConnectionUI.LocalPlayerName);
+
+            SetHostPopupFeedback(
+                SteamBootstrap.IsSteamInitialized
+                    ? string.Empty
+                    : "STEAM IS OFFLINE — USE DIRECT IP (LAN) IN THE LOBBY BROWSER",
+                isError: !SteamBootstrap.IsSteamInitialized);
+
+            RefreshHostPopupUi();
+            _hostSetupBackdrop?.RemoveFromClassList("hidden");
+        }
+
+        private void CloseHostSetupModal()
+        {
+            CloseHostSetupModal(silent: false);
+        }
+
+        private void CloseHostSetupModal(bool silent)
+        {
+            if (_isHostSetupOpen && !silent)
+                OnUiSoundCue?.Invoke("menu_close");
+            _isHostSetupOpen = false;
+            _hostSetupBackdrop?.AddToClassList("hidden");
+            SetHostPopupFeedback(string.Empty, isError: false);
+        }
+
+        private void OpenSettingsModal()
+        {
+            OnUiSoundCue?.Invoke("menu_open");
+            _isSettingsModalOpen = true;
+            RefreshAudioMixerUi();
+            RefreshControllerSettingsUi();
+            _settingsBackdrop?.RemoveFromClassList("hidden");
+        }
+
+        private void CloseSettingsModal()
+        {
+            if (_isSettingsModalOpen)
+                OnUiSoundCue?.Invoke("menu_close");
+            _isSettingsModalOpen = false;
+            _settingsBackdrop?.AddToClassList("hidden");
+        }
+
+        private void SetLanDrawerOpen(bool open)
+        {
+            _isLanDrawerOpen = open;
+            _mmLanSection?.EnableInClassList("hidden", !open);
+            if (_browserLanToggleBtn != null)
+                _browserLanToggleBtn.text = open ? "03 // DIRECT IP (LAN)  ▾" : "03 // DIRECT IP (LAN)  ▸";
+        }
+
+        private void SetHostPrivacy(bool isPrivate)
+        {
+            _mmHostPrivate = isPrivate;
+            OnUiSoundCue?.Invoke("select");
+            SetHostPopupFeedback(string.Empty, isError: false);
+            RefreshHostPopupUi();
+        }
+
+        private void SetHostMaxPlayers(int maxPlayers)
+        {
+            _hostMaxPlayers = maxPlayers;
+            OnUiSoundCue?.Invoke("select");
+            RefreshHostPopupUi();
+        }
+
+        private void SetHostPopupArena(string sceneName)
+        {
+            OnUiSoundCue?.Invoke("select");
+            if (_connectionUi == null)
+                _connectionUi = FindFirstObjectByType<ConnectionUI>();
+            _connectionUi?.SelectArenaScene(sceneName, previewInLobby: false);
+            RefreshHostPopupUi();
+        }
+
+        private void RefreshHostPopupUi()
+        {
+            _mmPrivacyPublicBtn?.EnableInClassList("is-active", !_mmHostPrivate);
+            _mmPrivacyPrivateBtn?.EnableInClassList("is-active-private", _mmHostPrivate);
+            _mmLobbyPasswordInput?.EnableInClassList("hidden", !_mmHostPrivate);
+
+            _hostMax4Btn?.EnableInClassList("is-active", _hostMaxPlayers == 4);
+            _hostMax8Btn?.EnableInClassList("is-active", _hostMaxPlayers == 8);
+            _hostMax12Btn?.EnableInClassList("is-active", _hostMaxPlayers == 12);
+            _hostMax16Btn?.EnableInClassList("is-active", _hostMaxPlayers == 16);
+
+            string arena = ConnectionUI.SelectedArenaSceneName;
+            _hostArenaNightBtn?.EnableInClassList("is-active", arena == ConnectionUI.SceneNight);
+            _hostArenaDayBtn?.EnableInClassList("is-active", arena == ConnectionUI.SceneDay);
+            _hostArenaSunsetBtn?.EnableInClassList("is-active", arena == ConnectionUI.SceneSunset);
+
+            if (_mmConfirmConnectBtn != null)
+                _mmConfirmConnectBtn.text = _mmHostPrivate ? "CREATE PRIVATE LOBBY" : "CREATE PUBLIC LOBBY";
+        }
+
+        private void SetHostPopupFeedback(string message, bool isError)
+        {
+            if (_hostPopupFeedback == null)
+                return;
+
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                _hostPopupFeedback.AddToClassList("hidden");
+                return;
+            }
+
+            _hostPopupFeedback.text = message.ToUpperInvariant();
+            _hostPopupFeedback.EnableInClassList("steam-feedback-label--error", isError);
+            _hostPopupFeedback.RemoveFromClassList("hidden");
+        }
+
+        private void SetBrowserPrivacyFilter(int filterMode)
+        {
+            _mmBrowserFilter = filterMode;
+            OnUiSoundCue?.Invoke("select");
+            HidePrivatePasswordPrompt();
+            RefreshBrowserFilterChips();
+            RebuildSteamLobbyBrowserRows();
+        }
+
+        private void RefreshBrowserFilterChips()
+        {
+            _mmFilterAllBtn?.EnableInClassList("is-active", _mmBrowserFilter == 0);
+            _mmFilterPublicBtn?.EnableInClassList("is-active", _mmBrowserFilter == 1);
+            _mmFilterPrivateBtn?.EnableInClassList("is-active", _mmBrowserFilter == 2);
+        }
+
+        private static void BindUppercaseTextField(TextField field, System.Action<string> onUpperChanged = null)
+        {
+            if (field == null)
+                return;
+
+            field.RegisterValueChangedCallback(evt =>
+            {
+                string raw = evt.newValue ?? string.Empty;
+                string upper = raw.ToUpperInvariant();
+                if (!string.Equals(raw, upper, System.StringComparison.Ordinal))
+                    field.SetValueWithoutNotify(upper);
+                onUpperChanged?.Invoke(upper);
+            });
+        }
+
+        private SteamLobbyManager EnsureSteamLobbyManager()
+        {
+            if (_steamLobbyMgr == null)
+                _steamLobbyMgr = SteamLobbyManager.Instance != null
+                    ? SteamLobbyManager.Instance
+                    : FindFirstObjectByType<SteamLobbyManager>();
+
+            if (_steamLobbyMgr != null && !_steamEventsBound)
+                BindSteamLobbyEvents();
+
+            return _steamLobbyMgr;
+        }
+
+        private void BindSteamLobbyEvents()
+        {
+            if (_steamEventsBound)
+                return;
+
+            if (_steamLobbyMgr == null)
+                _steamLobbyMgr = SteamLobbyManager.Instance != null
+                    ? SteamLobbyManager.Instance
+                    : FindFirstObjectByType<SteamLobbyManager>();
+
+            if (_steamLobbyMgr == null)
+                return;
+
+            _steamLobbyMgr.LobbyListUpdated += HandleSteamLobbyListUpdated;
+            _steamLobbyMgr.LobbyStateChanged += HandleSteamLobbyStateChanged;
+            _steamLobbyMgr.LobbyStatusMessageChanged += HandleSteamStatusMessageChanged;
+            _steamEventsBound = true;
+        }
+
+        private void UnbindSteamLobbyEvents()
+        {
+            if (!_steamEventsBound || _steamLobbyMgr == null)
+                return;
+
+            _steamLobbyMgr.LobbyListUpdated -= HandleSteamLobbyListUpdated;
+            _steamLobbyMgr.LobbyStateChanged -= HandleSteamLobbyStateChanged;
+            _steamLobbyMgr.LobbyStatusMessageChanged -= HandleSteamStatusMessageChanged;
+            _steamEventsBound = false;
+        }
+
+        private void HandleSteamInitializedChanged(bool initialized)
+        {
+            ApplyDefaultSteamCallsignAndLobbyName();
+            RefreshSteamStatusUi();
+        }
+
+        private void HandleSteamLobbyListUpdated(IReadOnlyList<SteamLobbyManager.SteamLobbySummary> lobbies)
+        {
+            RebuildSteamLobbyBrowserRows();
+        }
+
+        private void HandleSteamLobbyStateChanged()
+        {
+            RefreshSteamStatusUi();
+            RefreshHangarLobbyState();
+        }
+
+        private void HandleSteamStatusMessageChanged(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+
+            bool isErr = message.Contains("FAILED") || message.Contains("INCORRECT") || message.Contains("OFFLINE") || message.Contains("ENTER A PASSWORD") || message.Contains("COULD NOT");
+            SetSteamFeedback(message, isError: isErr);
+        }
+
+        private void ApplyDefaultSteamCallsignAndLobbyName()
+        {
+            if (SteamBootstrap.IsSteamInitialized && !string.IsNullOrWhiteSpace(SteamBootstrap.LocalPersonaName))
+            {
+                string persona = SteamBootstrap.LocalPersonaName.Trim();
+                if (persona.Length > 18)
+                    persona = persona.Substring(0, 18).Trim();
+
+                if (!_userEditedCallsign && !string.IsNullOrEmpty(persona))
+                {
+                    _callsignInput?.SetValueWithoutNotify(persona);
+                    _hostPopupCallsignInput?.SetValueWithoutNotify(persona);
+                    _connectionUi?.SetLocalPlayerName(persona);
+                }
+
+                if (_mmLobbyNameInput != null && string.IsNullOrWhiteSpace(_mmLobbyNameInput.value))
+                {
+                    string defaultLobby = SteamLobbyManager.NormalizeUppercase($"{persona} LOBBY", 28);
+                    _mmLobbyNameInput.SetValueWithoutNotify(defaultLobby);
+                }
+            }
+            else if (_mmLobbyNameInput != null && string.IsNullOrWhiteSpace(_mmLobbyNameInput.value))
+            {
+                _mmLobbyNameInput.SetValueWithoutNotify("VICTORIA BAY LOBBY");
+            }
+        }
+
+        private void RefreshSteamStatusUi()
+        {
+            bool online = SteamBootstrap.IsSteamInitialized;
+            string statusText = online
+                ? $"● STEAM ONLINE // {SteamLobbyManager.NormalizeUppercase(SteamBootstrap.LocalPersonaName, 18)}"
+                : "○ STEAM OFFLINE // LAN MODE";
+
+            if (_mmSteamStatusPill != null)
+            {
+                _mmSteamStatusPill.text = statusText;
+                _mmSteamStatusPill.EnableInClassList("steam-status-pill--online", online);
+            }
+
+            if (_browserSteamStatusPill != null)
+            {
+                _browserSteamStatusPill.text = statusText;
+                _browserSteamStatusPill.EnableInClassList("steam-status-pill--online", online);
+            }
+
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            bool canInvite = online && mgr != null && mgr.IsInLobby;
+            _hangarInviteSteamBtn?.EnableInClassList("hidden", !canInvite);
+            _pauseInviteSteamBtn?.EnableInClassList("hidden", !canInvite);
+        }
+
+        private void RebuildSteamLobbyBrowserRows()
+        {
+            if (_mmLobbyBrowserScroll == null)
+                return;
+
+            _mmLobbyBrowserScroll.Clear();
+
+            if (!SteamBootstrap.IsSteamInitialized)
+            {
+                Label offLbl = new Label("STEAM CLIENT OFFLINE — SWITCH TO DIRECT IP (LAN)");
+                offLbl.AddToClassList("type-micro-bold");
+                offLbl.style.color = Yellow;
+                offLbl.style.marginTop = 14;
+                offLbl.style.marginLeft = 8;
+                _mmLobbyBrowserScroll.Add(offLbl);
+                return;
+            }
+
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            if (mgr == null)
+                return;
+
+            if (mgr.IsRefreshingLobbies)
+            {
+                Label scanLbl = new Label("SCANNING AIRCROFT STEAM LOBBIES…");
+                scanLbl.AddToClassList("type-micro-bold");
+                scanLbl.style.color = Cyan;
+                scanLbl.style.marginTop = 14;
+                scanLbl.style.marginLeft = 8;
+                _mmLobbyBrowserScroll.Add(scanLbl);
+                return;
+            }
+
+            string searchQuery = _mmLobbySearchInput != null
+                ? SteamLobbyManager.NormalizeUppercase(_mmLobbySearchInput.value, 28)
+                : string.Empty;
+
+            IReadOnlyList<SteamLobbyManager.SteamLobbySummary> all = mgr.DiscoveredLobbies;
+            int shown = 0;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                SteamLobbyManager.SteamLobbySummary lobby = all[i];
+                if (_mmBrowserFilter == 1 && lobby.IsPrivate)
+                    continue;
+                if (_mmBrowserFilter == 2 && !lobby.IsPrivate)
+                    continue;
+
+                if (!string.IsNullOrEmpty(searchQuery))
+                {
+                    bool nameMatch = !string.IsNullOrEmpty(lobby.LobbyName)
+                        && lobby.LobbyName.IndexOf(searchQuery, System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    bool hostMatch = !string.IsNullOrEmpty(lobby.HostName)
+                        && lobby.HostName.IndexOf(searchQuery, System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!nameMatch && !hostMatch)
+                        continue;
+                }
+
+                shown++;
+                Button rowBtn = new Button();
+                rowBtn.AddToClassList("steam-lobby-row");
+                if (lobby.IsPrivate)
+                    rowBtn.AddToClassList("steam-lobby-row--private");
+                if (_selectedPrivateLobby.HasValue && _selectedPrivateLobby.Value.LobbyId == lobby.LobbyId)
+                    rowBtn.AddToClassList("is-selected");
+                BindHoverCue(rowBtn);
+
+                VisualElement top = new VisualElement();
+                top.pickingMode = PickingMode.Ignore;
+                top.AddToClassList("steam-lobby-row-top");
+
+                Label nameLbl = new Label(lobby.LobbyName);
+                nameLbl.pickingMode = PickingMode.Ignore;
+                nameLbl.AddToClassList("type-body");
+                nameLbl.style.color = new Color(0.95f, 0.98f, 1f, 1f);
+                top.Add(nameLbl);
+
+                Label badge = new Label(lobby.IsPrivate ? "PRIVATE // LOCKED" : "PUBLIC");
+                badge.pickingMode = PickingMode.Ignore;
+                badge.AddToClassList("steam-lobby-badge");
+                badge.AddToClassList(lobby.IsPrivate ? "steam-lobby-badge--private" : "steam-lobby-badge--public");
+                top.Add(badge);
+
+                VisualElement bottom = new VisualElement();
+                bottom.pickingMode = PickingMode.Ignore;
+                bottom.AddToClassList("steam-lobby-row-bottom");
+
+                string arenaName = ConnectionUI.GetArenaDisplayName(lobby.ArenaScene);
+                Label metaLbl = new Label($"HOST: {lobby.HostName}  •  {arenaName}");
+                metaLbl.pickingMode = PickingMode.Ignore;
+                metaLbl.AddToClassList("type-micro");
+                bottom.Add(metaLbl);
+
+                Label playersLbl = new Label($"{lobby.MemberCount}/{lobby.MaxMembers} PILOTS");
+                playersLbl.pickingMode = PickingMode.Ignore;
+                playersLbl.AddToClassList("type-micro-bold");
+                playersLbl.style.color = Cyan;
+                bottom.Add(playersLbl);
+
+                rowBtn.Add(top);
+                rowBtn.Add(bottom);
+
+                SteamLobbyManager.SteamLobbySummary captured = lobby;
+                rowBtn.clicked += () => OnSteamLobbyRowClicked(captured);
+                _mmLobbyBrowserScroll.Add(rowBtn);
+            }
+
+            if (_browserLobbyCountLabel != null)
+                _browserLobbyCountLabel.text = $"{shown} LOBB{(shown == 1 ? "Y" : "IES")}";
+
+            if (shown == 0)
+            {
+                string emptyText = string.IsNullOrEmpty(searchQuery)
+                    ? "NO ACTIVE AIRCROFT LOBBIES FOUND — CLICK REFRESH OR HOST ONE"
+                    : $"NO LOBBIES MATCHING \"{searchQuery}\"";
+                Label emptyLbl = new Label(emptyText);
+                emptyLbl.AddToClassList("type-micro");
+                emptyLbl.style.color = new Color(0.60f, 0.69f, 0.75f, 0.92f);
+                emptyLbl.style.marginTop = 14;
+                emptyLbl.style.marginLeft = 8;
+                emptyLbl.style.whiteSpace = WhiteSpace.Normal;
+                _mmLobbyBrowserScroll.Add(emptyLbl);
+            }
+        }
+
+        private void OnSteamLobbyRowClicked(SteamLobbyManager.SteamLobbySummary lobby)
+        {
+            OnUiSoundCue?.Invoke("select");
+            if (_callsignInput != null && _connectionUi != null)
+                _connectionUi.SetLocalPlayerName(_callsignInput.value);
+
+            if (lobby.IsPrivate)
+            {
+                _selectedPrivateLobby = lobby;
+                ClearSteamFeedback();
+                if (_mmJoinPasswordTitle != null)
+                    _mmJoinPasswordTitle.text = $"ENTER PASSWORD FOR {lobby.LobbyName}";
+                _mmJoinPasswordInput?.SetValueWithoutNotify(string.Empty);
+                _mmJoinPasswordBox?.RemoveFromClassList("hidden");
+                _mmJoinPasswordInput?.Focus();
+                RebuildSteamLobbyBrowserRows();
+                return;
+            }
+
+            HidePrivatePasswordPrompt();
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            if (mgr != null && !mgr.TryJoinLobbyFromBrowser(lobby, string.Empty, out string err))
+                SetSteamFeedback(err, isError: true);
+        }
+
+        private void SubmitPrivateLobbyPassword()
+        {
+            if (!_selectedPrivateLobby.HasValue)
+                return;
+
+            OnUiSoundCue?.Invoke("select");
+            if (_callsignInput != null && _connectionUi != null)
+                _connectionUi.SetLocalPlayerName(_callsignInput.value);
+
+            string entered = _mmJoinPasswordInput != null ? _mmJoinPasswordInput.value : string.Empty;
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            if (mgr == null)
+                return;
+
+            if (!mgr.TryJoinLobbyFromBrowser(_selectedPrivateLobby.Value, entered, out string err))
+            {
+                SetSteamFeedback(err, isError: true);
+                return;
+            }
+
+            HidePrivatePasswordPrompt();
+        }
+
+        private void HidePrivatePasswordPrompt()
+        {
+            _selectedPrivateLobby = null;
+            _mmJoinPasswordBox?.AddToClassList("hidden");
+            _mmJoinPasswordInput?.SetValueWithoutNotify(string.Empty);
+        }
+
+        private void SetSteamFeedback(string message, bool isError)
+        {
+            if (_mmSteamFeedbackLabel == null)
+                return;
+
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                _mmSteamFeedbackLabel.AddToClassList("hidden");
+                return;
+            }
+
+            _mmSteamFeedbackLabel.text = message.ToUpperInvariant();
+            _mmSteamFeedbackLabel.EnableInClassList("steam-feedback-label--error", isError);
+            _mmSteamFeedbackLabel.RemoveFromClassList("hidden");
+        }
+
+        private void ClearSteamFeedback()
+        {
+            _mmSteamFeedbackLabel?.AddToClassList("hidden");
+        }
+
+        private void OpenInviteFriendsModal()
+        {
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            if (mgr == null || !mgr.IsInLobby || !SteamBootstrap.IsSteamInitialized)
+                return;
+
+            _isInviteModalOpen = true;
+            _invitedFriendIds.Clear();
+            _inviteFriendSearchInput?.SetValueWithoutNotify(string.Empty);
+            if (_inviteModalLobbyLabel != null)
+            {
+                string lobbyName = string.IsNullOrWhiteSpace(mgr.CurrentLobbyName) ? "STEAM LOBBY" : mgr.CurrentLobbyName;
+                _inviteModalLobbyLabel.text = $"{lobbyName} • {(mgr.CurrentLobbyIsPrivate ? "PRIVATE" : "PUBLIC")}";
+            }
+
+            if (_inviteOverlayBtn != null)
+            {
+                bool overlayOk = mgr.IsSteamOverlayAvailable;
+                _inviteOverlayBtn.text = overlayOk ? "STEAM OVERLAY" : "OVERLAY (STEAM LAUNCH)";
+            }
+
+            SetInviteModalFeedback(string.Empty, isError: false);
+            _inviteFriendsBackdrop?.RemoveFromClassList("hidden");
+            RefreshInviteFriendsList();
+        }
+
+        private void CloseInviteFriendsModal()
+        {
+            _isInviteModalOpen = false;
+            _inviteFriendsBackdrop?.AddToClassList("hidden");
+        }
+
+        private void RefreshInviteFriendsList()
+        {
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            _cachedSteamFriends = mgr != null
+                ? mgr.GetSteamFriends()
+                : new List<SteamLobbyManager.SteamFriendInfo>();
+            RebuildInviteFriendsRows();
+        }
+
+        private void RebuildInviteFriendsRows()
+        {
+            if (_inviteFriendsScroll == null)
+                return;
+
+            _inviteFriendsScroll.Clear();
+            string query = _inviteFriendSearchInput != null
+                ? SteamLobbyManager.NormalizeUppercase(_inviteFriendSearchInput.value, 28)
+                : string.Empty;
+
+            int shown = 0;
+            for (int i = 0; i < _cachedSteamFriends.Count; i++)
+            {
+                SteamLobbyManager.SteamFriendInfo friend = _cachedSteamFriends[i];
+                if (!string.IsNullOrEmpty(query)
+                    && friend.PersonaName.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+
+                shown++;
+                VisualElement row = new VisualElement();
+                row.AddToClassList("friend-row-v2");
+                if (friend.IsInGame)
+                    row.AddToClassList("friend-row-v2--ingame");
+                else if (friend.IsOnline)
+                    row.AddToClassList("friend-row-v2--online");
+
+                VisualElement info = new VisualElement();
+                info.AddToClassList("friend-info-col");
+
+                Label nameLbl = new Label(friend.PersonaName);
+                nameLbl.AddToClassList("type-body");
+                nameLbl.style.color = friend.IsOnline
+                    ? new Color(0.95f, 0.98f, 1f, 1f)
+                    : new Color(0.60f, 0.68f, 0.74f, 0.85f);
+                info.Add(nameLbl);
+
+                Label statusLbl = new Label(friend.StatusLabel);
+                statusLbl.AddToClassList("type-micro-bold");
+                statusLbl.style.color = friend.IsInSameGame ? ReadyGreen
+                    : friend.IsInGame ? Cyan
+                    : friend.IsOnline ? Yellow
+                    : new Color(0.50f, 0.56f, 0.62f, 0.8f);
+                info.Add(statusLbl);
+
+                bool alreadySent = _invitedFriendIds.Contains(friend.SteamId.m_SteamID);
+                Button invBtn = new Button();
+                invBtn.text = alreadySent ? "SENT ✓" : "INVITE";
+                invBtn.AddToClassList("btn-v2");
+                invBtn.AddToClassList(alreadySent ? "btn-v2--secondary" : "btn-v2--primary");
+                invBtn.AddToClassList("friend-invite-btn");
+                invBtn.SetEnabled(!alreadySent);
+                BindHoverCue(invBtn);
+
+                SteamLobbyManager.SteamFriendInfo captured = friend;
+                invBtn.clicked += () =>
+                {
+                    OnUiSoundCue?.Invoke("select");
+                    SteamLobbyManager mgr = EnsureSteamLobbyManager();
+                    if (mgr != null && mgr.InviteFriendToLobby(captured.SteamId))
+                    {
+                        _invitedFriendIds.Add(captured.SteamId.m_SteamID);
+                        invBtn.text = "SENT ✓";
+                        invBtn.RemoveFromClassList("btn-v2--primary");
+                        invBtn.AddToClassList("btn-v2--secondary");
+                        invBtn.SetEnabled(false);
+                        SetInviteModalFeedback($"STEAM INVITE SENT TO {captured.PersonaName.ToUpperInvariant()} ✓", isError: false);
+                    }
+                    else
+                    {
+                        SetInviteModalFeedback($"FAILED TO INVITE {captured.PersonaName.ToUpperInvariant()}", isError: true);
+                    }
+                };
+
+                row.Add(info);
+                row.Add(invBtn);
+                _inviteFriendsScroll.Add(row);
+            }
+
+            if (_browserLobbyCountLabel != null)
+                _browserLobbyCountLabel.text = $"{shown} LOBB{(shown == 1 ? "Y" : "IES")}";
+
+            if (shown == 0)
+            {
+                Label emptyLbl = new Label(string.IsNullOrEmpty(query)
+                    ? "NO STEAM FRIENDS FOUND — USE 'COPY JOIN LINK' TO SHARE DIRECTLY"
+                    : $"NO FRIENDS MATCHING \"{query}\"");
+                emptyLbl.AddToClassList("type-micro");
+                emptyLbl.style.color = new Color(0.60f, 0.69f, 0.75f, 0.92f);
+                emptyLbl.style.marginTop = 14;
+                emptyLbl.style.marginLeft = 8;
+                emptyLbl.style.whiteSpace = WhiteSpace.Normal;
+                _inviteFriendsScroll.Add(emptyLbl);
+            }
+        }
+
+        private void SetInviteModalFeedback(string message, bool isError)
+        {
+            if (_inviteModalFeedback == null)
+                return;
+
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                _inviteModalFeedback.AddToClassList("hidden");
+                return;
+            }
+
+            _inviteModalFeedback.text = message.ToUpperInvariant();
+            _inviteModalFeedback.EnableInClassList("steam-feedback-label--error", isError);
+            _inviteModalFeedback.RemoveFromClassList("hidden");
+        }
+
+        private string FormatLobbyStatusPill(string activeArena, bool matchStarted, bool isHost)
+        {
+            string arenaLabel = ConnectionUI.GetArenaDisplayName(activeArena);
+            string stateTag = matchStarted ? "MATCH LIVE" : (isHost ? "PRE-MATCH" : "WAITING");
+
+            SteamLobbyManager mgr = EnsureSteamLobbyManager();
+            if (ConnectionUI.ActiveTransportMode == ConnectionUI.TransportMode.Steam && mgr != null && mgr.IsInLobby)
+            {
+                string lobbyName = string.IsNullOrWhiteSpace(mgr.CurrentLobbyName) ? "STEAM LOBBY" : mgr.CurrentLobbyName;
+                string privacy = mgr.CurrentLobbyIsPrivate ? "PRIVATE" : "PUBLIC";
+                return $"{lobbyName}  •  {privacy}  •  {arenaLabel}  •  {stateTag}";
+            }
+
+            ushort port = _connectionUi != null ? _connectionUi.ServerPort : (ushort)7770;
+            return $"{arenaLabel}  •  LAN PORT {port}  •  {stateTag}";
         }
 
         private void BuildHangarJetCards()
@@ -862,11 +1904,11 @@ namespace AirCroft.UI
 
             if (_lobbyStatusPill != null)
             {
-                ushort port = _connectionUi != null ? _connectionUi.ServerPort : (ushort)7770;
-                string stateTag = matchStarted ? "MATCH LIVE" : (isHost ? "PRE-MATCH" : "WAITING");
-                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(activeArena)}  •  PORT {port}  •  {stateTag}";
+                _lobbyStatusPill.text = FormatLobbyStatusPill(activeArena, matchStarted, isHost);
                 _lobbyStatusPill.EnableInClassList("lobby-status-pill--live", matchStarted);
             }
+
+            RefreshSteamStatusUi();
 
             // Host-only arena settings vs Client read-only sector badge
             _hangarHostPanel?.EnableInClassList("hidden", !isHost);
@@ -1026,8 +2068,9 @@ namespace AirCroft.UI
 
             if (_lobbyStatusPill != null)
             {
-                ushort port = _connectionUi != null ? _connectionUi.ServerPort : (ushort)7770;
-                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(cur)} // PORT {port}";
+                bool matchStarted = lobby != null && lobby.IsSpawned && lobby.MatchStarted;
+                bool isHost = lobby != null && lobby.IsSpawned && lobby.IsLocalPlayerHost;
+                _lobbyStatusPill.text = FormatLobbyStatusPill(cur, matchStarted, isHost);
             }
         }
 
@@ -1039,77 +2082,107 @@ namespace AirCroft.UI
             BindAudioSlider(_pauseVolUi,       _pauseVolUiPct,       AirCroftAudioBus.Ui);
             BindAudioSlider(_pauseVolAmbience, _pauseVolAmbiencePct, AirCroftAudioBus.Ambience);
 
-            if (_pauseAudioMuteBtn != null)
-            {
-                _pauseAudioMuteBtn.clicked += () =>
-                {
-                    AirCroftAudioManager mgr = AirCroftAudioManager.EnsureInstance();
-                    if (mgr == null) return;
-                    mgr.SetMuted(!mgr.IsMuted);
-                    RefreshAudioMixerUi();
-                    if (!mgr.IsMuted)
-                        OnUiSoundCue?.Invoke("select");
-                };
-            }
+            BindAudioSlider(_mmVolMaster,   _mmVolMasterPct,   AirCroftAudioBus.Master);
+            BindAudioSlider(_mmVolSfx,      _mmVolSfxPct,      AirCroftAudioBus.Sfx);
+            BindAudioSlider(_mmVolEngines,  _mmVolEnginesPct,  AirCroftAudioBus.Engines);
+            BindAudioSlider(_mmVolUi,       _mmVolUiPct,       AirCroftAudioBus.Ui);
+            BindAudioSlider(_mmVolAmbience, _mmVolAmbiencePct, AirCroftAudioBus.Ambience);
 
-            if (_pauseRumbleBtn != null)
-            {
-                _pauseRumbleBtn.clicked += () =>
-                {
-                    AirCroftGamepadHaptics.Enabled = !AirCroftGamepadHaptics.Enabled;
-                    RefreshControllerSettingsUi();
-                    OnUiSoundCue?.Invoke("select");
-                    if (AirCroftGamepadHaptics.Enabled)
-                        AirCroftGamepadHaptics.Pulse(0.28f, 0.36f, 0.10f);
-                };
-            }
-
-            if (_pauseInvertYBtn != null)
-            {
-                _pauseInvertYBtn.clicked += () =>
-                {
-                    AirCroftInput.InvertPitchY = !AirCroftInput.InvertPitchY;
-                    RefreshControllerSettingsUi();
-                    OnUiSoundCue?.Invoke("select");
-                };
-            }
+            BindMuteButton(_pauseAudioMuteBtn);
+            BindMuteButton(_mmAudioMuteBtn);
+            BindRumbleButton(_pauseRumbleBtn);
+            BindRumbleButton(_mmRumbleBtn);
+            BindInvertYButton(_pauseInvertYBtn);
+            BindInvertYButton(_mmInvertYBtn);
 
             RefreshAudioMixerUi();
             RefreshControllerSettingsUi();
         }
 
+        private void BindMuteButton(Button btn)
+        {
+            if (btn == null) return;
+            BindHoverCue(btn);
+            btn.clicked += () =>
+            {
+                AirCroftAudioManager mgr = AirCroftAudioManager.EnsureInstance();
+                if (mgr == null) return;
+                mgr.SetMuted(!mgr.IsMuted);
+                RefreshAudioMixerUi();
+                if (!mgr.IsMuted)
+                    OnUiSoundCue?.Invoke("select");
+            };
+        }
+
+        private void BindRumbleButton(Button btn)
+        {
+            if (btn == null) return;
+            BindHoverCue(btn);
+            btn.clicked += () =>
+            {
+                AirCroftGamepadHaptics.Enabled = !AirCroftGamepadHaptics.Enabled;
+                RefreshControllerSettingsUi();
+                OnUiSoundCue?.Invoke("select");
+                if (AirCroftGamepadHaptics.Enabled)
+                    AirCroftGamepadHaptics.Pulse(0.28f, 0.36f, 0.10f);
+            };
+        }
+
+        private void BindInvertYButton(Button btn)
+        {
+            if (btn == null) return;
+            BindHoverCue(btn);
+            btn.clicked += () =>
+            {
+                AirCroftInput.InvertPitchY = !AirCroftInput.InvertPitchY;
+                RefreshControllerSettingsUi();
+                OnUiSoundCue?.Invoke("select");
+            };
+        }
+
         private void RefreshControllerSettingsUi()
         {
-            if (_pauseRumbleBtn != null)
-            {
-                bool on = AirCroftGamepadHaptics.Enabled;
-                _pauseRumbleBtn.text = on ? "RUMBLE: ON" : "RUMBLE: OFF";
-                _pauseRumbleBtn.EnableInClassList("btn-v2--primary", on);
-                _pauseRumbleBtn.EnableInClassList("btn-v2--secondary", !on);
-            }
+            bool on = AirCroftGamepadHaptics.Enabled;
+            ApplyToggleButton(_pauseRumbleBtn, on, "RUMBLE: ON", "RUMBLE: OFF");
+            ApplyToggleButton(_mmRumbleBtn,    on, "RUMBLE: ON", "RUMBLE: OFF");
 
-            if (_pauseInvertYBtn != null)
+            bool inv = AirCroftInput.InvertPitchY;
+            ApplyToggleButton(_pauseInvertYBtn, inv, "INVERT PITCH Y: ON", "INVERT PITCH Y: OFF");
+            ApplyToggleButton(_mmInvertYBtn,    inv, "INVERT PITCH Y: ON", "INVERT PITCH Y: OFF");
+
+            string gpText;
+            Color gpColor;
+            if (AirCroftInput.HasGamepadConnected)
             {
-                bool inv = AirCroftInput.InvertPitchY;
-                _pauseInvertYBtn.text = inv ? "INVERT PITCH Y: ON" : "INVERT PITCH Y: OFF";
-                _pauseInvertYBtn.EnableInClassList("btn-v2--primary", inv);
-                _pauseInvertYBtn.EnableInClassList("btn-v2--secondary", !inv);
+                string modeTag = AirCroftInput.IsGamepadActive ? "ACTIVE" : "STANDBY";
+                gpText = $"GAMEPAD: {AirCroftInput.ConnectedGamepadName.ToUpperInvariant()}  •  {modeTag}";
+                gpColor = ReadyGreen;
+            }
+            else
+            {
+                gpText = "GAMEPAD: NOT DETECTED (CONNECT XBOX / PS CONTROLLER TO AUTO-SWITCH)";
+                gpColor = Yellow;
             }
 
             if (_pauseGamepadStatus != null)
             {
-                if (AirCroftInput.HasGamepadConnected)
-                {
-                    string modeTag = AirCroftInput.IsGamepadActive ? "ACTIVE" : "STANDBY";
-                    _pauseGamepadStatus.text = $"GAMEPAD: {AirCroftInput.ConnectedGamepadName.ToUpperInvariant()}  •  {modeTag}";
-                    _pauseGamepadStatus.style.color = ReadyGreen;
-                }
-                else
-                {
-                    _pauseGamepadStatus.text = "GAMEPAD: NOT DETECTED (CONNECT XBOX / PS CONTROLLER TO AUTO-SWITCH)";
-                    _pauseGamepadStatus.style.color = Yellow;
-                }
+                _pauseGamepadStatus.text = gpText;
+                _pauseGamepadStatus.style.color = gpColor;
             }
+
+            if (_mmGamepadStatus != null)
+            {
+                _mmGamepadStatus.text = gpText;
+                _mmGamepadStatus.style.color = gpColor;
+            }
+        }
+
+        private static void ApplyToggleButton(Button btn, bool active, string onText, string offText)
+        {
+            if (btn == null) return;
+            btn.text = active ? onText : offText;
+            btn.EnableInClassList("btn-v2--primary", active);
+            btn.EnableInClassList("btn-v2--secondary", !active);
         }
 
         private void BindAudioSlider(Slider slider, Label pctLabel, AirCroftAudioBus bus)
@@ -1124,6 +2197,7 @@ namespace AirCroft.UI
                     mgr.SetBusVolume(bus, Mathf.Clamp01(evt.newValue * 0.01f));
                 if (pctLabel != null)
                     pctLabel.text = $"{Mathf.RoundToInt(evt.newValue)}%";
+                RefreshAudioMixerUi();
             });
         }
 
@@ -1139,13 +2213,23 @@ namespace AirCroft.UI
             SyncAudioSlider(_pauseVolUi,       _pauseVolUiPct,       mgr.GetBusVolume(AirCroftAudioBus.Ui));
             SyncAudioSlider(_pauseVolAmbience, _pauseVolAmbiencePct, mgr.GetBusVolume(AirCroftAudioBus.Ambience));
 
-            if (_pauseAudioMuteBtn != null)
-            {
-                bool muted = mgr.IsMuted;
-                _pauseAudioMuteBtn.text = muted ? "AUDIO: MUTED" : "AUDIO: ACTIVE";
-                _pauseAudioMuteBtn.EnableInClassList("btn-v2--danger", muted);
-                _pauseAudioMuteBtn.EnableInClassList("btn-v2--secondary", !muted);
-            }
+            SyncAudioSlider(_mmVolMaster,   _mmVolMasterPct,   mgr.GetBusVolume(AirCroftAudioBus.Master));
+            SyncAudioSlider(_mmVolSfx,      _mmVolSfxPct,      mgr.GetBusVolume(AirCroftAudioBus.Sfx));
+            SyncAudioSlider(_mmVolEngines,  _mmVolEnginesPct,  mgr.GetBusVolume(AirCroftAudioBus.Engines));
+            SyncAudioSlider(_mmVolUi,       _mmVolUiPct,       mgr.GetBusVolume(AirCroftAudioBus.Ui));
+            SyncAudioSlider(_mmVolAmbience, _mmVolAmbiencePct, mgr.GetBusVolume(AirCroftAudioBus.Ambience));
+
+            bool muted = mgr.IsMuted;
+            ApplyMuteButton(_pauseAudioMuteBtn, muted);
+            ApplyMuteButton(_mmAudioMuteBtn,    muted);
+        }
+
+        private static void ApplyMuteButton(Button btn, bool muted)
+        {
+            if (btn == null) return;
+            btn.text = muted ? "AUDIO: MUTED" : "AUDIO: ACTIVE";
+            btn.EnableInClassList("btn-v2--danger", muted);
+            btn.EnableInClassList("btn-v2--secondary", !muted);
         }
 
         private static void SyncAudioSlider(Slider slider, Label pctLabel, float normalized01)
@@ -1181,7 +2265,12 @@ namespace AirCroft.UI
                 port = parsed;
             _connectionUi.SetServerEndpoint(ip, port);
             if (_lobbyStatusPill != null)
-                _lobbyStatusPill.text = $"{ConnectionUI.GetArenaDisplayName(ConnectionUI.SelectedArenaSceneName)} // PORT {port}";
+            {
+                NetworkMatchLobby lobby = NetworkMatchLobby.Active;
+                bool matchStarted = lobby != null && lobby.IsSpawned && lobby.MatchStarted;
+                bool isHost = lobby != null && lobby.IsSpawned && lobby.IsLocalPlayerHost;
+                _lobbyStatusPill.text = FormatLobbyStatusPill(ConnectionUI.SelectedArenaSceneName, matchStarted, isHost);
+            }
         }
 
         private void Update()
@@ -1204,25 +2293,74 @@ namespace AirCroft.UI
             if (!connected)
             {
                 _spawnRequestPending = false;
+                CloseInviteFriendsModal();
                 SetPauseMenuOpen(false);
                 SetLeaderboardOpen(false);
-                _mainMenuScreen?.RemoveFromClassList("hidden");
+                _mainMenuScreen?.EnableInClassList("hidden", _isPlayBrowserOpen);
+                _playBrowserScreen?.EnableInClassList("hidden", !_isPlayBrowserOpen);
                 _lobbyScreen?.AddToClassList("hidden");
                 _hudLayer?.AddToClassList("hidden");
+
+                if (_isSettingsModalOpen)
+                    RefreshControllerSettingsUi();
+
+                if (Application.isFocused && kb != null && kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (typingChat)
+                    {
+                        _root.panel?.focusController?.focusedElement?.Blur();
+                    }
+                    else if (_isHostSetupOpen)
+                    {
+                        CloseHostSetupModal();
+                    }
+                    else if (_isSettingsModalOpen)
+                    {
+                        CloseSettingsModal();
+                    }
+                    else if (_selectedPrivateLobby.HasValue)
+                    {
+                        OnUiSoundCue?.Invoke("menu_close");
+                        HidePrivatePasswordPrompt();
+                    }
+                    else if (_isPlayBrowserOpen)
+                    {
+                        ClosePlayBrowserScreen();
+                    }
+                }
             }
             else if (!isDeployed)
             {
+                _isPlayBrowserOpen = false;
+                CloseHostSetupModal(silent: true);
+                CloseSettingsModal();
                 SetPauseMenuOpen(false);
                 SetLeaderboardOpen(false);
                 _mainMenuScreen?.AddToClassList("hidden");
+                _playBrowserScreen?.AddToClassList("hidden");
                 _lobbyScreen?.RemoveFromClassList("hidden");
                 _hudLayer?.AddToClassList("hidden");
                 RefreshLobbyCardsState();
                 RefreshHangarLobbyState();
+
+                if (_isInviteModalOpen && Application.isFocused && kb != null && kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (typingChat)
+                        _root.panel?.focusController?.focusedElement?.Blur();
+                    else
+                    {
+                        CloseInviteFriendsModal();
+                        OnUiSoundCue?.Invoke("menu_close");
+                    }
+                }
             }
             else
             {
+                _isPlayBrowserOpen = false;
+                CloseHostSetupModal(silent: true);
+                CloseSettingsModal();
                 _mainMenuScreen?.AddToClassList("hidden");
+                _playBrowserScreen?.AddToClassList("hidden");
                 _lobbyScreen?.AddToClassList("hidden");
                 _hudLayer?.RemoveFromClassList("hidden");
 
@@ -1235,6 +2373,11 @@ namespace AirCroft.UI
                         {
                             _root.panel?.focusController?.focusedElement?.Blur();
                             typingChat = false;
+                        }
+                        else if (_isInviteModalOpen)
+                        {
+                            CloseInviteFriendsModal();
+                            OnUiSoundCue?.Invoke("menu_close");
                         }
                         else
                         {
@@ -1274,14 +2417,14 @@ namespace AirCroft.UI
                 }
             }
 
-            bool menuActive = !connected || !isDeployed || _isPauseMenuOpen;
+            bool menuActive = !connected || !isDeployed || _isPauseMenuOpen || _isInviteModalOpen;
             if (_isPauseMenuOpen && !_wasPauseMenuOpen)
                 AirCroftGamepadHaptics.StopImmediate();
             UpdateGamepadMenuNavigation(menuActive, connected, isDeployed, typingChat);
             AirCroftGamepadHaptics.Tick();
 
-            bool pointerOverUi = _isPauseMenuOpen || !connected || IsPointerOverInteractiveElement();
-            ConnectionUI.SetExternalUiState(pointerOverUi, typingChat, _isPauseMenuOpen);
+            bool pointerOverUi = _isPauseMenuOpen || _isInviteModalOpen || !connected || IsPointerOverInteractiveElement();
+            ConnectionUI.SetExternalUiState(pointerOverUi, typingChat, _isPauseMenuOpen || _isInviteModalOpen);
         }
 
         private void UpdateGamepadMenuNavigation(bool menuActive, bool connected, bool isDeployed, bool typingChat)
@@ -1312,17 +2455,41 @@ namespace AirCroft.UI
                     _root.panel.focusController?.focusedElement?.Blur();
                     return;
                 }
+                if (_isInviteModalOpen)
+                {
+                    CloseInviteFriendsModal();
+                    OnUiSoundCue?.Invoke("menu_close");
+                    return;
+                }
                 if (_isPauseMenuOpen)
                 {
                     SetPauseMenuOpen(false);
                     OnUiSoundCue?.Invoke("menu_close");
                     return;
                 }
-                if (!connected && _mmConnectPanel != null && !_mmConnectPanel.ClassListContains("hidden"))
+                if (!connected)
                 {
-                    CloseMainMenuConnectPanel();
-                    OnUiSoundCue?.Invoke("select");
-                    return;
+                    if (_isHostSetupOpen)
+                    {
+                        CloseHostSetupModal();
+                        return;
+                    }
+                    if (_isSettingsModalOpen)
+                    {
+                        CloseSettingsModal();
+                        return;
+                    }
+                    if (_selectedPrivateLobby.HasValue)
+                    {
+                        OnUiSoundCue?.Invoke("menu_close");
+                        HidePrivatePasswordPrompt();
+                        return;
+                    }
+                    if (_isPlayBrowserOpen)
+                    {
+                        ClosePlayBrowserScreen();
+                        return;
+                    }
                 }
             }
 
@@ -2180,6 +3347,7 @@ namespace AirCroft.UI
                 _lastPauseDeckHash = string.Empty;
                 RefreshPauseMenuState();
                 RefreshAudioMixerUi();
+                RefreshSteamStatusUi();
                 _pauseBackdrop.RemoveFromClassList("hidden");
                 _pauseBackdrop.schedule.Execute(() =>
                 {
