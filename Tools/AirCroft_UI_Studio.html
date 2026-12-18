@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AirCroft // UI Studio (Figma-Style Local Editor)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ui-bg: #0c0d11;
+    --ui-panel: #13151c;
+    --ui-panel-2: #1a1d27;
+    --ui-border: #282d3d;
+    --ui-text: #e6eef7;
+    --ui-muted: #8b98ad;
+    --ui-accent: #5ef6ff;
+    --ui-yellow: #fcee09;
+    --ui-crimson: #ff3b5c;
+    --ui-green: #2ee59d;
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--ui-bg); color: var(--ui-text);
+    font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+    font-size: 13px;
+  }
+
+  /* Studio Shell */
+  .studio {
+    display: grid;
+    grid-template-rows: 48px 1fr 26px;
+    grid-template-columns: 266px 1fr 304px;
+    width: 100vw; height: 100vh;
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    grid-column: 1 / 4;
+    background: var(--ui-panel);
+    border-bottom: 1px solid var(--ui-border);
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; overflow-x: auto;
+  }
+  .brand {
+    font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 12px;
+    letter-spacing: 1.4px; color: var(--ui-yellow);
+    padding: 5px 10px; border-left: 3px solid var(--ui-crimson);
+    background: rgba(252, 238, 9, 0.08); white-space: nowrap;
+  }
+  .sep { width: 1px; height: 24px; background: var(--ui-border); flex-shrink: 0; }
+  .tabs { display: flex; gap: 4px; }
+  .tab-btn, .tool-btn {
+    background: var(--ui-panel-2); color: var(--ui-muted);
+    border: 1px solid var(--ui-border); border-radius: 3px;
+    padding: 5px 10px; cursor: pointer; font-family: inherit;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    white-space: nowrap; transition: all 100ms ease;
+  }
+  .tab-btn:hover, .tool-btn:hover { color: var(--ui-text); border-color: #46506b; }
+  .tab-btn.active {
+    background: rgba(94, 246, 255, 0.14); color: var(--ui-accent);
+    border-color: var(--ui-accent);
+  }
+  .tool-btn.active {
+    background: rgba(252, 238, 9, 0.14); color: var(--ui-yellow);
+    border-color: var(--ui-yellow);
+  }
+  .tool-btn.primary {
+    background: var(--ui-yellow); color: #09060a; border-color: var(--ui-yellow);
+    font-weight: 700;
+  }
+  .tool-btn.primary:hover { filter: brightness(1.08); }
+  .tool-btn.danger { color: #ff7a90; border-color: rgba(255,59,92,0.35); }
+  .tool-btn.danger:hover { background: rgba(255,59,92,0.16); color: #fff; border-color: var(--ui-crimson); }
+  .spacer { flex: 1; }
+  .zoom-readout {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--ui-accent); min-width: 44px; text-align: center;
+  }
+
+  /* Left & Right Sidebars */
+  .sidebar {
+    background: var(--ui-panel);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sidebar.left { border-right: 1px solid var(--ui-border); }
+  .sidebar.right { border-left: 1px solid var(--ui-border); }
+
+  .side-tabs {
+    display: flex; border-bottom: 1px solid var(--ui-border);
+    background: #101218;
+  }
+  .side-tab {
+    flex: 1; padding: 9px 8px; text-align: center; cursor: pointer;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.9px;
+    color: var(--ui-muted); border-bottom: 2px solid transparent;
+  }
+  .side-tab.active { color: var(--ui-accent); border-bottom-color: var(--ui-accent); background: var(--ui-panel); }
+
+  .side-scroll {
+    flex: 1; overflow-y: auto; padding: 10px;
+  }
+  .side-scroll::-webkit-scrollbar { width: 6px; }
+  .side-scroll::-webkit-scrollbar-thumb { background: #2d3448; border-radius: 3px; }
+
+  .section-hdr {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; color: var(--ui-muted); text-transform: uppercase;
+    margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--ui-border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-hdr:first-child { margin-top: 2px; }
+
+  /* Layers List */
+  .layer-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 7px; margin-bottom: 3px; border-radius: 3px;
+    border: 1px solid transparent; cursor: pointer;
+    background: rgba(255,255,255,0.02);
+  }
+  .layer-item:hover { background: rgba(255,255,255,0.06); }
+  .layer-item.selected {
+    background: rgba(94,246,255,0.13); border-color: rgba(94,246,255,0.55);
+  }
+  .layer-item.hidden-layer { opacity: 0.45; }
+  .layer-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
+    padding: 1px 4px; border-radius: 2px; background: #23283a; color: var(--ui-accent);
+    flex-shrink: 0;
+  }
+  .layer-name {
+    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px;
+  }
+  .layer-uid {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ui-yellow);
+    opacity: 0.8; max-width: 72px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .icon-btn {
+    background: none; border: none; color: var(--ui-muted); cursor: pointer;
+    padding: 2px 4px; font-size: 11px; border-radius: 2px;
+  }
+  .icon-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .icon-btn.on { color: var(--ui-yellow); }
+
+  /* Component Palette */
+  .comp-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .comp-card {
+    background: var(--ui-panel-2); border: 1px solid var(--ui-border);
+    border-left: 3px solid var(--ui-accent); border-radius: 3px;
+    padding: 8px 8px; cursor: pointer; text-align: left;
+    transition: all 100ms ease;
+  }
+  .comp-card:hover {
+    border-color: var(--ui-accent); background: rgba(94,246,255,0.1);
+    transform: translateY(-1px);
+  }
+  .comp-card .ctitle { font-weight: 700; font-size: 11px; color: var(--ui-text); }
+  .comp-card .csub { font-size: 10px; color: var(--ui-muted); margin-top: 2px; }
+
+  /* Theme Tokens */
+  .token-box {
+    border-top: 1px solid var(--ui-border); padding: 8px 10px;
+    background: #101218;
+  }
+  .token-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px;
+  }
+  .token-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--ui-panel-2); border: 1px solid var(--ui-border);
+    padding: 3px 6px; border-radius: 3px; font-size: 10px;
+  }
+  .token-chip input[type="color"] {
+    width: 18px; height: 18px; border: none; padding: 0; background: none; cursor: pointer;
+  }
+  .token-chip span { font-family: 'JetBrains Mono', monospace; color: var(--ui-muted); font-size: 10px; }
+
+  /* Center Canvas Viewport */
+  .viewport {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 45%, #161924 0%, #090a0f 100%);
+    cursor: default;
+  }
+  .viewport.panning { cursor: grabbing; }
+
+  .stage-wrap {
+    position: absolute; transform-origin: 0 0;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(94, 246, 255, 0.25);
+  }
+  .canvas {
+    position: relative; width: 1920px; height: 1080px;
+    overflow: hidden;
+  }
+
+  /* Arena Backdrops */
+  .canvas.bg-night {
+    background:
+      radial-gradient(ellipse at 50% 78%, rgba(255, 42, 95, 0.22), transparent 55%),
+      radial-gradient(ellipse at 25% 28%, rgba(94, 246, 255, 0.15), transparent 50%),
+      linear-gradient(180deg, #06060d 0%, #0e0a1a 52%, #190c1c 80%, #080911 100%);
+  }
+  .canvas.bg-day {
+    background:
+      radial-gradient(circle at 75% 22%, rgba(255, 248, 224, 0.72), transparent 34%),
+      linear-gradient(180deg, #4f8fce 0%, #86bce6 48%, #c6dfef 76%, #3f5b75 78%, #253b52 100%);
+  }
+  .canvas.bg-sunset {
+    background:
+      radial-gradient(circle at 52% 62%, rgba(255, 166, 77, 0.65), transparent 38%),
+      linear-gradient(180deg, #1b1734 0%, #5c2849 38%, #c85844 68%, #f5a25d 78%, #261b2a 80%, #14101c 100%);
+  }
+  .canvas.bg-grid {
+    background-color: #0b0d14;
+  }
+
+  /* Subtle skyline silhouette + grid overlay */
+  .canvas-skyline {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.4;
+    background-image:
+      linear-gradient(rgba(94, 246, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94, 246, 255, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .canvas-horizon-bars {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+    pointer-events: none; opacity: 0.35;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(10, 8, 18, 0.85) 0 42px,
+      transparent 42px 66px,
+      rgba(12, 10, 22, 0.9) 66px 130px,
+      transparent 130px 158px
+    );
+    mask-image: linear-gradient(to top, black 0%, rgba(0,0,0,0.4) 65%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, black 0%, rgba(0,0,0,0.4) 65%, transparent 100%);
+  }
+
+  /* Canvas Nodes */
+  .node {
+    position: absolute;
+    cursor: move;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: visible;
+  }
+  .node.locked { cursor: not-allowed; }
+  .node-visual {
+    width: 100%; height: 100%;
+    position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    overflow: hidden;
+  }
+  .node-text {
+    width: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .node-inline-edit {
+    width: 100%; height: 100%; background: rgba(0,0,0,0.65); color: #fff;
+    border: 1px dashed var(--ui-yellow); outline: none; resize: none;
+    font: inherit; text-align: inherit; padding: 4px; user-select: text;
+  }
+
+  /* Selection Box & Handles */
+  .sel-overlay {
+    position: absolute; inset: 0; pointer-events: none; z-index: 9999;
+  }
+  .sel-box {
+    position: absolute;
+    border: 2px solid var(--ui-accent);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.8);
+    pointer-events: none;
+  }
+  .sel-box.locked { border-color: var(--ui-crimson); border-style: dashed; }
+  .handle {
+    position: absolute; width: 10px; height: 10px;
+    background: #fff; border: 2px solid var(--ui-accent);
+    pointer-events: auto;
+  }
+  .handle.nw { left: -6px; top: -6px; cursor: nwse-resize; }
+  .handle.n  { left: calc(50% - 5px); top: -6px; cursor: ns-resize; }
+  .handle.ne { right: -6px; top: -6px; cursor: nesw-resize; }
+  .handle.e  { right: -6px; top: calc(50% - 5px); cursor: ew-resize; }
+  .handle.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+  .handle.s  { left: calc(50% - 5px); bottom: -6px; cursor: ns-resize; }
+  .handle.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+  .handle.w  { left: -6px; top: calc(50% - 5px); cursor: ew-resize; }
+
+  .sel-dim-pill {
+    position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%);
+    background: var(--ui-accent); color: #09060a;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 2px; white-space: nowrap;
+  }
+
+  .guide-line {
+    position: absolute; pointer-events: none; z-index: 9998;
+  }
+  .guide-line.v { top: 0; bottom: 0; width: 1px; background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c; }
+  .guide-line.h { left: 0; right: 0; height: 1px; background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c; }
+
+  /* Inspector Form */
+  .prop-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;
+  }
+  .prop-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .prop-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .prop-row.single { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label {
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+    color: var(--ui-muted); text-transform: uppercase;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%; background: var(--ui-panel-2); color: var(--ui-text);
+    border: 1px solid var(--ui-border); border-radius: 3px;
+    padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    user-select: text;
+  }
+  .field textarea { font-family: 'Chakra Petch', sans-serif; resize: vertical; min-height: 48px; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--ui-accent);
+  }
+  .color-wrap {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--ui-panel-2); border: 1px solid var(--ui-border);
+    border-radius: 3px; padding: 2px 5px;
+  }
+  .color-wrap input[type="color"] {
+    width: 22px; height: 22px; border: none; padding: 0; background: none; cursor: pointer;
+  }
+  .color-wrap input[type="text"] {
+    border: none; padding: 2px; background: transparent;
+  }
+  .swatch-row { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .swatch {
+    width: 18px; height: 16px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.28);
+    cursor: pointer;
+  }
+  .swatch:hover { transform: scale(1.15); border-color: #fff; }
+  .swatch.transparent-sw {
+    background: linear-gradient(135deg, #222 45%, #ff3b5c 45%, #ff3b5c 55%, #222 55%);
+  }
+
+  .align-grid { display: flex; gap: 4px; margin-bottom: 6px; }
+  .align-grid button {
+    flex: 1; background: var(--ui-panel-2); border: 1px solid var(--ui-border);
+    color: var(--ui-muted); padding: 5px 4px; border-radius: 3px;
+    cursor: pointer; font-size: 10px; font-weight: 700;
+  }
+  .align-grid button:hover { color: #fff; border-color: var(--ui-accent); }
+
+  /* Status Bar */
+  .statusbar {
+    grid-column: 1 / 4; background: #0f1117;
+    border-top: 1px solid var(--ui-border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ui-muted);
+  }
+  .status-pill { color: var(--ui-green); }
+
+  /* Widget Interior Templates */
+  .w-slanted-bar { display: flex; gap: 4px; width: 100%; height: 100%; align-items: stretch; }
+  .w-slanted-seg { flex: 1; transform: skewX(-14deg); }
+  .w-slider-wrap { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; padding: 0 12px; }
+  .w-slider-track { flex: 1; height: 6px; background: rgba(94,246,255,0.22); position: relative; }
+  .w-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ui-accent); }
+  .w-slider-thumb { position: absolute; top: -6px; width: 12px; height: 18px; background: var(--ui-yellow); border: 1px solid #09060a; }
+  .w-slot-card { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 10px 12px; }
+  .w-slot-top { display: flex; justify-content: space-between; align-items: center; }
+  .w-keycap { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 2px; background: #fcee09; color: #09060a; }
+  .w-jet-card { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%; padding: 12px 14px; gap: 10px; }
+  .w-jet-sil { width: 92px; height: 54px; border: 1px dashed rgba(94,246,255,0.45); background: rgba(94,246,255,0.08); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #5ef6ff; flex-shrink: 0; }
+  .w-diamond { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .w-diamond-shape { width: 58%; height: 58%; transform: rotate(45deg); border: 3px solid currentColor; box-shadow: 0 0 0 3px rgba(5,3,10,0.85); }
+
+  .toast {
+    position: fixed; bottom: 38px; left: 50%; transform: translateX(-50%);
+    background: #141926; color: var(--ui-yellow); border: 1px solid var(--ui-yellow);
+    padding: 7px 16px; border-radius: 3px; font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; z-index: 20000; opacity: 0; pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="studio">
+  <!-- TOP TOOLBAR -->
+  <header class="topbar">
+    <div class="brand">AIRCROFT // UI STUDIO</div>
+    <div class="tabs" id="screenTabs"></div>
+    <div class="sep"></div>
+    <button class="tool-btn" id="btnBg" title="Cycle arena backdrop (Night / Day / Sunset / Grid)">BG: NIGHT</button>
+    <button class="tool-btn active" id="btnSnap" title="Snap to 8px grid">SNAP 8px</button>
+    <button class="tool-btn active" id="btnGuides" title="Show smart alignment guides">GUIDES</button>
+    <div class="sep"></div>
+    <button class="tool-btn" id="btnZoomOut">−</button>
+    <div class="zoom-readout" id="zoomReadout">100%</div>
+    <button class="tool-btn" id="btnZoomIn">+</button>
+    <button class="tool-btn" id="btnZoomFit">FIT</button>
+    <div class="sep"></div>
+    <button class="tool-btn" id="btnUndo" title="Undo (Ctrl+Z)">UNDO</button>
+    <button class="tool-btn" id="btnRedo" title="Redo (Ctrl+Y)">REDO</button>
+    <button class="tool-btn danger" id="btnClearScreen" title="Wipe current screen to build from scratch">BLANK</button>
+    <button class="tool-btn" id="btnResetScreen" title="Restore default AirCroft preset for this screen">RESET</button>
+    <div class="spacer"></div>
+    <button class="tool-btn" id="btnImport">IMPORT JSON</button>
+    <button class="tool-btn primary" id="btnExport">EXPORT UILayout.json</button>
+    <input type="file" id="fileImport" accept=".json" style="display:none" />
+  </header>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar left">
+    <div class="side-tabs">
+      <div class="side-tab active" data-ltab="layers">LAYERS</div>
+      <div class="side-tab" data-ltab="components">+ ADD WIDGET</div>
+    </div>
+
+    <div class="side-scroll" id="leftLayersPane"></div>
+
+    <div class="side-scroll" id="leftCompPane" style="display:none">
+      <div class="section-hdr"><span>CYBERPUNK CONTAINERS</span></div>
+      <div class="comp-grid" id="compContainers"></div>
+      <div class="section-hdr"><span>CONTROLS &amp; TEXT</span></div>
+      <div class="comp-grid" id="compControls"></div>
+      <div class="section-hdr"><span>AIRCROFT GAMEPLAY</span></div>
+      <div class="comp-grid" id="compGameplay"></div>
+    </div>
+
+    <!-- Global Theme Tokens -->
+    <div class="token-box">
+      <div class="section-hdr" style="margin:0; border:none; padding:0">
+        <span>GLOBAL THEME TOKENS</span>
+        <button class="icon-btn" id="btnResetTokens" title="Reset theme tokens">↺</button>
+      </div>
+      <div class="token-grid" id="tokenGrid"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER CANVAS VIEWPORT -->
+  <main class="viewport" id="viewport">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="canvas bg-night" id="canvas">
+        <div class="canvas-skyline"></div>
+        <div class="canvas-horizon-bars" id="horizonBars"></div>
+        <div id="nodesLayer"></div>
+        <div class="sel-overlay" id="selOverlay"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT INSPECTOR -->
+  <aside class="sidebar right">
+    <div class="side-tabs">
+      <div class="side-tab active">INSPECTOR</div>
+    </div>
+    <div class="side-scroll" id="inspectorPane"></div>
+  </aside>
+
+  <!-- STATUS BAR -->
+  <footer class="statusbar">
+    <div id="statusLeft">1920×1080 Canvas • Drag to move • Double-click text to edit • Space+Drag / MMB to pan • Ctrl+Wheel zoom</div>
+    <div class="status-pill" id="statusRight">AUTO-SAVED</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'aircroft_ui_studio_v1';
+  const CANVAS_W = 1920;
+  const CANVAS_H = 1080;
+
+  const DEFAULT_TOKENS = {
+    yellow:  '#FCEE09',
+    cyan:    '#5EF6FF',
+    crimson: '#FF3B5C',
+    green:   '#2EE59D',
+    panel:   '#12080E',
+    dark:    '#09060A',
+    border:  '#3A2830',
+    text:    '#F2FAFF'
+  };
+
+  const SCREENS = [
+    { id: 'mainMenu', label: 'Main Menu' },
+    { id: 'hangar',   label: 'Hangar Lobby' },
+    { id: 'hud',      label: 'In-Flight HUD' },
+    { id: 'pause',    label: 'Pause Menu' },
+    { id: 'overlays', label: 'Kill / Respawn / Tab' }
+  ];
+
+  const BACKDROPS = [
+    { id: 'bg-night',  label: 'BG: NIGHT' },
+    { id: 'bg-day',    label: 'BG: DAY' },
+    { id: 'bg-sunset', label: 'BG: SUNSET' },
+    { id: 'bg-grid',   label: 'BG: GRID' }
+  ];
+
+  let nextUid = 1;
+  function mkId() { return 'el_' + (nextUid++) + '_' + Math.random().toString(36).slice(2, 6); }
+
+  function makeEl(overrides) {
+    return Object.assign({
+      id: mkId(),
+      name: 'Element',
+      uiId: '',
+      type: 'panel',
+      x: 120, y: 120, w: 300, h: 120,
+      anchor: 'top-left',
+      bg: '#12080E',
+      bgOpacity: 0.9,
+      borderColor: '#5EF6FF',
+      borderWidth: 1,
+      railColor: '#FCEE09',
+      railWidth: 4,
+      chamfer: 14,
+      radius: 0,
+      text: '',
+      subtext: '',
+      keycap: 'RMB',
+      font: 'Chakra Petch',
+      fontSize: 16,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+      textColor: '#F2FAFF',
+      textAlign: 'left',
+      uppercase: false,
+      segments: 16,
+      fillPercent: 78,
+      barColor: '#FF3B5C',
+      skew: 0,
+      rotation: 0,
+      glow: 0,
+      hidden: false,
+      locked: false,
+      devNote: ''
+    }, overrides);
+  }
+
+  function buildDefaultScreens() {
+    return {
+      mainMenu: [
+        makeEl({ name: 'Left Menu Backing', uiId: 'main-menu-panel', type: 'panel', x: 110, y: 150, w: 560, h: 780, anchor: 'center-left', bg: '#0E070D', bgOpacity: 0.88, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Eyebrow Subtitle', type: 'text', x: 154, y: 204, w: 460, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'VICTORIA BAY // AERIAL COMBAT PROTOCOL', font: 'JetBrains Mono', fontSize: 13, letterSpacing: 2.2, textColor: '#5EF6FF' }),
+        makeEl({ name: 'AirCroft Logo Title', type: 'text', x: 150, y: 238, w: 480, h: 86, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT', font: 'Orbitron', fontSize: 64, fontWeight: '900', letterSpacing: 6, textColor: '#FCEE09' }),
+        makeEl({ name: 'Tagline', type: 'text', x: 154, y: 326, w: 460, h: 48, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'Cyberpunk multiplayer jet combat with 19 modular Cyberdeck systems.', font: 'Chakra Petch', fontSize: 16, fontWeight: '400', textColor: '#B8CBD8' }),
+        makeEl({ name: 'HOST Button', uiId: 'mm-host-btn', type: 'button', x: 154, y: 420, w: 472, h: 68, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: 'HOST MATCH', font: 'Orbitron', fontSize: 20, letterSpacing: 2.4, textColor: '#09060A', textAlign: 'center', uppercase: true }),
+        makeEl({ name: 'JOIN Button', uiId: 'mm-join-btn', type: 'button', x: 154, y: 508, w: 472, h: 64, bg: '#181018', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 14, text: 'JOIN SERVER', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#5EF6FF', textAlign: 'center', uppercase: true }),
+        makeEl({ name: 'QUIT Button', uiId: 'mm-quit-btn', type: 'button', x: 154, y: 592, w: 472, h: 56, bg: '#1A0B12', bgOpacity: 0.9, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FF3B5C', railWidth: 4, chamfer: 12, text: 'QUIT TO DESKTOP', font: 'Orbitron', fontSize: 15, letterSpacing: 1.8, textColor: '#FF3B5C', textAlign: 'center', uppercase: true }),
+        makeEl({ name: 'Callsign Input', uiId: 'lobby-callsign-input', type: 'input', x: 154, y: 696, w: 472, h: 54, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'PILOT-774', subtext: 'CALLSIGN', font: 'JetBrains Mono', fontSize: 15, textColor: '#F2FAFF' }),
+        makeEl({ name: 'Version / Steam Status', type: 'chip', x: 154, y: 866, w: 472, h: 32, bg: '#160B14', bgOpacity: 0.85, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 3, chamfer: 6, text: 'BUILD v0.1.1  •  STEAM / LAN READY', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' })
+      ],
+
+      hangar: [
+        makeEl({ name: 'Hangar Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 88, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.94, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
+        makeEl({ name: 'Hangar Title', type: 'text', x: 36, y: 20, w: 480, h: 48, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HANGAR // PRE-FLIGHT DECK', font: 'Orbitron', fontSize: 28, letterSpacing: 2.5, textColor: '#F2FAFF' }),
+        makeEl({ name: 'Status Pill', uiId: 'lobby-status-pill', type: 'chip', x: 1410, y: 24, w: 470, h: 40, anchor: 'top-right', bg: '#1B0D16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'NEON NIGHT  •  PORT 7770  •  PRE-MATCH', font: 'JetBrains Mono', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+
+        makeEl({ name: 'Left Roster & Session Column', type: 'panel', x: 32, y: 112, w: 430, h: 936, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.88, borderColor: '#3A2830', railColor: '#FF3B5C', railWidth: 5, chamfer: 18 }),
+        makeEl({ name: 'Roster Header', type: 'text', x: 56, y: 136, w: 380, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // CONNECTED PILOTS', font: 'JetBrains Mono', fontSize: 13, letterSpacing: 1.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Pilot Roster List', uiId: 'hangar-players-list', type: 'panel', x: 56, y: 174, w: 382, h: 410, bg: '#090509', bgOpacity: 0.78, borderColor: '#2C1E26', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: '• HostPilot [HOST] — CyberJet Mk.I\n• Pilot-402 — Stealth Wing', font: 'JetBrains Mono', fontSize: 13, textColor: '#D6E6F2' }),
+        makeEl({ name: 'Arena Night Btn', uiId: 'lobby-arena-night', type: 'button', x: 56, y: 616, w: 120, h: 44, bg: '#211020', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'NIGHT', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Arena Day Btn', uiId: 'lobby-arena-day', type: 'button', x: 187, y: 616, w: 120, h: 44, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'DAY', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Arena Sunset Btn', uiId: 'lobby-arena-sunset', type: 'button', x: 318, y: 616, w: 120, h: 44, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'SUNSET', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'START MATCH Btn', uiId: 'hangar-start-match-btn', type: 'button', x: 56, y: 740, w: 382, h: 64, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: 'START MATCH', font: 'Orbitron', fontSize: 19, letterSpacing: 2, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'DEPLOY / SPAWN Btn', uiId: 'hangar-spawn-btn', type: 'button', x: 56, y: 822, w: 382, h: 64, bg: '#102422', bgOpacity: 0.96, borderColor: '#2EE59D', borderWidth: 2, railColor: '#2EE59D', railWidth: 6, chamfer: 14, text: 'DEPLOY AIRCRAFT', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#2EE59D', textAlign: 'center' }),
+        makeEl({ name: 'DISCONNECT Btn', uiId: 'hangar-disconnect-btn', type: 'button', x: 56, y: 960, w: 382, h: 48, bg: '#1C0A11', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, letterSpacing: 1.5, textColor: '#FF3B5C', textAlign: 'center' }),
+
+        makeEl({ name: 'Right Jet + Cyberdeck Panel', type: 'panel', x: 486, y: 112, w: 1402, h: 936, anchor: 'stretch', bg: '#10070D', bgOpacity: 0.88, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 5, chamfer: 18 }),
+        makeEl({ name: 'Jet 1 Card', uiId: 'jet-card-1', type: 'jetcard', x: 516, y: 156, w: 430, h: 126, bg: '#1A0D18', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'CYBERJET MK.I', subtext: 'CRIMSON / AMBER THRUSTERS' }),
+        makeEl({ name: 'Jet 2 Card', uiId: 'jet-card-2', type: 'jetcard', x: 966, y: 156, w: 430, h: 126, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'CYBERJET MK-II', subtext: 'PEARL WHITE / CYAN PLASMA' }),
+        makeEl({ name: 'Jet 3 Card', uiId: 'jet-card-3', type: 'jetcard', x: 1416, y: 156, w: 440, h: 126, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / COBALT' }),
+        makeEl({ name: 'Cyberdeck Loadout Matrix', uiId: 'lobby-loadout-scroll', type: 'panel', x: 516, y: 312, w: 1340, h: 486, bg: '#0A050A', bgOpacity: 0.72, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 3, chamfer: 12, text: '03 // CYBERDECK LOADOUT MATRIX\n[RMB] Secondary • [SPC] Tactical • [E] Ultimate cards grid', font: 'JetBrains Mono', fontSize: 15, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Live Telemetry Inspector', uiId: 'lobby-inspector', type: 'panel', x: 516, y: 818, w: 1340, h: 148, anchor: 'bottom-center', bg: '#140A12', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'ROCKET SALVO  •  SYSTEM TELEMETRY // RMB\nDMG 45x2  |  BLAST 18M  |  RNG 950M  |  4X / 3.5S\nLaunches twin high-velocity wing rockets that converge sharply on your crosshair.', font: 'Chakra Petch', fontSize: 15, textColor: '#E8F4FF' }),
+        makeEl({ name: 'Equipped Summary Strip', uiId: 'lobby-summary-text', type: 'chip', x: 516, y: 982, w: 1340, h: 40, anchor: 'bottom-center', bg: '#190B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 8, text: 'DECK // AUTOCANNON // ROCKET SALVO // AFTERBURNER // OVERDRIVE', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' })
+      ],
+
+      hud: [
+        makeEl({ name: 'Top-Left Hull Wing', uiId: 'hud-top-left', type: 'panel', x: 34, y: 30, w: 390, h: 118, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.82, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 14 }),
+        makeEl({ name: 'Hull Title', type: 'text', x: 54, y: 42, w: 220, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'KIROSHI // HULL', font: 'Orbitron', fontSize: 13, letterSpacing: 1.4, textColor: '#FF3B5C' }),
+        makeEl({ name: 'Hull Numeric Value', uiId: 'hud-hull-value', type: 'text', x: 254, y: 38, w: 150, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '100 / 100', font: 'Orbitron', fontSize: 22, textColor: '#F2FAFF', textAlign: 'right' }),
+        makeEl({ name: 'Hull Slanted Bar', uiId: 'hud-hull-bar', type: 'bar', x: 54, y: 80, w: 350, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 88, barColor: '#FF3B5C' }),
+        makeEl({ name: 'Radar Lock Strip', uiId: 'hud-lock-line', type: 'text', x: 54, y: 110, w: 350, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'LOCK: HOSTILE-2 // IN RANGE [MMB]', font: 'JetBrains Mono', fontSize: 12, textColor: '#5EF6FF' }),
+
+        makeEl({ name: 'Top-Right Comms & Feed', uiId: 'feed-panel', type: 'panel', x: 1466, y: 30, w: 420, h: 176, anchor: 'top-right', bg: '#10070D', bgOpacity: 0.78, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 14, text: 'K: 4  D: 1  //  [TAB] BOARD  •  [ESC] MENU\n> Pilot-1 eliminated Pilot-9 [RAIL GUN]\n> Host switched arena to NEON NIGHT', font: 'JetBrains Mono', fontSize: 12, textColor: '#D0E2EE' }),
+
+        makeEl({ name: 'Sample Enemy Diamond', uiId: 'visor-enemy-sample', type: 'diamond', x: 932, y: 410, w: 56, h: 56, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, textColor: '#FF3B5C' }),
+        makeEl({ name: 'Enemy Name & Distance', type: 'text', x: 850, y: 376, w: 220, h: 26, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HOSTILE-2  •  640m', font: 'JetBrains Mono', fontSize: 14, textColor: '#FF3B5C', textAlign: 'center' }),
+
+        makeEl({ name: 'Slot 1 — Basic Fire', uiId: 'hud-slot-0', type: 'slot', x: 530, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#F2FAFF', railColor: '#F2FAFF', railWidth: 4, chamfer: 12, keycap: 'LMB', text: 'Autocannon', subtext: 'HEAT 24%', barColor: '#F2FAFF', fillPercent: 24 }),
+        makeEl({ name: 'Slot 2 — Secondary', uiId: 'hud-slot-1', type: 'slot', x: 750, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Rocket Salvo', subtext: '4 / 4 CHG', barColor: '#5EF6FF', fillPercent: 100 }),
+        makeEl({ name: 'Slot 3 — Tactical', uiId: 'hud-slot-2', type: 'slot', x: 970, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 12, keycap: 'SPC', text: 'Phase Blink', subtext: 'READY', barColor: '#FCEE09', fillPercent: 100 }),
+        makeEl({ name: 'Slot 4 — Ultimate', uiId: 'hud-slot-3', type: 'slot', x: 1190, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 12, keycap: 'E', text: 'Missile Swarm', subtext: '84%', barColor: '#FF3B5C', fillPercent: 84 })
+      ],
+
+      pause: [
+        makeEl({ name: 'Pause Modal Frame', uiId: 'pause-modal', type: 'panel', x: 260, y: 100, w: 1400, h: 880, anchor: 'center', bg: '#13080F', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 7, chamfer: 22 }),
+        makeEl({ name: 'Pause Header Bar', type: 'panel', x: 267, y: 100, w: 1393, h: 58, anchor: 'center', bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: '/// SYSTEM PAUSED — FLIGHT & WEAPONS SUSPENDED', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#09060A' }),
+        makeEl({ name: 'Tab: Cyberdeck', uiId: 'pause-tab-loadout', type: 'button', x: 300, y: 180, w: 240, h: 42, bg: '#1D1220', bgOpacity: 1, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'CYBERDECK DECK', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Tab: Audio & Gamepad', uiId: 'pause-tab-audio', type: 'button', x: 556, y: 180, w: 260, h: 42, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 4, chamfer: 8, text: 'AUDIO & CONTROLS', font: 'Orbitron', fontSize: 13, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Left Options Grid', uiId: 'pause-options-grid', type: 'panel', x: 300, y: 242, w: 840, h: 590, bg: '#0A050A', bgOpacity: 0.78, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 3, chamfer: 12, text: 'NEXT-RESPAWN CYBERDECK MODULE GRID\n(or Audio Mixer & Gamepad Settings tab)', font: 'JetBrains Mono', fontSize: 15, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Master Volume Sample', uiId: 'pause-vol-master', type: 'slider', x: 330, y: 740, w: 780, h: 46, bg: '#150B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'MASTER VOLUME', fillPercent: 85 }),
+        makeEl({ name: 'Right Telemetry Column', uiId: 'pause-inspector', type: 'panel', x: 1164, y: 242, w: 456, h: 590, bg: '#10070D', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 12, text: 'TELEMETRY INSPECTOR\nROCKET SALVO // RMB\nDMG 45x2 • BLAST 18M • RNG 950M', font: 'Chakra Petch', fontSize: 15, textColor: '#D8EAF6' }),
+        makeEl({ name: 'RESUME Button', uiId: 'pause-resume-btn', type: 'button', x: 300, y: 868, w: 230, h: 58, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 10, text: 'RESUME (ESC)', font: 'Orbitron', fontSize: 15, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'HANGAR Button', uiId: 'pause-hangar-btn', type: 'button', x: 548, y: 868, w: 260, h: 58, bg: '#18101A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 10, text: 'RETURN TO HANGAR', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'DISCONNECT Button', uiId: 'pause-disconnect-btn', type: 'button', x: 1192, y: 868, w: 210, h: 58, bg: '#210B12', bgOpacity: 0.95, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 14, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'QUIT Button', uiId: 'pause-quit-btn', type: 'button', x: 1420, y: 868, w: 200, h: 58, bg: '#15080D', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 3, chamfer: 10, text: 'QUIT GAME', font: 'Orbitron', fontSize: 14, textColor: '#FF7A90', textAlign: 'center' })
+      ],
+
+      overlays: [
+        makeEl({ name: 'Kill Confirmation Popup', uiId: 'kill-popup', type: 'panel', x: 700, y: 120, w: 520, h: 126, anchor: 'top-center', bg: '#160910', bgOpacity: 0.94, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: 'TARGET FLATLINED  +28% ULT\nELIMINATED: HOSTILE-2  //  360 RAIL GUN', font: 'Orbitron', fontSize: 17, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'Respawn Flatline Modal', uiId: 'respawn-modal', type: 'panel', x: 560, y: 320, w: 800, h: 380, anchor: 'center', bg: '#14060B', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FF3B5C', railWidth: 8, chamfer: 22, text: 'SYSTEM FLATLINED\nTERMINATED BY: HOSTILE-2\nREBOOTING AIRCRAFT IN 2.4S...', font: 'Orbitron', fontSize: 24, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Respawn Progress Bar', uiId: 'respawn-bar', type: 'bar', x: 640, y: 616, w: 640, h: 20, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 18, fillPercent: 60, barColor: '#FF3B5C' }),
+        makeEl({ name: 'Hold-TAB Leaderboard', uiId: 'leaderboard-panel', type: 'panel', x: 460, y: 740, w: 1000, h: 270, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.92, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 18, text: '/// VICTORIA BAY — LIVE COMBAT SCOREBOARD [TAB]\n#1  HostPilot        K: 7   D: 2   STEALTH WING\n#2  Pilot-402        K: 4   D: 3   CYBERJET MK-II', font: 'JetBrains Mono', fontSize: 15, textColor: '#E8F4FF' })
+      ]
+    };
+  }
+
+  const COMPONENT_PALETTE = {
+    containers: [
+      { title: 'Chamfer Panel', sub: 'Angled frame + rail', make: () => makeEl({ name: 'Chamfer Panel', type: 'panel', w: 380, h: 200, bg: state.tokens.panel, borderColor: state.tokens.cyan, railColor: state.tokens.yellow, railWidth: 5, chamfer: 16 }) },
+      { title: 'Empty Container', sub: 'Transparent layout box', make: () => makeEl({ name: 'Container', type: 'panel', w: 340, h: 180, bg: state.tokens.dark, bgOpacity: 0.35, borderColor: state.tokens.border, railWidth: 0, chamfer: 0 }) },
+      { title: 'Accent Divider', sub: 'Neon separator rail', make: () => makeEl({ name: 'Divider Rail', type: 'panel', w: 360, h: 4, bg: state.tokens.cyan, bgOpacity: 0.9, borderWidth: 0, railWidth: 0, chamfer: 0 }) },
+      { title: 'Telemetry Chip', sub: 'Stat badge pill', make: () => makeEl({ name: 'Stat Chip', type: 'chip', w: 150, h: 32, bg: '#2A0F1A', bgOpacity: 0.92, borderColor: state.tokens.crimson, railColor: state.tokens.yellow, railWidth: 3, chamfer: 6, text: 'DMG 45x2', font: 'JetBrains Mono', fontSize: 13, textColor: state.tokens.yellow, textAlign: 'center' }) }
+    ],
+    controls: [
+      { title: 'Primary Button', sub: 'Cyberpunk yellow CTA', make: () => makeEl({ name: 'Primary Button', type: 'button', w: 260, h: 56, bg: state.tokens.yellow, bgOpacity: 1, borderColor: state.tokens.yellow, railColor: state.tokens.crimson, railWidth: 5, chamfer: 12, text: 'ACTION', font: 'Orbitron', fontSize: 16, letterSpacing: 2, textColor: '#09060A', textAlign: 'center', uppercase: true }) },
+      { title: 'Secondary Btn', sub: 'Cyan outlined action', make: () => makeEl({ name: 'Secondary Button', type: 'button', w: 240, h: 50, bg: '#160E18', bgOpacity: 0.95, borderColor: state.tokens.cyan, borderWidth: 2, railColor: state.tokens.cyan, railWidth: 4, chamfer: 10, text: 'SECONDARY', font: 'Orbitron', fontSize: 14, letterSpacing: 1.5, textColor: state.tokens.cyan, textAlign: 'center', uppercase: true }) },
+      { title: 'Danger Button', sub: 'Crimson destructive', make: () => makeEl({ name: 'Danger Button', type: 'button', w: 220, h: 48, bg: '#210A12', bgOpacity: 0.95, borderColor: state.tokens.crimson, borderWidth: 1, railColor: state.tokens.crimson, railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, textColor: state.tokens.crimson, textAlign: 'center', uppercase: true }) },
+      { title: 'Heading Title', sub: 'Orbitron display text', make: () => makeEl({ name: 'Heading', type: 'text', w: 360, h: 46, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SECTION HEADER', font: 'Orbitron', fontSize: 26, letterSpacing: 2.4, textColor: state.tokens.text }) },
+      { title: 'Body Label', sub: 'Chakra Petch copy', make: () => makeEl({ name: 'Label', type: 'text', w: 320, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'Telemetry readout description text.', font: 'Chakra Petch', fontSize: 15, fontWeight: '400', textColor: '#C5D8E6' }) },
+      { title: 'Input Field', sub: 'Callsign / IP box', make: () => makeEl({ name: 'Input Field', type: 'input', w: 340, h: 52, bg: state.tokens.dark, bgOpacity: 0.95, borderColor: state.tokens.border, railColor: state.tokens.cyan, railWidth: 3, chamfer: 8, text: '127.0.0.1', subtext: 'HOST IP ADDRESS', font: 'JetBrains Mono', fontSize: 14 }) }
+    ],
+    gameplay: [
+      { title: 'Slanted Bar', sub: 'Segmented Hull / Ult', make: () => makeEl({ name: 'Slanted Bar', type: 'bar', w: 340, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 75, barColor: state.tokens.crimson }) },
+      { title: 'Ability Slot', sub: 'HUD dock weapon card', make: () => makeEl({ name: 'Ability Slot', type: 'slot', w: 204, h: 118, bg: '#11070E', bgOpacity: 0.88, borderColor: state.tokens.cyan, railColor: state.tokens.cyan, railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Homing Missile', subtext: '4 / 4 CHG', barColor: state.tokens.cyan, fillPercent: 100 }) },
+      { title: 'Jet Card', sub: 'Hangar chassis selector', make: () => makeEl({ name: 'Jet Card', type: 'jetcard', w: 420, h: 124, bg: '#160B15', bgOpacity: 0.94, borderColor: state.tokens.cyan, borderWidth: 2, railColor: state.tokens.yellow, railWidth: 5, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / COBALT' }) },
+      { title: 'Audio Slider', sub: 'Mixer volume track', make: () => makeEl({ name: 'Audio Slider', type: 'slider', w: 520, h: 46, bg: '#150B14', bgOpacity: 0.92, borderColor: state.tokens.border, railColor: state.tokens.yellow, railWidth: 3, chamfer: 6, text: 'WEAPONS / SFX', fillPercent: 85 }) },
+      { title: 'Enemy Marker', sub: 'HUD diamond contact', make: () => makeEl({ name: 'Enemy Diamond', type: 'diamond', w: 54, h: 54, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, textColor: state.tokens.crimson }) }
+    ]
+  };
+
+  // Studio State
+  let state = loadState();
+  let selectedId = null;
+  let clipboardEl = null;
+  let undoStack = [];
+  let redoStack = [];
+  let zoom = 0.65;
+  let panX = 36;
+  let panY = 24;
+  let snapGrid = true;
+  let showGuides = true;
+  let bgIdx = 0;
+  let spaceHeld = false;
+  let activeGuides = [];
+
+  const $ = id => document.getElementById(id);
+  const canvasEl = $('canvas');
+  const stageWrap = $('stageWrap');
+  const viewportEl = $('viewport');
+  const nodesLayer = $('nodesLayer');
+  const selOverlay = $('selOverlay');
+  const leftLayersPane = $('leftLayersPane');
+  const inspectorPane = $('inspectorPane');
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.screens && parsed.tokens) return parsed;
+      }
+    } catch {}
+    return {
+      schemaVersion: 1,
+      activeScreen: 'mainMenu',
+      tokens: { ...DEFAULT_TOKENS },
+      screens: buildDefaultScreens()
+    };
+  }
+
+  function saveState(label = 'AUTO-SAVED') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      $('statusRight').textContent = label + ' • ' + new Date().toLocaleTimeString();
+    } catch {}
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify(state.screens));
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack = [];
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2100);
+  }
+
+  function curList() {
+    return state.screens[state.activeScreen] || (state.screens[state.activeScreen] = []);
+  }
+
+  function getSelected() {
+    return curList().find(e => e.id === selectedId) || null;
+  }
+
+  function hexToRgba(hex, alpha) {
+    if (!hex || hex === 'transparent') return 'transparent';
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return hex;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function chamferClip(px) {
+    if (!px || px <= 0) return 'none';
+    return `polygon(0 0, calc(100% - ${px}px) 0, 100% ${px}px, 100% 100%, ${px}px 100%, 0 calc(100% - ${px}px))`;
+  }
+
+  // Render Top Screen Tabs
+  function renderScreenTabs() {
+    const wrap = $('screenTabs');
+    wrap.innerHTML = '';
+    SCREENS.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'tab-btn' + (state.activeScreen === s.id ? ' active' : '');
+      b.textContent = s.label;
+      b.onclick = () => {
+        state.activeScreen = s.id;
+        selectedId = null;
+        renderAll();
+        saveState('SWITCHED');
+      };
+      wrap.appendChild(b);
+    });
+  }
+
+  // Render Theme Tokens
+  function renderTokens() {
+    const grid = $('tokenGrid');
+    grid.innerHTML = '';
+    Object.entries(state.tokens).forEach(([k, val]) => {
+      const chip = document.createElement('div');
+      chip.className = 'token-chip';
+      const inp = document.createElement('input');
+      inp.type = 'color';
+      inp.value = val;
+      inp.oninput = () => {
+        const oldVal = state.tokens[k].toLowerCase();
+        const newVal = inp.value.toUpperCase();
+        state.tokens[k] = newVal;
+        // Propagate token color swap globally across all screens
+        Object.values(state.screens).forEach(list => {
+          list.forEach(el => {
+            ['bg', 'borderColor', 'railColor', 'textColor', 'barColor'].forEach(prop => {
+              if ((el[prop] || '').toLowerCase() === oldVal) el[prop] = newVal;
+            });
+          });
+        });
+        renderCanvas();
+        renderInspector();
+        saveState('TOKEN UPDATED');
+      };
+      const lbl = document.createElement('span');
+      lbl.textContent = k.toUpperCase();
+      chip.append(inp, lbl);
+      grid.appendChild(chip);
+    });
+  }
+
+  // Render Component Palette
+  function renderComponentPalette() {
+    const map = [
+      ['compContainers', COMPONENT_PALETTE.containers],
+      ['compControls',   COMPONENT_PALETTE.controls],
+      ['compGameplay',   COMPONENT_PALETTE.gameplay]
+    ];
+    map.forEach(([domId, items]) => {
+      const box = $(domId);
+      box.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'comp-card';
+        card.innerHTML = `<div class="ctitle">${item.title}</div><div class="csub">${item.sub}</div>`;
+        card.onclick = () => {
+          pushUndo();
+          const el = item.make();
+          el.x = Math.round((CANVAS_W - el.w) * 0.5 / 8) * 8;
+          el.y = Math.round((CANVAS_H - el.h) * 0.5 / 8) * 8;
+          curList().push(el);
+          selectedId = el.id;
+          renderAll();
+          saveState('ADDED ' + el.name.toUpperCase());
+          toast('Added ' + el.name);
+        };
+        box.appendChild(card);
+      });
+    });
+  }
+
+  // Render Layers Panel (top Z first)
+  function renderLayers() {
+    const list = curList();
+    leftLayersPane.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'section-hdr';
+    hdr.innerHTML = `<span>${SCREENS.find(s=>s.id===state.activeScreen).label} (${list.length})</span>`;
+    leftLayersPane.appendChild(hdr);
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:#738096; padding:18px 8px; text-align:center; font-size:12px;';
+      empty.textContent = 'Blank screen. Switch to "+ ADD WIDGET" to start building from scratch.';
+      leftLayersPane.appendChild(empty);
+      return;
+    }
+
+    for (let i = list.length - 1; i >= 0; i--) {
+      const el = list[i];
+      const row = document.createElement('div');
+      row.className = 'layer-item' + (el.id === selectedId ? ' selected' : '') + (el.hidden ? ' hidden-layer' : '');
+      row.onclick = () => { selectedId = el.id; renderAll(); };
+
+      const badge = document.createElement('span');
+      badge.className = 'layer-badge';
+      badge.textContent = el.type.slice(0, 3).toUpperCase();
+
+      const name = document.createElement('span');
+      name.className = 'layer-name';
+      name.textContent = el.name;
+
+      const uid = document.createElement('span');
+      uid.className = 'layer-uid';
+      uid.textContent = el.uiId ? '#' + el.uiId : '';
+
+      const btnUp = document.createElement('button');
+      btnUp.className = 'icon-btn'; btnUp.textContent = '▲'; btnUp.title = 'Bring Forward';
+      btnUp.onclick = e => { e.stopPropagation(); moveLayer(el.id, +1); };
+
+      const btnDn = document.createElement('button');
+      btnDn.className = 'icon-btn'; btnDn.textContent = '▼'; btnDn.title = 'Send Backward';
+      btnDn.onclick = e => { e.stopPropagation(); moveLayer(el.id, -1); };
+
+      const btnEye = document.createElement('button');
+      btnEye.className = 'icon-btn' + (el.hidden ? '' : ' on');
+      btnEye.textContent = el.hidden ? '○' : '●'; btnEye.title = 'Toggle Visibility';
+      btnEye.onclick = e => { e.stopPropagation(); pushUndo(); el.hidden = !el.hidden; renderAll(); saveState('VISIBILITY'); };
+
+      const btnLock = document.createElement('button');
+      btnLock.className = 'icon-btn' + (el.locked ? ' on' : '');
+      btnLock.textContent = el.locked ? '🔒' : '🔓'; btnLock.title = 'Toggle Lock';
+      btnLock.onclick = e => { e.stopPropagation(); pushUndo(); el.locked = !el.locked; renderAll(); saveState('LOCK'); };
+
+      row.append(badge, name, uid, btnUp, btnDn, btnEye, btnLock);
+      leftLayersPane.appendChild(row);
+    }
+  }
+
+  function moveLayer(id, dir) {
+    const list = curList();
+    const idx = list.findIndex(x => x.id === id);
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || target >= list.length) return;
+    pushUndo();
+    const [item] = list.splice(idx, 1);
+    list.splice(target, 0, item);
+    renderAll();
+    saveState('REORDERED');
+  }
+
+  // Render Canvas Nodes
+  function renderCanvas() {
+    nodesLayer.innerHTML = '';
+    const list = curList();
+    list.forEach((el, idx) => {
+      if (el.hidden) return;
+      const node = document.createElement('div');
+      node.className = 'node' + (el.locked ? ' locked' : '');
+      node.dataset.id = el.id;
+      node.style.left = el.x + 'px';
+      node.style.top = el.y + 'px';
+      node.style.width = el.w + 'px';
+      node.style.height = el.h + 'px';
+      node.style.zIndex = String(idx + 1);
+      if (el.rotation || el.skew) {
+        node.style.transform = `rotate(${el.rotation || 0}deg) skewX(${el.skew || 0}deg)`;
+      }
+
+      const vis = document.createElement('div');
+      vis.className = 'node-visual';
+      vis.style.background = hexToRgba(el.bg, el.bgOpacity);
+      if (el.borderWidth > 0 && el.borderColor && el.borderColor !== 'transparent') {
+        vis.style.border = `${el.borderWidth}px solid ${el.borderColor}`;
+      }
+      if (el.railWidth > 0 && el.railColor && el.railColor !== 'transparent') {
+        vis.style.borderLeft = `${el.railWidth}px solid ${el.railColor}`;
+      }
+      if (el.chamfer > 0) {
+        vis.style.clipPath = chamferClip(el.chamfer);
+      } else if (el.radius > 0) {
+        vis.style.borderRadius = el.radius + 'px';
+      }
+      if (el.glow > 0) {
+        node.style.filter = `drop-shadow(0 0 ${el.glow}px ${el.borderColor || el.railColor || '#5EF6FF'})`;
+      }
+
+      vis.style.fontFamily = `'${el.font}', sans-serif`;
+      vis.style.fontSize = el.fontSize + 'px';
+      vis.style.fontWeight = el.fontWeight;
+      vis.style.letterSpacing = (el.letterSpacing || 0) + 'px';
+      vis.style.color = el.textColor;
+      vis.style.textAlign = el.textAlign;
+      if (el.uppercase) vis.style.textTransform = 'uppercase';
+
+      // Widget-specific rendering
+      if (el.type === 'bar') {
+        const bar = document.createElement('div');
+        bar.className = 'w-slanted-bar';
+        const segs = Math.max(2, Math.min(32, el.segments || 16));
+        const lit = Math.round((Math.max(0, Math.min(100, el.fillPercent || 0)) / 100) * segs);
+        for (let s = 0; s < segs; s++) {
+          const seg = document.createElement('div');
+          seg.className = 'w-slanted-seg';
+          seg.style.background = s < lit ? (el.barColor || state.tokens.crimson) : 'rgba(42,20,30,0.85)';
+          bar.appendChild(seg);
+        }
+        vis.appendChild(bar);
+      } else if (el.type === 'slider') {
+        const pct = Math.max(0, Math.min(100, el.fillPercent || 75));
+        const wrap = document.createElement('div');
+        wrap.className = 'w-slider-wrap';
+        wrap.innerHTML = `
+          <span style="min-width:150px; font-family:'JetBrains Mono',monospace; font-size:13px; color:${el.textColor}">${escapeHtml(el.text || 'VOLUME')}</span>
+          <div class="w-slider-track">
+            <div class="w-slider-fill" style="width:${pct}%; background:${el.borderColor || state.tokens.cyan}"></div>
+            <div class="w-slider-thumb" style="left:calc(${pct}% - 6px)"></div>
+          </div>
+          <span style="min-width:44px; text-align:right; font-family:'JetBrains Mono',monospace; color:${state.tokens.yellow}">${pct}%</span>`;
+        vis.appendChild(wrap);
+      } else if (el.type === 'slot') {
+        const pct = Math.max(0, Math.min(100, el.fillPercent || 100));
+        const wrap = document.createElement('div');
+        wrap.className = 'w-slot-card';
+        wrap.innerHTML = `
+          <div class="w-slot-top">
+            <span class="w-keycap" style="background:${el.barColor || state.tokens.yellow}">${escapeHtml(el.keycap || 'RMB')}</span>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:${el.barColor || state.tokens.cyan}">${escapeHtml(el.subtext || 'READY')}</span>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; font-size:15px; font-weight:700; color:${el.textColor}">${escapeHtml(el.text || 'Ability')}</div>
+          <div style="height:6px; background:rgba(255,255,255,0.12); width:100%"><div style="height:100%; width:${pct}%; background:${el.barColor || state.tokens.cyan}"></div></div>`;
+        vis.appendChild(wrap);
+      } else if (el.type === 'jetcard') {
+        const wrap = document.createElement('div');
+        wrap.className = 'w-jet-card';
+        wrap.innerHTML = `
+          <div style="flex:1; min-width:0">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${state.tokens.yellow}; letter-spacing:1px">CHASSIS</div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:17px; font-weight:800; color:${el.textColor}; margin-top:4px">${escapeHtml(el.text || 'CYBERJET')}</div>
+            <div style="font-size:12px; color:#9AB0BE; margin-top:4px">${escapeHtml(el.subtext || 'BALANCED FLIGHT PROFILE')}</div>
+          </div>
+          <div class="w-jet-sil">JET PNG</div>`;
+        vis.appendChild(wrap);
+      } else if (el.type === 'input') {
+        vis.style.padding = '6px 12px';
+        vis.innerHTML = `
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${state.tokens.cyan}; letter-spacing:1px">${escapeHtml(el.subtext || 'FIELD')}</div>
+          <div style="margin-top:2px; color:${el.textColor}">${escapeHtml(el.text || '')}</div>`;
+      } else if (el.type === 'diamond') {
+        vis.innerHTML = `<div class="w-diamond"><div class="w-diamond-shape" style="color:${el.textColor}"></div></div>`;
+      } else if (el.text) {
+        vis.style.padding = el.type === 'text' ? '2px 4px' : '8px 14px';
+        const txt = document.createElement('div');
+        txt.className = 'node-text';
+        txt.textContent = el.text;
+        vis.appendChild(txt);
+      }
+
+      node.appendChild(vis);
+
+      node.addEventListener('mousedown', e => onNodeMouseDown(e, el));
+      node.addEventListener('dblclick', e => onNodeDblClick(e, el, vis));
+
+      nodesLayer.appendChild(node);
+    });
+
+    renderSelection();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  // Render Selection Box + Handles + Smart Guides
+  function renderSelection() {
+    selOverlay.innerHTML = '';
+
+    // Smart alignment guides
+    activeGuides.forEach(g => {
+      const line = document.createElement('div');
+      line.className = 'guide-line ' + g.axis;
+      if (g.axis === 'v') line.style.left = g.pos + 'px';
+      else line.style.top = g.pos + 'px';
+      selOverlay.appendChild(line);
+    });
+
+    const el = getSelected();
+    if (!el || el.hidden) return;
+
+    const box = document.createElement('div');
+    box.className = 'sel-box' + (el.locked ? ' locked' : '');
+    box.style.left = el.x + 'px';
+    box.style.top = el.y + 'px';
+    box.style.width = el.w + 'px';
+    box.style.height = el.h + 'px';
+
+    if (!el.locked) {
+      ['nw','n','ne','e','se','s','sw','w'].forEach(dir => {
+        const h = document.createElement('div');
+        h.className = 'handle ' + dir;
+        h.addEventListener('mousedown', e => startResize(e, el, dir));
+        box.appendChild(h);
+      });
+    }
+
+    const dim = document.createElement('div');
+    dim.className = 'sel-dim-pill';
+    dim.textContent = `${Math.round(el.x)}, ${Math.round(el.y)}  •  ${Math.round(el.w)} × ${Math.round(el.h)}` + (el.uiId ? `  #${el.uiId}` : '');
+    box.appendChild(dim);
+    selOverlay.appendChild(box);
+  }
+
+  // Drag / Move with Smart Snapping
+  function onNodeMouseDown(e, el) {
+    if (spaceHeld || e.button !== 0) return;
+    e.stopPropagation();
+    selectedId = el.id;
+    renderLayers();
+    renderInspector();
+    renderSelection();
+
+    if (el.locked) return;
+
+    const startX = e.clientX, startY = e.clientY;
+    const origX = el.x, origY = el.y;
+    let moved = false;
+    const siblings = curList().filter(s => s.id !== el.id && !s.hidden);
+
+    function onMove(ev) {
+      const dx = (ev.clientX - startX) / zoom;
+      const dy = (ev.clientY - startY) / zoom;
+      if (!moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+        pushUndo();
+        moved = true;
+      }
+      if (!moved) return;
+
+      let nx = origX + dx;
+      let ny = origY + dy;
+      if (snapGrid && !ev.altKey) {
+        nx = Math.round(nx / 8) * 8;
+        ny = Math.round(ny / 8) * 8;
+      }
+
+      activeGuides = [];
+      if (showGuides && !ev.altKey) {
+        const snapThresh = 8;
+        const vTargets = [0, CANVAS_W * 0.5, CANVAS_W];
+        const hTargets = [0, CANVAS_H * 0.5, CANVAS_H];
+        siblings.forEach(s => {
+          vTargets.push(s.x, s.x + s.w * 0.5, s.x + s.w);
+          hTargets.push(s.y, s.y + s.h * 0.5, s.y + s.h);
+        });
+
+        for (const t of vTargets) {
+          if (Math.abs(nx - t) < snapThresh) { nx = t; activeGuides.push({ axis: 'v', pos: t }); break; }
+          if (Math.abs(nx + el.w * 0.5 - t) < snapThresh) { nx = t - el.w * 0.5; activeGuides.push({ axis: 'v', pos: t }); break; }
+          if (Math.abs(nx + el.w - t) < snapThresh) { nx = t - el.w; activeGuides.push({ axis: 'v', pos: t }); break; }
+        }
+        for (const t of hTargets) {
+          if (Math.abs(ny - t) < snapThresh) { ny = t; activeGuides.push({ axis: 'h', pos: t }); break; }
+          if (Math.abs(ny + el.h * 0.5 - t) < snapThresh) { ny = t - el.h * 0.5; activeGuides.push({ axis: 'h', pos: t }); break; }
+          if (Math.abs(ny + el.h - t) < snapThresh) { ny = t - el.h; activeGuides.push({ axis: 'h', pos: t }); break; }
+        }
+      }
+
+      el.x = Math.round(nx);
+      el.y = Math.round(ny);
+      const domNode = nodesLayer.querySelector(`[data-id="${el.id}"]`);
+      if (domNode) {
+        domNode.style.left = el.x + 'px';
+        domNode.style.top = el.y + 'px';
+      }
+      renderSelection();
+      syncInspectorXYWH(el);
+    }
+
+    function onUp() {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      activeGuides = [];
+      renderSelection();
+      if (moved) saveState('MOVED');
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
+  // 8-Handle Resize
+  function startResize(e, el, dir) {
+    e.stopPropagation();
+    pushUndo();
+    const startX = e.clientX, startY = e.clientY;
+    const ox = el.x, oy = el.y, ow = el.w, oh = el.h;
+
+    function onMove(ev) {
+      const dx = (ev.clientX - startX) / zoom;
+      const dy = (ev.clientY - startY) / zoom;
+      let nx = ox, ny = oy, nw = ow, nh = oh;
+
+      if (dir.includes('e')) nw = Math.max(16, ow + dx);
+      if (dir.includes('s')) nh = Math.max(4, oh + dy);
+      if (dir.includes('w')) { nw = Math.max(16, ow - dx); nx = ox + (ow - nw); }
+      if (dir.includes('n')) { nh = Math.max(4, oh - dy); ny = oy + (oh - nh); }
+
+      if (snapGrid && !ev.altKey) {
+        nx = Math.round(nx / 8) * 8;
+        ny = Math.round(ny / 8) * 8;
+        nw = Math.max(16, Math.round(nw / 8) * 8);
+        nh = Math.max(4, Math.round(nh / 8) * 8);
+      }
+
+      el.x = Math.round(nx); el.y = Math.round(ny);
+      el.w = Math.round(nw); el.h = Math.round(nh);
+
+      const domNode = nodesLayer.querySelector(`[data-id="${el.id}"]`);
+      if (domNode) {
+        domNode.style.left = el.x + 'px'; domNode.style.top = el.y + 'px';
+        domNode.style.width = el.w + 'px'; domNode.style.height = el.h + 'px';
+      }
+      renderSelection();
+      syncInspectorXYWH(el);
+    }
+
+    function onUp() {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      saveState('RESIZED');
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
+  // Inline Text Editing on Double-Click
+  function onNodeDblClick(e, el, vis) {
+    if (el.locked || el.type === 'bar' || el.type === 'diamond') return;
+    e.stopPropagation();
+    const ta = document.createElement('textarea');
+    ta.className = 'node-inline-edit';
+    ta.value = el.text || '';
+    vis.innerHTML = '';
+    vis.appendChild(ta);
+    ta.focus();
+    ta.select();
+    function commit() {
+      pushUndo();
+      el.text = ta.value;
+      renderCanvas();
+      renderInspector();
+      saveState('EDITED TEXT');
+    }
+    ta.addEventListener('blur', commit);
+    ta.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') { ta.removeEventListener('blur', commit); renderCanvas(); }
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); ta.blur(); }
+    });
+  }
+
+  function syncInspectorXYWH(el) {
+    const ix = $('inp_x'), iy = $('inp_y'), iw = $('inp_w'), ih = $('inp_h');
+    if (ix) ix.value = el.x;
+    if (iy) iy.value = el.y;
+    if (iw) iw.value = el.w;
+    if (ih) ih.value = el.h;
+  }
+
+  // Right Inspector Panel
+  function renderInspector() {
+    const el = getSelected();
+    if (!el) {
+      inspectorPane.innerHTML = `
+        <div style="color:#7c8aa3; padding:26px 10px; text-align:center; line-height:1.6;">
+          <div style="font-family:'Orbitron',sans-serif; color:#5ef6ff; margin-bottom:8px;">NO LAYER SELECTED</div>
+          Click any element on the canvas or Layers list to edit its position, size, chamfer cut, rail accent, font, colors, or Unity <code style="color:#fcee09">uiId</code> binding.<br/><br/>
+          Use <b>+ ADD WIDGET</b> on the left to add new elements, or click <b>BLANK</b> in the top bar to redesign this screen from scratch.
+        </div>`;
+      return;
+    }
+
+    const tokenSwatches = prop => {
+      const cols = [state.tokens.yellow, state.tokens.cyan, state.tokens.crimson, state.tokens.green, state.tokens.panel, state.tokens.dark, state.tokens.border, state.tokens.text, 'transparent'];
+      return `<div class="swatch-row">${cols.map(c =>
+        `<div class="swatch ${c==='transparent'?'transparent-sw':''}" data-swprop="${prop}" data-swcol="${c}" style="${c==='transparent'?'':`background:${c}`}" title="${c}"></div>`
+      ).join('')}</div>`;
+    };
+
+    inspectorPane.innerHTML = `
+      <div class="section-hdr"><span>QUICK ALIGN &amp; ACTIONS</span></div>
+      <div class="align-grid">
+        <button id="actCenterH" title="Center Horizontally">⬌ H</button>
+        <button id="actCenterV" title="Center Vertically">⬍ V</button>
+        <button id="actDup" title="Duplicate (Ctrl+D)">DUP</button>
+        <button id="actFront" title="Bring to Front">TOP</button>
+        <button id="actDel" style="color:#ff6b84" title="Delete">DEL</button>
+      </div>
+
+      <div class="section-hdr"><span>IDENTITY &amp; UNITY BINDING</span></div>
+      <div class="prop-row">
+        <div class="field"><label>Layer Name</label><input type="text" id="inp_name" value="${escapeHtml(el.name)}"/></div>
+        <div class="field"><label>Unity uiId</label><input type="text" id="inp_uiId" value="${escapeHtml(el.uiId||'')}" placeholder="e.g. mm-host-btn"/></div>
+      </div>
+      <div class="prop-row">
+        <div class="field"><label>Widget Type</label>
+          <select id="inp_type">
+            ${['panel','button','text','chip','bar','slot','jetcard','slider','input','diamond'].map(t => `<option value="${t}" ${el.type===t?'selected':''}>${t.toUpperCase()}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Screen Anchor</label>
+          <select id="inp_anchor">
+            ${['top-left','top-center','top-right','center-left','center','center-right','bottom-left','bottom-center','bottom-right','stretch'].map(a => `<option value="${a}" ${el.anchor===a?'selected':''}>${a}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="section-hdr"><span>TRANSFORM (1920×1080)</span></div>
+      <div class="prop-row cols-4">
+        <div class="field"><label>X</label><input type="number" id="inp_x" value="${el.x}"/></div>
+        <div class="field"><label>Y</label><input type="number" id="inp_y" value="${el.y}"/></div>
+        <div class="field"><label>W</label><input type="number" id="inp_w" value="${el.w}"/></div>
+        <div class="field"><label>H</label><input type="number" id="inp_h" value="${el.h}"/></div>
+      </div>
+      <div class="prop-row cols-3">
+        <div class="field"><label>Chamfer px</label><input type="number" min="0" max="60" id="inp_chamfer" value="${el.chamfer}"/></div>
+        <div class="field"><label>Skew deg</label><input type="number" min="-25" max="25" id="inp_skew" value="${el.skew||0}"/></div>
+        <div class="field"><label>Rotate deg</label><input type="number" min="-180" max="180" id="inp_rotation" value="${el.rotation||0}"/></div>
+      </div>
+
+      <div class="section-hdr"><span>SURFACE, RAIL &amp; BORDER</span></div>
+      <div class="prop-row">
+        <div class="field"><label>Fill Color</label>
+          <div class="color-wrap">
+            <input type="color" id="col_bg" value="${el.bg==='transparent'?'#09060A':el.bg}"/>
+            <input type="text" id="inp_bg" value="${el.bg}"/>
+          </div>
+          ${tokenSwatches('bg')}
+        </div>
+        <div class="field"><label>Opacity (0-1)</label><input type="number" step="0.05" min="0" max="1" id="inp_bgOpacity" value="${el.bgOpacity}"/>
+          <label style="margin-top:6px">Glow px</label><input type="number" min="0" max="30" id="inp_glow" value="${el.glow||0}"/>
+        </div>
+      </div>
+      <div class="prop-row">
+        <div class="field"><label>Border Color</label>
+          <div class="color-wrap">
+            <input type="color" id="col_borderColor" value="${el.borderColor==='transparent'?'#5EF6FF':el.borderColor}"/>
+            <input type="text" id="inp_borderColor" value="${el.borderColor}"/>
+          </div>
+          ${tokenSwatches('borderColor')}
+        </div>
+        <div class="field"><label>Border W</label><input type="number" min="0" max="10" id="inp_borderWidth" value="${el.borderWidth}"/>
+          <label style="margin-top:6px">Radius px</label><input type="number" min="0" max="40" id="inp_radius" value="${el.radius||0}"/>
+        </div>
+      </div>
+      <div class="prop-row">
+        <div class="field"><label>Left Rail Color</label>
+          <div class="color-wrap">
+            <input type="color" id="col_railColor" value="${el.railColor==='transparent'?'#FCEE09':el.railColor}"/>
+            <input type="text" id="inp_railColor" value="${el.railColor}"/>
+          </div>
+          ${tokenSwatches('railColor')}
+        </div>
+        <div class="field"><label>Left Rail W</label><input type="number" min="0" max="18" id="inp_railWidth" value="${el.railWidth}"/></div>
+      </div>
+
+      <div class="section-hdr"><span>TYPOGRAPHY &amp; CONTENT</span></div>
+      <div class="prop-row single">
+        <div class="field"><label>Text</label><textarea id="inp_text">${escapeHtml(el.text||'')}</textarea></div>
+      </div>
+      <div class="prop-row">
+        <div class="field"><label>Subtext / Status</label><input type="text" id="inp_subtext" value="${escapeHtml(el.subtext||'')}"/></div>
+        <div class="field"><label>Keycap Badge</label><input type="text" id="inp_keycap" value="${escapeHtml(el.keycap||'')}"/></div>
+      </div>
+      <div class="prop-row">
+        <div class="field"><label>Font Family</label>
+          <select id="inp_font">
+            ${['Orbitron','Chakra Petch','JetBrains Mono'].map(f => `<option value="${f}" ${el.font===f?'selected':''}>${f}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Text Align</label>
+          <select id="inp_textAlign">
+            ${['left','center','right'].map(a => `<option value="${a}" ${el.textAlign===a?'selected':''}>${a.toUpperCase()}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="prop-row cols-3">
+        <div class="field"><label>Size px</label><input type="number" min="8" max="120" id="inp_fontSize" value="${el.fontSize}"/></div>
+        <div class="field"><label>Spacing</label><input type="number" step="0.2" min="-2" max="14" id="inp_letterSpacing" value="${el.letterSpacing||0}"/></div>
+        <div class="field"><label>Weight</label>
+          <select id="inp_fontWeight">
+            ${['400','600','700','900'].map(w => `<option value="${w}" ${String(el.fontWeight)===w?'selected':''}>${w}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="prop-row single">
+        <div class="field"><label>Text / Accent Color</label>
+          <div class="color-wrap">
+            <input type="color" id="col_textColor" value="${el.textColor||'#F2FAFF'}"/>
+            <input type="text" id="inp_textColor" value="${el.textColor||'#F2FAFF'}"/>
+          </div>
+          ${tokenSwatches('textColor')}
+        </div>
+      </div>
+
+      ${(el.type === 'bar' || el.type === 'slider' || el.type === 'slot') ? `
+        <div class="section-hdr"><span>BAR / SLIDER / SLOT VALUES</span></div>
+        <div class="prop-row cols-3">
+          <div class="field"><label>Fill %</label><input type="number" min="0" max="100" id="inp_fillPercent" value="${el.fillPercent||75}"/></div>
+          <div class="field"><label>Segments</label><input type="number" min="2" max="32" id="inp_segments" value="${el.segments||16}"/></div>
+          <div class="field"><label>Bar Color</label><input type="color" id="col_barColor" value="${el.barColor||'#FF3B5C'}" style="height:28px; width:100%"/></div>
+        </div>` : ''}
+
+      <div class="section-hdr"><span>PORT NOTE FOR UNITY AGENT</span></div>
+      <div class="prop-row single">
+        <div class="field"><textarea id="inp_devNote" placeholder="e.g. Slide-in animation 180ms, only show for Host...">${escapeHtml(el.devNote||'')}</textarea></div>
+      </div>
+    `;
+
+    // Wire quick actions
+    $('actCenterH').onclick = () => { pushUndo(); el.x = Math.round((CANVAS_W - el.w) * 0.5); renderAll(); saveState('CENTERED'); };
+    $('actCenterV').onclick = () => { pushUndo(); el.y = Math.round((CANVAS_H - el.h) * 0.5); renderAll(); saveState('CENTERED'); };
+    $('actDup').onclick = () => duplicateSelected();
+    $('actFront').onclick = () => {
+      pushUndo();
+      const list = curList();
+      const i = list.findIndex(x => x.id === el.id);
+      if (i >= 0) { const [it] = list.splice(i, 1); list.push(it); renderAll(); saveState('TO FRONT'); }
+    };
+    $('actDel').onclick = () => deleteSelected();
+
+    // Wire inputs
+    const bindNum = (id, prop) => {
+      const node = $(id); if (!node) return;
+      node.oninput = () => { el[prop] = parseFloat(node.value) || 0; renderCanvas(); saveState('EDITED'); };
+    };
+    const bindStr = (id, prop, rerenderLayers = false) => {
+      const node = $(id); if (!node) return;
+      node.oninput = () => { el[prop] = node.value; renderCanvas(); if (rerenderLayers) renderLayers(); saveState('EDITED'); };
+    };
+    const bindColor = prop => {
+      const col = $('col_' + prop), txt = $('inp_' + prop);
+      if (col) col.oninput = () => { el[prop] = col.value.toUpperCase(); if (txt) txt.value = el[prop]; renderCanvas(); saveState('COLOR'); };
+      if (txt) txt.oninput = () => { el[prop] = txt.value; if (col && /^#[0-9a-fA-F]{6}$/.test(txt.value)) col.value = txt.value; renderCanvas(); saveState('COLOR'); };
+    };
+
+    bindStr('inp_name', 'name', true);
+    bindStr('inp_uiId', 'uiId', true);
+    bindStr('inp_anchor', 'anchor');
+    bindStr('inp_text', 'text');
+    bindStr('inp_subtext', 'subtext');
+    bindStr('inp_keycap', 'keycap');
+    bindStr('inp_font', 'font');
+    bindStr('inp_textAlign', 'textAlign');
+    bindStr('inp_fontWeight', 'fontWeight');
+    bindStr('inp_devNote', 'devNote');
+    $('inp_type').onchange = e => { pushUndo(); el.type = e.target.value; renderAll(); saveState('TYPE'); };
+
+    ['x','y','w','h','chamfer','skew','rotation','bgOpacity','glow','borderWidth','radius','railWidth','fontSize','letterSpacing','fillPercent','segments']
+      .forEach(p => bindNum('inp_' + p, p));
+
+    ['bg','borderColor','railColor','textColor','barColor'].forEach(bindColor);
+
+    inspectorPane.querySelectorAll('.swatch').forEach(sw => {
+      sw.onclick = () => {
+        pushUndo();
+        const prop = sw.dataset.swprop;
+        const c = sw.dataset.swcol;
+        el[prop] = c;
+        if (prop === 'bg' && c === 'transparent') el.bgOpacity = 0;
+        else if (prop === 'bg' && el.bgOpacity === 0) el.bgOpacity = 0.9;
+        renderCanvas();
+        renderInspector();
+        saveState('SWATCH');
+      };
+    });
+  }
+
+  function duplicateSelected() {
+    const el = getSelected();
+    if (!el) return;
+    pushUndo();
+    const copy = JSON.parse(JSON.stringify(el));
+    copy.id = mkId();
+    copy.name = el.name + ' Copy';
+    copy.uiId = '';
+    copy.x += 24;
+    copy.y += 24;
+    curList().push(copy);
+    selectedId = copy.id;
+    renderAll();
+    saveState('DUPLICATED');
+  }
+
+  function deleteSelected() {
+    const el = getSelected();
+    if (!el) return;
+    pushUndo();
+    const list = curList();
+    const idx = list.findIndex(x => x.id === el.id);
+    if (idx >= 0) list.splice(idx, 1);
+    selectedId = null;
+    renderAll();
+    saveState('DELETED');
+  }
+
+  function applyStageTransform() {
+    stageWrap.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    $('zoomReadout').textContent = Math.round(zoom * 100) + '%';
+  }
+
+  function fitViewport() {
+    const r = viewportEl.getBoundingClientRect();
+    const pad = 42;
+    zoom = Math.min((r.width - pad * 2) / CANVAS_W, (r.height - pad * 2) / CANVAS_H);
+    zoom = Math.max(0.2, Math.min(1.5, zoom));
+    panX = Math.round((r.width - CANVAS_W * zoom) * 0.5);
+    panY = Math.round((r.height - CANVAS_H * zoom) * 0.5);
+    applyStageTransform();
+  }
+
+  function renderAll() {
+    renderScreenTabs();
+    renderLayers();
+    renderCanvas();
+    renderInspector();
+  }
+
+  // Sidebar Tabs
+  document.querySelectorAll('.side-tab[data-ltab]').forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll('.side-tab[data-ltab]').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const isLayers = tab.dataset.ltab === 'layers';
+      leftLayersPane.style.display = isLayers ? 'block' : 'none';
+      $('leftCompPane').style.display = isLayers ? 'none' : 'block';
+    };
+  });
+
+  // Topbar Buttons
+  $('btnBg').onclick = () => {
+    bgIdx = (bgIdx + 1) % BACKDROPS.length;
+    const b = BACKDROPS[bgIdx];
+    canvasEl.className = 'canvas ' + b.id;
+    $('btnBg').textContent = b.label;
+    $('horizonBars').style.display = b.id === 'bg-grid' ? 'none' : 'block';
+  };
+  $('btnSnap').onclick = () => { snapGrid = !snapGrid; $('btnSnap').classList.toggle('active', snapGrid); };
+  $('btnGuides').onclick = () => { showGuides = !showGuides; $('btnGuides').classList.toggle('active', showGuides); };
+  $('btnZoomIn').onclick = () => { zoom = Math.min(2, zoom * 1.15); applyStageTransform(); };
+  $('btnZoomOut').onclick = () => { zoom = Math.max(0.2, zoom / 1.15); applyStageTransform(); };
+  $('btnZoomFit').onclick = fitViewport;
+
+  $('btnUndo').onclick = () => {
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify(state.screens));
+    state.screens = JSON.parse(undoStack.pop());
+    selectedId = null;
+    renderAll(); saveState('UNDO');
+  };
+  $('btnRedo').onclick = () => {
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify(state.screens));
+    state.screens = JSON.parse(redoStack.pop());
+    selectedId = null;
+    renderAll(); saveState('REDO');
+  };
+  $('btnClearScreen').onclick = () => {
+    if (!confirm('Clear all layers on "' + state.activeScreen + '" to start from a blank canvas? (Undoable with Ctrl+Z)')) return;
+    pushUndo();
+    state.screens[state.activeScreen] = [];
+    selectedId = null;
+    renderAll(); saveState('CLEARED');
+    toast('Blank canvas ready!');
+  };
+  $('btnResetScreen').onclick = () => {
+    if (!confirm('Reset "' + state.activeScreen + '" back to the default AirCroft preset?')) return;
+    pushUndo();
+    state.screens[state.activeScreen] = buildDefaultScreens()[state.activeScreen];
+    selectedId = null;
+    renderAll(); saveState('RESET');
+    toast('Restored default preset');
+  };
+  $('btnResetTokens').onclick = () => {
+    state.tokens = { ...DEFAULT_TOKENS };
+    renderTokens(); saveState('TOKENS RESET');
+  };
+
+  // Export & Import JSON
+  $('btnExport').onclick = () => {
+    const payload = {
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      canvas: { width: CANVAS_W, height: CANVAS_H },
+      tokens: state.tokens,
+      screens: state.screens
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'UILayout.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Exported UILayout.json — save to Assets/Settings/UILayout.json and ask to port!');
+  };
+
+  $('btnImport').onclick = () => $('fileImport').click();
+  $('fileImport').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data.screens) throw new Error('Missing screens object');
+        pushUndo();
+        if (data.tokens) state.tokens = { ...DEFAULT_TOKENS, ...data.tokens };
+        state.screens = data.screens;
+        selectedId = null;
+        renderTokens();
+        renderAll();
+        saveState('IMPORTED');
+        toast('Imported ' + file.name);
+      } catch (err) {
+        alert('Invalid UILayout JSON: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  // Viewport Deselect, Pan & Wheel Zoom
+  viewportEl.addEventListener('mousedown', e => {
+    if (e.button === 1 || (e.button === 0 && spaceHeld)) {
+      e.preventDefault();
+      viewportEl.classList.add('panning');
+      const sx = e.clientX - panX, sy = e.clientY - panY;
+      function onMove(ev) { panX = ev.clientX - sx; panY = ev.clientY - sy; applyStageTransform(); }
+      function onUp() {
+        viewportEl.classList.remove('panning');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      return;
+    }
+    if (e.target === viewportEl || e.target === canvasEl || e.target.classList.contains('canvas-skyline')) {
+      selectedId = null;
+      renderLayers();
+      renderSelection();
+      renderInspector();
+    }
+  });
+
+  viewportEl.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.91;
+    const rect = viewportEl.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const oldZoom = zoom;
+    zoom = Math.max(0.2, Math.min(2.2, zoom * factor));
+    panX = mx - (mx - panX) * (zoom / oldZoom);
+    panY = my - (my - panY) * (zoom / oldZoom);
+    applyStageTransform();
+  }, { passive: false });
+
+  // Global Keyboard Shortcuts
+  window.addEventListener('keydown', e => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    const editing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.code === 'Space' && !editing) { spaceHeld = true; viewportEl.style.cursor = 'grab'; }
+    if (editing) return;
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) $('btnRedo').click(); else $('btnUndo').click();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault(); $('btnRedo').click(); return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+      e.preventDefault(); duplicateSelected(); return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      const sel = getSelected();
+      if (sel) { clipboardEl = JSON.parse(JSON.stringify(sel)); toast('Copied ' + sel.name); }
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+      if (clipboardEl) {
+        pushUndo();
+        const copy = JSON.parse(JSON.stringify(clipboardEl));
+        copy.id = mkId();
+        copy.x += 20; copy.y += 20;
+        curList().push(copy);
+        selectedId = copy.id;
+        renderAll(); saveState('PASTED');
+      }
+      return;
+    }
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault(); deleteSelected(); return;
+    }
+    if (e.key === 'Escape') {
+      selectedId = null; renderAll(); return;
+    }
+
+    const sel = getSelected();
+    if (sel && !sel.locked && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      pushUndo();
+      const step = e.shiftKey ? 8 : 1;
+      if (e.key === 'ArrowUp') sel.y -= step;
+      if (e.key === 'ArrowDown') sel.y += step;
+      if (e.key === 'ArrowLeft') sel.x -= step;
+      if (e.key === 'ArrowRight') sel.x += step;
+      renderCanvas();
+      syncInspectorXYWH(sel);
+      saveState('NUDGED');
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space') { spaceHeld = false; viewportEl.style.cursor = 'default'; }
+  });
+  window.addEventListener('resize', fitViewport);
+
+  // Boot
+  renderTokens();
+  renderComponentPalette();
+  renderAll();
+  setTimeout(fitViewport, 30);
+})();
+</script>
+</body>
+</html>
