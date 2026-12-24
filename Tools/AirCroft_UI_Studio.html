@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AirCroft // UI Studio (Figma-Style Local Editor)</title>
+<title>AirCroft // UI Studio v2 (Steam + Full Ability Matrix)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
@@ -29,11 +29,10 @@
     font-size: 13px;
   }
 
-  /* Studio Shell */
   .studio {
     display: grid;
     grid-template-rows: 48px 1fr 26px;
-    grid-template-columns: 266px 1fr 304px;
+    grid-template-columns: 268px 1fr 310px;
     width: 100vw; height: 100vh;
   }
 
@@ -42,68 +41,63 @@
     grid-column: 1 / 4;
     background: var(--ui-panel);
     border-bottom: 1px solid var(--ui-border);
-    display: flex; align-items: center; gap: 8px;
-    padding: 0 12px; overflow-x: auto;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 10px; overflow-x: auto;
   }
+  .topbar::-webkit-scrollbar { height: 4px; }
+  .topbar::-webkit-scrollbar-thumb { background: #30384e; }
   .brand {
-    font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 12px;
-    letter-spacing: 1.4px; color: var(--ui-yellow);
-    padding: 5px 10px; border-left: 3px solid var(--ui-crimson);
-    background: rgba(252, 238, 9, 0.08); white-space: nowrap;
+    font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 11px;
+    letter-spacing: 1.3px; color: var(--ui-yellow);
+    padding: 5px 9px; border-left: 3px solid var(--ui-crimson);
+    background: rgba(252, 238, 9, 0.08); white-space: nowrap; flex-shrink: 0;
   }
-  .sep { width: 1px; height: 24px; background: var(--ui-border); flex-shrink: 0; }
-  .tabs { display: flex; gap: 4px; }
+  .sep { width: 1px; height: 22px; background: var(--ui-border); flex-shrink: 0; }
+  .tabs { display: flex; gap: 3px; flex-shrink: 0; }
   .tab-btn, .tool-btn {
     background: var(--ui-panel-2); color: var(--ui-muted);
     border: 1px solid var(--ui-border); border-radius: 3px;
-    padding: 5px 10px; cursor: pointer; font-family: inherit;
-    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
-    white-space: nowrap; transition: all 100ms ease;
+    padding: 5px 8px; cursor: pointer; font-family: inherit;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+    white-space: nowrap; transition: all 100ms ease; flex-shrink: 0;
   }
   .tab-btn:hover, .tool-btn:hover { color: var(--ui-text); border-color: #46506b; }
   .tab-btn.active {
-    background: rgba(94, 246, 255, 0.14); color: var(--ui-accent);
+    background: rgba(94, 246, 255, 0.15); color: var(--ui-accent);
     border-color: var(--ui-accent);
   }
   .tool-btn.active {
-    background: rgba(252, 238, 9, 0.14); color: var(--ui-yellow);
+    background: rgba(252, 238, 9, 0.15); color: var(--ui-yellow);
     border-color: var(--ui-yellow);
+  }
+  .tool-btn.preview-on {
+    background: rgba(46, 229, 157, 0.18); color: var(--ui-green);
+    border-color: var(--ui-green); font-weight: 700;
   }
   .tool-btn.primary {
     background: var(--ui-yellow); color: #09060a; border-color: var(--ui-yellow);
     font-weight: 700;
   }
-  .tool-btn.primary:hover { filter: brightness(1.08); }
   .tool-btn.danger { color: #ff7a90; border-color: rgba(255,59,92,0.35); }
   .tool-btn.danger:hover { background: rgba(255,59,92,0.16); color: #fff; border-color: var(--ui-crimson); }
-  .spacer { flex: 1; }
+  .spacer { flex: 1; min-width: 8px; }
   .zoom-readout {
     font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    color: var(--ui-accent); min-width: 44px; text-align: center;
+    color: var(--ui-accent); min-width: 42px; text-align: center; flex-shrink: 0;
   }
 
-  /* Left & Right Sidebars */
-  .sidebar {
-    background: var(--ui-panel);
-    display: flex; flex-direction: column; overflow: hidden;
-  }
+  /* Sidebars */
+  .sidebar { background: var(--ui-panel); display: flex; flex-direction: column; overflow: hidden; }
   .sidebar.left { border-right: 1px solid var(--ui-border); }
   .sidebar.right { border-left: 1px solid var(--ui-border); }
-
-  .side-tabs {
-    display: flex; border-bottom: 1px solid var(--ui-border);
-    background: #101218;
-  }
+  .side-tabs { display: flex; border-bottom: 1px solid var(--ui-border); background: #101218; }
   .side-tab {
-    flex: 1; padding: 9px 8px; text-align: center; cursor: pointer;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.9px;
+    flex: 1; padding: 9px 6px; text-align: center; cursor: pointer;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
     color: var(--ui-muted); border-bottom: 2px solid transparent;
   }
   .side-tab.active { color: var(--ui-accent); border-bottom-color: var(--ui-accent); background: var(--ui-panel); }
-
-  .side-scroll {
-    flex: 1; overflow-y: auto; padding: 10px;
-  }
+  .side-scroll { flex: 1; overflow-y: auto; padding: 10px; }
   .side-scroll::-webkit-scrollbar { width: 6px; }
   .side-scroll::-webkit-scrollbar-thumb { background: #2d3448; border-radius: 3px; }
 
@@ -115,92 +109,64 @@
   }
   .section-hdr:first-child { margin-top: 2px; }
 
-  /* Layers List */
+  /* Layers */
   .layer-item {
-    display: flex; align-items: center; gap: 6px;
-    padding: 5px 7px; margin-bottom: 3px; border-radius: 3px;
-    border: 1px solid transparent; cursor: pointer;
-    background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 6px; margin-bottom: 3px; border-radius: 3px;
+    border: 1px solid transparent; cursor: pointer; background: rgba(255,255,255,0.02);
   }
   .layer-item:hover { background: rgba(255,255,255,0.06); }
-  .layer-item.selected {
-    background: rgba(94,246,255,0.13); border-color: rgba(94,246,255,0.55);
-  }
+  .layer-item.selected { background: rgba(94,246,255,0.13); border-color: rgba(94,246,255,0.55); }
   .layer-item.hidden-layer { opacity: 0.45; }
   .layer-badge {
     font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
-    padding: 1px 4px; border-radius: 2px; background: #23283a; color: var(--ui-accent);
-    flex-shrink: 0;
+    padding: 1px 4px; border-radius: 2px; background: #23283a; color: var(--ui-accent); flex-shrink: 0;
   }
-  .layer-name {
-    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 12px;
-  }
+  .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
   .layer-uid {
     font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ui-yellow);
     opacity: 0.8; max-width: 72px; overflow: hidden; text-overflow: ellipsis;
   }
   .icon-btn {
     background: none; border: none; color: var(--ui-muted); cursor: pointer;
-    padding: 2px 4px; font-size: 11px; border-radius: 2px;
+    padding: 2px 3px; font-size: 11px; border-radius: 2px;
   }
   .icon-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
   .icon-btn.on { color: var(--ui-yellow); }
 
-  /* Component Palette */
-  .comp-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  }
+  /* Components Palette */
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .comp-card {
     background: var(--ui-panel-2); border: 1px solid var(--ui-border);
     border-left: 3px solid var(--ui-accent); border-radius: 3px;
-    padding: 8px 8px; cursor: pointer; text-align: left;
-    transition: all 100ms ease;
+    padding: 7px; cursor: pointer; text-align: left; transition: all 100ms ease;
   }
-  .comp-card:hover {
-    border-color: var(--ui-accent); background: rgba(94,246,255,0.1);
-    transform: translateY(-1px);
-  }
+  .comp-card:hover { border-color: var(--ui-accent); background: rgba(94,246,255,0.1); transform: translateY(-1px); }
   .comp-card .ctitle { font-weight: 700; font-size: 11px; color: var(--ui-text); }
   .comp-card .csub { font-size: 10px; color: var(--ui-muted); margin-top: 2px; }
 
-  /* Theme Tokens */
-  .token-box {
-    border-top: 1px solid var(--ui-border); padding: 8px 10px;
-    background: #101218;
-  }
-  .token-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px;
-  }
+  /* Tokens */
+  .token-box { border-top: 1px solid var(--ui-border); padding: 8px 10px; background: #101218; }
+  .token-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
   .token-chip {
     display: flex; align-items: center; gap: 6px;
     background: var(--ui-panel-2); border: 1px solid var(--ui-border);
     padding: 3px 6px; border-radius: 3px; font-size: 10px;
   }
-  .token-chip input[type="color"] {
-    width: 18px; height: 18px; border: none; padding: 0; background: none; cursor: pointer;
-  }
+  .token-chip input[type="color"] { width: 18px; height: 18px; border: none; padding: 0; background: none; cursor: pointer; }
   .token-chip span { font-family: 'JetBrains Mono', monospace; color: var(--ui-muted); font-size: 10px; }
 
   /* Center Canvas Viewport */
   .viewport {
     position: relative; overflow: hidden;
-    background:
-      radial-gradient(circle at 50% 45%, #161924 0%, #090a0f 100%);
-    cursor: default;
+    background: radial-gradient(circle at 50% 45%, #161924 0%, #090a0f 100%);
   }
   .viewport.panning { cursor: grabbing; }
-
   .stage-wrap {
     position: absolute; transform-origin: 0 0;
     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(94, 246, 255, 0.25);
   }
-  .canvas {
-    position: relative; width: 1920px; height: 1080px;
-    overflow: hidden;
-  }
-
-  /* Arena Backdrops */
+  .canvas { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
   .canvas.bg-night {
     background:
       radial-gradient(ellipse at 50% 78%, rgba(255, 42, 95, 0.22), transparent 55%),
@@ -217,11 +183,7 @@
       radial-gradient(circle at 52% 62%, rgba(255, 166, 77, 0.65), transparent 38%),
       linear-gradient(180deg, #1b1734 0%, #5c2849 38%, #c85844 68%, #f5a25d 78%, #261b2a 80%, #14101c 100%);
   }
-  .canvas.bg-grid {
-    background-color: #0b0d14;
-  }
-
-  /* Subtle skyline silhouette + grid overlay */
+  .canvas.bg-grid { background-color: #0b0d14; }
   .canvas-skyline {
     position: absolute; inset: 0; pointer-events: none; opacity: 0.4;
     background-image:
@@ -233,61 +195,33 @@
     position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
     pointer-events: none; opacity: 0.35;
     background: repeating-linear-gradient(
-      90deg,
-      rgba(10, 8, 18, 0.85) 0 42px,
-      transparent 42px 66px,
-      rgba(12, 10, 22, 0.9) 66px 130px,
-      transparent 130px 158px
+      90deg, rgba(10, 8, 18, 0.85) 0 42px, transparent 42px 66px,
+      rgba(12, 10, 22, 0.9) 66px 130px, transparent 130px 158px
     );
     mask-image: linear-gradient(to top, black 0%, rgba(0,0,0,0.4) 65%, transparent 100%);
     -webkit-mask-image: linear-gradient(to top, black 0%, rgba(0,0,0,0.4) 65%, transparent 100%);
   }
 
-  /* Canvas Nodes */
-  .node {
-    position: absolute;
-    cursor: move;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: visible;
-  }
+  /* Nodes */
+  .node { position: absolute; cursor: move; display: flex; flex-direction: column; justify-content: center; overflow: visible; }
   .node.locked { cursor: not-allowed; }
+  .preview-mode .node { cursor: default; }
   .node-visual {
-    width: 100%; height: 100%;
-    position: relative;
-    display: flex; flex-direction: column; justify-content: center;
-    overflow: hidden;
+    width: 100%; height: 100%; position: relative;
+    display: flex; flex-direction: column; justify-content: center; overflow: hidden;
   }
-  .node-text {
-    width: 100%;
-    white-space: pre-wrap;
-    word-break: break-word;
-    line-height: 1.2;
-    pointer-events: none;
-  }
+  .node-text { width: 100%; white-space: pre-wrap; word-break: break-word; line-height: 1.28; pointer-events: none; }
   .node-inline-edit {
-    width: 100%; height: 100%; background: rgba(0,0,0,0.65); color: #fff;
+    width: 100%; height: 100%; background: rgba(0,0,0,0.72); color: #fff;
     border: 1px dashed var(--ui-yellow); outline: none; resize: none;
-    font: inherit; text-align: inherit; padding: 4px; user-select: text;
+    font: inherit; text-align: inherit; padding: 6px; user-select: text;
   }
 
-  /* Selection Box & Handles */
-  .sel-overlay {
-    position: absolute; inset: 0; pointer-events: none; z-index: 9999;
-  }
-  .sel-box {
-    position: absolute;
-    border: 2px solid var(--ui-accent);
-    box-shadow: 0 0 0 1px rgba(0,0,0,0.8);
-    pointer-events: none;
-  }
+  /* Selection Overlay */
+  .sel-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 9999; }
+  .sel-box { position: absolute; border: 2px solid var(--ui-accent); box-shadow: 0 0 0 1px rgba(0,0,0,0.8); pointer-events: none; }
   .sel-box.locked { border-color: var(--ui-crimson); border-style: dashed; }
-  .handle {
-    position: absolute; width: 10px; height: 10px;
-    background: #fff; border: 2px solid var(--ui-accent);
-    pointer-events: auto;
-  }
+  .handle { position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid var(--ui-accent); pointer-events: auto; }
   .handle.nw { left: -6px; top: -6px; cursor: nwse-resize; }
   .handle.n  { left: calc(50% - 5px); top: -6px; cursor: ns-resize; }
   .handle.ne { right: -6px; top: -6px; cursor: nesw-resize; }
@@ -296,85 +230,43 @@
   .handle.s  { left: calc(50% - 5px); bottom: -6px; cursor: ns-resize; }
   .handle.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
   .handle.w  { left: -6px; top: calc(50% - 5px); cursor: ew-resize; }
-
   .sel-dim-pill {
     position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%);
     background: var(--ui-accent); color: #09060a;
     font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
     padding: 2px 7px; border-radius: 2px; white-space: nowrap;
   }
-
-  .guide-line {
-    position: absolute; pointer-events: none; z-index: 9998;
-  }
+  .guide-line { position: absolute; pointer-events: none; z-index: 9998; }
   .guide-line.v { top: 0; bottom: 0; width: 1px; background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c; }
   .guide-line.h { left: 0; right: 0; height: 1px; background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c; }
 
-  /* Inspector Form */
-  .prop-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;
+  /* Floating Kiroshi Ability Tooltip */
+  .hover-tooltip {
+    position: fixed; z-index: 25000; pointer-events: none;
+    width: 390px; background: rgba(14, 7, 13, 0.97);
+    border: 1px solid #5ef6ff; border-left: 5px solid #fcee09;
+    padding: 12px 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.85);
+    display: none;
   }
-  .prop-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
-  .prop-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
-  .prop-row.single { grid-template-columns: 1fr; }
-  .field { display: flex; flex-direction: column; gap: 3px; }
-  .field label {
-    font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
-    color: var(--ui-muted); text-transform: uppercase;
+  .hover-tooltip.show { display: block; }
+  .tt-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .tt-name { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 800; color: #f2faff; letter-spacing: 0.8px; }
+  .tt-slot { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; }
+  .tt-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .tt-chip {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; background: rgba(255,59,92,0.18); border-left: 2px solid #ff3b5c; color: #f2faff;
   }
-  .field input[type="text"],
-  .field input[type="number"],
-  .field select,
-  .field textarea {
-    width: 100%; background: var(--ui-panel-2); color: var(--ui-text);
-    border: 1px solid var(--ui-border); border-radius: 3px;
-    padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    user-select: text;
-  }
-  .field textarea { font-family: 'Chakra Petch', sans-serif; resize: vertical; min-height: 48px; }
-  .field input:focus, .field select:focus, .field textarea:focus {
-    outline: none; border-color: var(--ui-accent);
-  }
-  .color-wrap {
-    display: flex; align-items: center; gap: 5px;
-    background: var(--ui-panel-2); border: 1px solid var(--ui-border);
-    border-radius: 3px; padding: 2px 5px;
-  }
-  .color-wrap input[type="color"] {
-    width: 22px; height: 22px; border: none; padding: 0; background: none; cursor: pointer;
-  }
-  .color-wrap input[type="text"] {
-    border: none; padding: 2px; background: transparent;
-  }
-  .swatch-row { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
-  .swatch {
-    width: 18px; height: 16px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.28);
-    cursor: pointer;
-  }
-  .swatch:hover { transform: scale(1.15); border-color: #fff; }
-  .swatch.transparent-sw {
-    background: linear-gradient(135deg, #222 45%, #ff3b5c 45%, #ff3b5c 55%, #222 55%);
-  }
+  .tt-chip.primary { background: rgba(252,238,9,0.18); border-left-color: #fcee09; color: #fcee09; }
+  .tt-desc { font-size: 12.5px; color: #d6e8f5; line-height: 1.4; }
+  .tt-bars { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #2d2029; padding-top: 7px; }
+  .tt-bar-row { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+  .tt-bar-lbl { width: 58px; color: #9ab0be; }
+  .tt-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.1); }
+  .tt-bar-fill { height: 100%; }
+  .tt-bar-val { width: 58px; text-align: right; color: #f2faff; }
 
-  .align-grid { display: flex; gap: 4px; margin-bottom: 6px; }
-  .align-grid button {
-    flex: 1; background: var(--ui-panel-2); border: 1px solid var(--ui-border);
-    color: var(--ui-muted); padding: 5px 4px; border-radius: 3px;
-    cursor: pointer; font-size: 10px; font-weight: 700;
-  }
-  .align-grid button:hover { color: #fff; border-color: var(--ui-accent); }
-
-  /* Status Bar */
-  .statusbar {
-    grid-column: 1 / 4; background: #0f1117;
-    border-top: 1px solid var(--ui-border);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-    color: var(--ui-muted);
-  }
-  .status-pill { color: var(--ui-green); }
-
-  /* Widget Interior Templates */
+  /* Rich Live Game Widgets */
   .w-slanted-bar { display: flex; gap: 4px; width: 100%; height: 100%; align-items: stretch; }
   .w-slanted-seg { flex: 1; transform: skewX(-14deg); }
   .w-slider-wrap { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; padding: 0 12px; }
@@ -385,65 +277,174 @@
   .w-slot-top { display: flex; justify-content: space-between; align-items: center; }
   .w-keycap { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 2px; background: #fcee09; color: #09060a; }
   .w-jet-card { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%; padding: 12px 14px; gap: 10px; }
-  .w-jet-sil { width: 92px; height: 54px; border: 1px dashed rgba(94,246,255,0.45); background: rgba(94,246,255,0.08); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #5ef6ff; flex-shrink: 0; }
+  .w-jet-img-wrap {
+    width: 146px; height: 84px; background: rgba(9, 6, 12, 0.72);
+    border: 1px solid rgba(94, 246, 255, 0.25); display: flex; align-items: center; justify-content: center;
+    overflow: hidden; flex-shrink: 0; position: relative;
+  }
+  .w-jet-img-wrap img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .w-diamond { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   .w-diamond-shape { width: 58%; height: 58%; transform: rotate(45deg); border: 3px solid currentColor; box-shadow: 0 0 0 3px rgba(5,3,10,0.85); }
 
+  /* Live 18-Ability Cyberdeck Matrix Widget */
+  .w-matrix {
+    width: 100%; height: 100%; padding: 12px 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    overflow-y: auto;
+  }
+  .w-matrix-group { display: flex; flex-direction: column; gap: 6px; }
+  .w-matrix-hdr {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+    padding-bottom: 4px; border-bottom: 1px solid rgba(255,59,92,0.28);
+  }
+  .w-matrix-pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; color: #09060a;
+  }
+  .w-matrix-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .w-ab-card {
+    background: rgba(20, 12, 18, 0.94); border: 1px solid #3A2830;
+    border-left: 3px solid #3A2830; padding: 8px 9px;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 86px;
+    cursor: pointer; transition: all 100ms ease; position: relative;
+  }
+  .w-ab-card:hover { background: rgba(34, 21, 31, 0.98); border-color: #5ef6ff; transform: translateY(-1px); }
+  .w-ab-card.equipped { background: rgba(28, 22, 26, 0.98); box-shadow: inset 0 0 18px rgba(94,246,255,0.12); }
+  .w-ab-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .w-ab-badge { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; padding: 1px 5px; }
+  .w-ab-stat { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #9ab0be; }
+  .w-ab-name { font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 700; color: #f2faff; margin-top: 5px; line-height: 1.15; }
+  .w-ab-mini { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #a9becc; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Live Docked Telemetry Inspector Widget */
+  .w-inspector {
+    width: 100%; height: 100%; padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .w-insp-left { flex: 1.35; display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+  .w-insp-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    background: rgba(94,246,255,0.1); border: 1px solid rgba(94,246,255,0.45); border-left: 3px solid #5ef6ff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 900; color: #5ef6ff;
+  }
+  .w-insp-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0; }
+  .w-insp-bars { flex: 0.9; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #3A2830; padding-left: 16px; }
+  .w-insp-bar-row { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .w-insp-bar-lbl { width: 64px; color: #9ab0be; }
+  .w-insp-bar-track { flex: 1; height: 7px; background: rgba(255,255,255,0.09); }
+  .w-insp-bar-fill { height: 100%; }
+  .w-insp-bar-val { width: 66px; text-align: right; color: #f2faff; font-weight: 700; }
+
+  /* Pause Options Live Grid Widget */
+  .w-pause-grid {
+    width: 100%; height: 100%; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .w-pause-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .w-pause-slot-btn {
+    padding: 8px 10px; background: rgba(20,12,18,0.95); border: 1px solid #3A2830; border-left: 4px solid #5ef6ff;
+    cursor: pointer; text-align: left;
+  }
+  .w-pause-slot-btn.active { border-color: #5ef6ff; background: rgba(94,246,255,0.13); }
+  .w-pause-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; flex: 1; }
+
+  /* Lobby Browser & Friends Rows Widgets */
+  .w-list-rows { width: 100%; height: 100%; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .w-lobby-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; background: rgba(20, 12, 18, 0.94); border: 1px solid #3A2830; border-left: 4px solid #5ef6ff;
+  }
+  .w-lobby-row.private { border-left-color: #fcee09; }
+  .w-row-btn {
+    padding: 6px 14px; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+    background: #fcee09; color: #09060a; border: none; border-left: 3px solid #ff3b5c; cursor: pointer;
+  }
+  .w-row-btn.cyan { background: rgba(94,246,255,0.14); color: #5ef6ff; border: 1px solid #5ef6ff; border-left: 3px solid #5ef6ff; }
+
+  /* Inspector Form */
+  .prop-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .prop-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .prop-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .prop-row.single { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ui-muted); text-transform: uppercase; }
+  .field input[type="text"], .field input[type="number"], .field select, .field textarea {
+    width: 100%; background: var(--ui-panel-2); color: var(--ui-text);
+    border: 1px solid var(--ui-border); border-radius: 3px;
+    padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px; user-select: text;
+  }
+  .field textarea { font-family: 'Chakra Petch', sans-serif; resize: vertical; min-height: 54px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--ui-accent); }
+  .color-wrap { display: flex; align-items: center; gap: 5px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: 3px; padding: 2px 5px; }
+  .color-wrap input[type="color"] { width: 22px; height: 22px; border: none; padding: 0; background: none; cursor: pointer; }
+  .color-wrap input[type="text"] { border: none; padding: 2px; background: transparent; }
+  .swatch-row { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .swatch { width: 18px; height: 16px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.28); cursor: pointer; }
+  .swatch:hover { transform: scale(1.15); border-color: #fff; }
+  .swatch.transparent-sw { background: linear-gradient(135deg, #222 45%, #ff3b5c 45%, #ff3b5c 55%, #222 55%); }
+  .align-grid { display: flex; gap: 4px; margin-bottom: 6px; }
+  .align-grid button {
+    flex: 1; background: var(--ui-panel-2); border: 1px solid var(--ui-border);
+    color: var(--ui-muted); padding: 5px 4px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 700;
+  }
+  .align-grid button:hover { color: #fff; border-color: var(--ui-accent); }
+
+  .statusbar {
+    grid-column: 1 / 4; background: #0f1117; border-top: 1px solid var(--ui-border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ui-muted);
+  }
+  .status-pill { color: var(--ui-green); }
   .toast {
     position: fixed; bottom: 38px; left: 50%; transform: translateX(-50%);
     background: #141926; color: var(--ui-yellow); border: 1px solid var(--ui-yellow);
     padding: 7px 16px; border-radius: 3px; font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px; z-index: 20000; opacity: 0; pointer-events: none;
-    transition: opacity 180ms ease;
+    font-size: 11.5px; z-index: 20000; opacity: 0; pointer-events: none; transition: opacity 180ms ease;
   }
   .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="studio">
-  <!-- TOP TOOLBAR -->
   <header class="topbar">
-    <div class="brand">AIRCROFT // UI STUDIO</div>
+    <div class="brand">AIRCROFT // UI STUDIO v2</div>
     <div class="tabs" id="screenTabs"></div>
     <div class="sep"></div>
-    <button class="tool-btn" id="btnBg" title="Cycle arena backdrop (Night / Day / Sunset / Grid)">BG: NIGHT</button>
-    <button class="tool-btn active" id="btnSnap" title="Snap to 8px grid">SNAP 8px</button>
-    <button class="tool-btn active" id="btnGuides" title="Show smart alignment guides">GUIDES</button>
+    <button class="tool-btn" id="btnMode" title="Toggle Edit Mode (drag/resize) vs Interactive Preview Mode (hover &amp; click ability options/tabs live)">MODE: EDIT</button>
+    <button class="tool-btn" id="btnBg" title="Cycle arena backdrop">BG: NIGHT</button>
+    <button class="tool-btn active" id="btnSnap">SNAP 8px</button>
+    <button class="tool-btn active" id="btnGuides">GUIDES</button>
     <div class="sep"></div>
     <button class="tool-btn" id="btnZoomOut">−</button>
     <div class="zoom-readout" id="zoomReadout">100%</div>
     <button class="tool-btn" id="btnZoomIn">+</button>
     <button class="tool-btn" id="btnZoomFit">FIT</button>
     <div class="sep"></div>
-    <button class="tool-btn" id="btnUndo" title="Undo (Ctrl+Z)">UNDO</button>
-    <button class="tool-btn" id="btnRedo" title="Redo (Ctrl+Y)">REDO</button>
-    <button class="tool-btn danger" id="btnClearScreen" title="Wipe current screen to build from scratch">BLANK</button>
-    <button class="tool-btn" id="btnResetScreen" title="Restore default AirCroft preset for this screen">RESET</button>
+    <button class="tool-btn" id="btnUndo">UNDO</button>
+    <button class="tool-btn" id="btnRedo">REDO</button>
+    <button class="tool-btn danger" id="btnClearScreen">BLANK</button>
+    <button class="tool-btn" id="btnResetScreen">RESET</button>
     <div class="spacer"></div>
     <button class="tool-btn" id="btnImport">IMPORT JSON</button>
     <button class="tool-btn primary" id="btnExport">EXPORT UILayout.json</button>
     <input type="file" id="fileImport" accept=".json" style="display:none" />
   </header>
 
-  <!-- LEFT SIDEBAR -->
   <aside class="sidebar left">
     <div class="side-tabs">
       <div class="side-tab active" data-ltab="layers">LAYERS</div>
       <div class="side-tab" data-ltab="components">+ ADD WIDGET</div>
     </div>
-
     <div class="side-scroll" id="leftLayersPane"></div>
-
     <div class="side-scroll" id="leftCompPane" style="display:none">
       <div class="section-hdr"><span>CYBERPUNK CONTAINERS</span></div>
       <div class="comp-grid" id="compContainers"></div>
-      <div class="section-hdr"><span>CONTROLS &amp; TEXT</span></div>
+      <div class="section-hdr"><span>CONTROLS &amp; STEAM UI</span></div>
       <div class="comp-grid" id="compControls"></div>
-      <div class="section-hdr"><span>AIRCROFT GAMEPLAY</span></div>
+      <div class="section-hdr"><span>LIVE GAMEPLAY WIDGETS</span></div>
       <div class="comp-grid" id="compGameplay"></div>
     </div>
-
-    <!-- Global Theme Tokens -->
     <div class="token-box">
       <div class="section-hdr" style="margin:0; border:none; padding:0">
         <span>GLOBAL THEME TOKENS</span>
@@ -453,7 +454,6 @@
     </div>
   </aside>
 
-  <!-- CENTER CANVAS VIEWPORT -->
   <main class="viewport" id="viewport">
     <div class="stage-wrap" id="stageWrap">
       <div class="canvas bg-night" id="canvas">
@@ -465,7 +465,6 @@
     </div>
   </main>
 
-  <!-- RIGHT INSPECTOR -->
   <aside class="sidebar right">
     <div class="side-tabs">
       <div class="side-tab active">INSPECTOR</div>
@@ -473,19 +472,148 @@
     <div class="side-scroll" id="inspectorPane"></div>
   </aside>
 
-  <!-- STATUS BAR -->
   <footer class="statusbar">
-    <div id="statusLeft">1920×1080 Canvas • Drag to move • Double-click text to edit • Space+Drag / MMB to pan • Ctrl+Wheel zoom</div>
+    <div id="statusLeft">1920×1080 • Hover ANY ability card to inspect live tooltip + telemetry • Switch MODE: PREVIEW to click cards/tabs live • Double-click text to edit</div>
     <div class="status-pill" id="statusRight">AUTO-SAVED</div>
   </footer>
 </div>
+
+<div class="hover-tooltip" id="hoverTooltip"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  const STORAGE_KEY = 'aircroft_ui_studio_v1';
+  const STORAGE_KEY = 'aircroft_ui_studio_v2_steam';
   const CANVAS_W = 1920;
   const CANVAS_H = 1080;
+
+  // =========================================================================
+  // REAL LIVE AIRCROFT 19-ABILITY CATALOG (1:1 FROM UNITY Assets/Settings/Abilities)
+  // =========================================================================
+  const ABILITIES = {
+    basic: [
+      {
+        id: 'proto_basic_cannon', short: 'CANNON', name: 'Autocannon', slot: 'LMB // BASIC FIRE', color: '#F2FAFF',
+        chips: ['DMG 10 / SHOT', 'RNG 1100M', '10 RDS/S', 'SPD 780M/S', 'HEAT'],
+        bars: [{ l: 'DAMAGE', v: '10/SHT', p: 42 }, { l: 'RANGE', v: '1100M', p: 62 }, { l: 'SPEED', v: '780M/S', p: 58 }],
+        desc: 'Rapid-fire nose autocannon firing high-velocity ballistic rounds that inherit aircraft speed. Manage barrel heat to avoid lockouts.'
+      }
+    ],
+    secondary: [
+      {
+        id: 'proto_rocket_salvo', short: 'SALVO', name: 'Rocket Salvo', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
+        chips: ['DMG 45x2', 'BLAST 18M', 'RNG 950M', 'SPD 400M/S', '4X / 3.5S'],
+        bars: [{ l: 'DAMAGE', v: '90 MAX', p: 88 }, { l: 'RANGE', v: '950M', p: 54 }, { l: 'TEMPO', v: '4X / 3.5S', p: 86 }],
+        desc: 'Launches twin high-velocity wing rockets that converge sharply on your crosshair for heavy splash damage.'
+      },
+      {
+        id: 'sec_homing_missile', short: 'HOMING', name: 'Homing Missile', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
+        chips: ['DMG 32', 'BLAST 15M', 'RNG 950M', 'LOCK 48°', '4X / 6.5S'],
+        bars: [{ l: 'DAMAGE', v: '32', p: 45 }, { l: 'RANGE', v: '950M', p: 54 }, { l: 'TRACKING', v: '62°/S', p: 72 }],
+        desc: 'Fires a radar-guided missile at your [MMB] locked target inside a 48 deg forward cone; actively weaves around city buildings.'
+      },
+      {
+        id: 'sec_shock_rocket', short: 'SHOCK', name: 'Shock Rocket', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
+        chips: ['EMP 2.5S', 'BLAST 26M', 'RNG 1100M', 'SPD 780M/S', 'CD 8S'],
+        bars: [{ l: 'EMP STUN', v: '2.5S', p: 92 }, { l: 'BLAST', v: '26M', p: 85 }, { l: 'RANGE', v: '1100M', p: 64 }],
+        desc: 'Fires a bullet-speed EMP warhead with a wide 26m proximity blast that stalls hit aircraft in mid-air and disables Phase Blink.'
+      },
+      {
+        id: 'sec_rail_gun', short: 'RAIL', name: '360 Rail Gun', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
+        chips: ['DMG 85', 'RNG 1800M', 'SPD 1560M/S', '360° AIM', 'CD 8S'],
+        bars: [{ l: 'DAMAGE', v: '85', p: 95 }, { l: 'RANGE', v: '1800M', p: 100 }, { l: 'SPEED', v: '1560M/S', p: 100 }],
+        desc: 'Hold [RMB] to orbit 360 deg free-aim without turning your jet; release to fire an ultra-fast long-range sniper rail slug.'
+      },
+      {
+        id: 'sec_manual_rocket', short: 'MANUAL', name: 'Manual Missile', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
+        chips: ['DMG 55', 'BLAST 16M', 'FUEL 4S', 'SPD 392M/S', '2X / 8S'],
+        bars: [{ l: 'DAMAGE', v: '55', p: 70 }, { l: 'TURN', v: '135°/S', p: 96 }, { l: 'FUEL', v: '4.0S', p: 68 }],
+        desc: 'Fires a wire-guided missile; keep an enemy inside the HUD guidance circle during its 4s fuel burn to steer directly onto them.'
+      },
+      {
+        id: 'sec_hacking_drone', short: 'HACK', name: 'Hacking Drone', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
+        chips: ['JAM 14S', 'RNG 1100M', '+5% DMG', 'END EMP 1.4S', 'CD 11S'],
+        bars: [{ l: 'JAM DUR', v: '14.0S', p: 94 }, { l: 'RANGE', v: '1100M', p: 64 }, { l: 'END EMP', v: '1.4S', p: 60 }],
+        desc: 'Deploys a 1-HP seeker drone onto your [MMB] target that jams their radar, boosts damage taken, and EMP-stuns if not shot down.'
+      }
+    ],
+    tactical: [
+      {
+        id: 'proto_afterburner', short: 'BURN', name: 'Afterburner', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
+        chips: ['SPD x1.55', 'DUR 2.8S', 'ROLL x1.1', 'CD 7S'],
+        bars: [{ l: 'SPEED', v: '1.55X', p: 82 }, { l: 'DURATION', v: '2.8S', p: 58 }, { l: 'COOLDOWN', v: '7.0S', p: 75 }],
+        desc: 'Ignites emergency thruster surge for 1.55x airspeed and faster roll authority to close gaps or outrun pursuit.'
+      },
+      {
+        id: 'tac_cobra_turn', short: 'COBRA', name: 'Cobra Snap-Turn', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
+        chips: ['TURN x2.45', 'DUR 0.7S', 'SPEED RESTORE', 'CD 8S'],
+        bars: [{ l: 'TURN', v: '2.45X', p: 100 }, { l: 'SNAP', v: '0.7S', p: 85 }, { l: 'COOLDOWN', v: '8.0S', p: 68 }],
+        desc: 'Airbrakes into a sharp 2.45x turn-rate reversal for rapid 180 deg dogfight snaps, then restores your original speed on exit.'
+      },
+      {
+        id: 'tac_phase_blink', short: 'BLINK', name: 'Phase Blink', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
+        chips: ['WARP 280M', 'PHASE 0.35S', 'RELOCK 0.5S', 'CD 4S'],
+        bars: [{ l: 'WARP', v: '280M', p: 90 }, { l: 'COOLDOWN', v: '4.0S', p: 98 }, { l: 'PHASE', v: '0.35S', p: 60 }],
+        desc: 'Instantly warps forward along your aim vector with brief phase protection; disrupts incoming missiles for 0.5s before they re-lock. Disabled while EMP-stunned.'
+      },
+      {
+        id: 'tac_temporal_anchor', short: 'REWIND', name: 'Temporal Rewind', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
+        chips: ['WINDOW 7S', 'HEAL 55%', 'BREAKS LOCK', 'CD 13S'],
+        bars: [{ l: 'HEAL', v: '55% HP', p: 88 }, { l: 'WINDOW', v: '7.0S', p: 80 }, { l: 'COOLDOWN', v: '13.0S', p: 45 }],
+        desc: 'Press once to place a Time Anchor; press again within 7s to rewind back, permanently break missile locks, and heal 55% of damage taken.'
+      },
+      {
+        id: 'tac_spatial_switch', short: 'SWITCH', name: 'Spatial Switch', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
+        chips: ['RNG 850M', 'CONE 32°', 'GRACE 0.25S', 'CD 14S'],
+        bars: [{ l: 'RANGE', v: '850M', p: 76 }, { l: 'CONE', v: '32°', p: 62 }, { l: 'COOLDOWN', v: '14.0S', p: 40 }],
+        desc: 'Instantly swaps sky positions and orientations with your [MMB] locked enemy (or closest hostile inside your forward 32 deg cone).'
+      },
+      {
+        id: 'tac_holo_clone', short: 'CLONE', name: 'Holo-Clone', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
+        chips: ['DECOY 25 HP', 'DUR 8S', 'BAITS LOCKS', 'CD 11S'],
+        bars: [{ l: 'DECOY HP', v: '25 HP', p: 65 }, { l: 'DURATION', v: '8.0S', p: 85 }, { l: 'COOLDOWN', v: '11.0S', p: 54 }],
+        desc: 'Deploys a 25 HP holographic decoy jet mimicking your visuals, nameplate, and radar signature to bait gunfire, locks, and missiles.'
+      }
+    ],
+    ultimate: [
+      {
+        id: 'proto_overdrive_ult', short: 'OVERDRV', name: 'Overdrive', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
+        chips: ['SPD x1.45', 'TURN x1.4', 'DUR 4.5S', 'ULT 100%'],
+        bars: [{ l: 'SPEED', v: '1.45X', p: 78 }, { l: 'AGILITY', v: '1.40X', p: 82 }, { l: 'DURATION', v: '4.5S', p: 54 }],
+        desc: 'Unleashes full Cyberdeck flight overdrive, boosting top speed (1.45x), turn rate (1.4x), and roll agility simultaneously for 4.5s.'
+      },
+      {
+        id: 'ult_missile_swarm', short: 'SWARM', name: 'Missile Swarm', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
+        chips: ['DMG 15x8', 'BLAST 12M', 'RNG 2400M', 'CONE 60°', 'ULT 100%'],
+        bars: [{ l: 'TOTAL DMG', v: '120 MAX', p: 96 }, { l: 'RANGE', v: '2400M', p: 100 }, { l: 'LOCK CONE', v: '60°', p: 90 }],
+        desc: 'Fires 8 fanning micro homing missiles that curve onto your locked target or split across all hostiles within a wide 60 deg cone.'
+      },
+      {
+        id: 'ult_emp_nova', short: 'EMP NOVA', name: 'EMP Arena Nova', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
+        chips: ['DMG 22', 'RAD 550M', 'EMP 2.5S', 'CLEARS AIR', 'ULT 100%'],
+        bars: [{ l: 'RADIUS', v: '550M', p: 100 }, { l: 'EMP STUN', v: '2.5S', p: 95 }, { l: 'UTILITY', v: 'CLEARS ALL', p: 100 }],
+        desc: 'Unleashes a 550m shockwave that destroys nearby enemy missiles, drones, and clones, EMP-stuns hostiles, and resets your weapon heat.'
+      },
+      {
+        id: 'ult_invisibility', short: 'CLOAK', name: 'Invisibility', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
+        chips: ['CLOAK 15S', 'BREAKS LOCK', 'KILL RESET 3S', 'ULT 100%'],
+        bars: [{ l: 'CLOAK DUR', v: '15.0S', p: 100 }, { l: 'STEALTH', v: 'FULL', p: 100 }, { l: 'RETRIGGER', v: '3.0S KILL', p: 88 }],
+        desc: 'Cloaks your aircraft and radar signature for 15s and breaks missile locks until you attack; scoring a kill within 3s retriggers cloak once.'
+      },
+      {
+        id: 'ult_phantom_squadron', short: 'PHANTOM', name: 'Phantom Squadron', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
+        chips: ['2 WINGMEN', 'DMG 4 / SHOT', 'RNG 800M', 'DUR 6.5S', 'ULT 100%'],
+        bars: [{ l: 'ESCORT', v: '2 JETS', p: 90 }, { l: 'RANGE', v: '800M', p: 66 }, { l: 'DURATION', v: '6.5S', p: 72 }],
+        desc: 'Summons 2 spectral AI wingman jets flanking your wings that automatically fire lead-aimed bursts at enemies within 800m.'
+      },
+      {
+        id: 'ult_kamikaze', short: 'KAMIKAZE', name: 'Kamikaze', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
+        chips: ['RAM 125 / BLAST 100', 'RAD 175M', 'DR 60%', 'DUR 9S', 'ULT 100%'],
+        bars: [{ l: 'RAM DMG', v: '125', p: 100 }, { l: 'BLAST RAD', v: '175M', p: 95 }, { l: 'ARMOR DR', v: '60%', p: 76 }],
+        desc: 'Become a 3x-speed living missile with 60% damage reduction and weapons locked. Rams for 125 DMG or recast [E] / expire for a 175m blast.'
+      }
+    ]
+  };
 
   const DEFAULT_TOKENS = {
     yellow:  '#FCEE09',
@@ -499,11 +627,14 @@
   };
 
   const SCREENS = [
-    { id: 'mainMenu', label: 'Main Menu' },
-    { id: 'hangar',   label: 'Hangar Lobby' },
-    { id: 'hud',      label: 'In-Flight HUD' },
-    { id: 'pause',    label: 'Pause Menu' },
-    { id: 'overlays', label: 'Kill / Respawn / Tab' }
+    { id: 'mainMenu',      label: 'Main Menu' },
+    { id: 'lobbyBrowser',  label: 'Lobby Browser' },
+    { id: 'hostSetup',     label: 'Host Modal' },
+    { id: 'hangar',        label: 'Hangar Lobby' },
+    { id: 'inviteFriends', label: 'Invite Friends' },
+    { id: 'hud',           label: 'In-Flight HUD' },
+    { id: 'pause',         label: 'Pause / Settings' },
+    { id: 'overlays',      label: 'Kill / Respawn / Tab' }
   ];
 
   const BACKDROPS = [
@@ -535,6 +666,7 @@
       text: '',
       subtext: '',
       keycap: 'RMB',
+      sprite: '',
       font: 'Chakra Petch',
       fontSize: 16,
       fontWeight: '700',
@@ -554,81 +686,187 @@
     }, overrides);
   }
 
+  // Interactive preview state (live selection & hover telemetry)
+  const previewState = {
+    equipped: {
+      basic: 'proto_basic_cannon',
+      secondary: 'proto_rocket_salvo',
+      tactical: 'tac_phase_blink',
+      ultimate: 'ult_missile_swarm'
+    },
+    inspectedAbility: ABILITIES.secondary[0],
+    pauseSlot: 'secondary',
+    selectedJet: 'jet-card-1'
+  };
+
+  function findAbilityById(id) {
+    for (const grp of Object.values(ABILITIES)) {
+      const m = grp.find(a => a.id === id);
+      if (m) return m;
+    }
+    return ABILITIES.secondary[0];
+  }
+
+  // Base layouts seeded directly from ./Tools/UILayout.json + UI v2 Phase 13 Steam elements
   function buildDefaultScreens() {
     return {
+      // Preserves user's Tools/UILayout.json custom Main Menu slash bars + updates to UI v2 Steam buttons
       mainMenu: [
-        makeEl({ name: 'Left Menu Backing', uiId: 'main-menu-panel', type: 'panel', x: 110, y: 150, w: 560, h: 780, anchor: 'center-left', bg: '#0E070D', bgOpacity: 0.88, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 6, chamfer: 22 }),
-        makeEl({ name: 'Eyebrow Subtitle', type: 'text', x: 154, y: 204, w: 460, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'VICTORIA BAY // AERIAL COMBAT PROTOCOL', font: 'JetBrains Mono', fontSize: 13, letterSpacing: 2.2, textColor: '#5EF6FF' }),
-        makeEl({ name: 'AirCroft Logo Title', type: 'text', x: 150, y: 238, w: 480, h: 86, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT', font: 'Orbitron', fontSize: 64, fontWeight: '900', letterSpacing: 6, textColor: '#FCEE09' }),
-        makeEl({ name: 'Tagline', type: 'text', x: 154, y: 326, w: 460, h: 48, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'Cyberpunk multiplayer jet combat with 19 modular Cyberdeck systems.', font: 'Chakra Petch', fontSize: 16, fontWeight: '400', textColor: '#B8CBD8' }),
-        makeEl({ name: 'HOST Button', uiId: 'mm-host-btn', type: 'button', x: 154, y: 420, w: 472, h: 68, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: 'HOST MATCH', font: 'Orbitron', fontSize: 20, letterSpacing: 2.4, textColor: '#09060A', textAlign: 'center', uppercase: true }),
-        makeEl({ name: 'JOIN Button', uiId: 'mm-join-btn', type: 'button', x: 154, y: 508, w: 472, h: 64, bg: '#181018', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 14, text: 'JOIN SERVER', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#5EF6FF', textAlign: 'center', uppercase: true }),
-        makeEl({ name: 'QUIT Button', uiId: 'mm-quit-btn', type: 'button', x: 154, y: 592, w: 472, h: 56, bg: '#1A0B12', bgOpacity: 0.9, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FF3B5C', railWidth: 4, chamfer: 12, text: 'QUIT TO DESKTOP', font: 'Orbitron', fontSize: 15, letterSpacing: 1.8, textColor: '#FF3B5C', textAlign: 'center', uppercase: true }),
-        makeEl({ name: 'Callsign Input', uiId: 'lobby-callsign-input', type: 'input', x: 154, y: 696, w: 472, h: 54, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'PILOT-774', subtext: 'CALLSIGN', font: 'JetBrains Mono', fontSize: 15, textColor: '#F2FAFF' }),
-        makeEl({ name: 'Version / Steam Status', type: 'chip', x: 154, y: 866, w: 472, h: 32, bg: '#160B14', bgOpacity: 0.85, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 3, chamfer: 6, text: 'BUILD v0.1.1  •  STEAM / LAN READY', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' })
+        makeEl({ name: 'Left Menu Backing', uiId: 'main-menu-card', type: 'panel', x: 110, y: 150, w: 560, h: 780, anchor: 'center-left', bg: '#0E070D', bgOpacity: 0.92, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FCEE09', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Top Slash Strip', type: 'text', x: 116, y: 143, w: 552, h: 42, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\', font: 'JetBrains Mono', fontSize: 14, letterSpacing: 2.2, textColor: '#5EF6FF' }),
+        makeEl({ name: 'Kicker Subtitle', type: 'text', x: 154, y: 198, w: 472, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'VICTORIA BAY // AERIAL INTERCEPTION', font: 'JetBrains Mono', fontSize: 12, letterSpacing: 2.2, textColor: '#FF3B5C' }),
+        makeEl({ name: 'AirCroft Logo Title', type: 'text', x: 154, y: 228, w: 480, h: 86, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT', font: 'Orbitron', fontSize: 64, fontWeight: '900', letterSpacing: 6, textColor: '#FCEE09' }),
+        makeEl({ name: 'Net Subtitle', uiId: 'mm-net-subtitle', type: 'text', x: 154, y: 318, w: 472, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'STEAM SDR P2P + LAN  •  60HZ SERVER-AUTHORITATIVE', font: 'JetBrains Mono', fontSize: 11, letterSpacing: 1, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Steam Status Pill', uiId: 'mm-steam-status-pill', type: 'chip', x: 154, y: 354, w: 472, h: 36, bg: '#102420', bgOpacity: 0.94, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: '● STEAM ONLINE // TREG_GG  •  P2P READY', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' }),
+        makeEl({ name: '01 // PLAY Button', uiId: 'mm-play-btn', type: 'button', x: 154, y: 428, w: 472, h: 68, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: '01 // PLAY', font: 'Orbitron', fontSize: 20, letterSpacing: 2.4, textColor: '#09060A', textAlign: 'center', uppercase: true }),
+        makeEl({ name: '02 // SETTINGS Button', uiId: 'mm-settings-btn', type: 'button', x: 154, y: 516, w: 472, h: 64, bg: '#181018', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 14, text: '02 // SETTINGS', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#5EF6FF', textAlign: 'center', uppercase: true }),
+        makeEl({ name: '03 // QUIT Button', uiId: 'mm-quit-btn', type: 'button', x: 154, y: 600, w: 472, h: 56, bg: '#1A0B12', bgOpacity: 0.9, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FF3B5C', railWidth: 4, chamfer: 12, text: '03 // QUIT GAME', font: 'Orbitron', fontSize: 15, letterSpacing: 1.8, textColor: '#FF3B5C', textAlign: 'center', uppercase: true }),
+        makeEl({ name: 'Footer Info Strip', type: 'chip', x: 154, y: 842, w: 472, h: 32, bg: '#160B14', bgOpacity: 0.85, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '3 CHASSIS  •  19 SYSTEMS  •  STEAM MULTIPLAYER', font: 'JetBrains Mono', fontSize: 11, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Bottom Slash Strip', type: 'text', x: 114, y: 882, w: 552, h: 42, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '//////////////////////////////////////////////////////', font: 'JetBrains Mono', fontSize: 14, letterSpacing: 2.2, textColor: '#5EF6FF' })
       ],
 
+      lobbyBrowser: [
+        makeEl({ name: 'Browser Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 88, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
+        makeEl({ name: 'Browser Title', type: 'text', x: 36, y: 16, w: 560, h: 38, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT // LOBBY BROWSER', font: 'Orbitron', fontSize: 26, letterSpacing: 2.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Browser Subtitle', type: 'text', x: 36, y: 54, w: 620, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SEARCH PUBLIC & PRIVATE LOBBIES OR HOST YOUR OWN SECTOR', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Steam Connection Pill', uiId: 'browser-steam-status-pill', type: 'chip', x: 1320, y: 24, w: 380, h: 40, anchor: 'top-right', bg: '#102420', bgOpacity: 0.95, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: '● STEAM ONLINE // SDR P2P ACTIVE', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' }),
+        makeEl({ name: 'BACK TO MENU Btn', uiId: 'browser-back-btn', type: 'button', x: 1718, y: 24, w: 168, h: 40, anchor: 'top-right', bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 6, text: 'BACK TO MENU', font: 'JetBrains Mono', fontSize: 12, textColor: '#C6D8E4', textAlign: 'center' }),
+
+        makeEl({ name: 'Left Search & Host Column', type: 'panel', x: 32, y: 112, w: 460, h: 936, anchor: 'top-left', bg: '#12090F', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 20 }),
+        makeEl({ name: '01 Pilot & Search Header', type: 'text', x: 56, y: 136, w: 410, h: 26, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // PILOT & SEARCH', font: 'Orbitron', fontSize: 15, letterSpacing: 1.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Callsign Input', uiId: 'lobby-callsign-input', type: 'input', x: 56, y: 174, w: 412, h: 54, bg: '#0A060A', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'TREG_GG', subtext: 'CALLSIGN', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Search Lobby Input', uiId: 'mm-lobby-search-input', type: 'input', x: 56, y: 242, w: 412, h: 54, bg: '#0A060A', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'VICTORIA...', subtext: 'SEARCH LOBBY NAME (CAPS)', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Filter ALL', uiId: 'mm-filter-all-btn', type: 'button', x: 56, y: 310, w: 130, h: 36, bg: '#1D1720', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'ALL', font: 'JetBrains Mono', fontSize: 12, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'Filter PUBLIC', uiId: 'mm-filter-public-btn', type: 'button', x: 196, y: 310, w: 130, h: 36, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: 'PUBLIC', font: 'JetBrains Mono', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Filter PRIVATE', uiId: 'mm-filter-private-btn', type: 'button', x: 336, y: 310, w: 132, h: 36, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: 'PRIVATE', font: 'JetBrains Mono', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'REFRESH LOBBIES Btn', uiId: 'mm-lobby-refresh-btn', type: 'button', x: 56, y: 360, w: 412, h: 42, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'REFRESH LOBBIES', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: '02 Host Match Header', type: 'text', x: 56, y: 426, w: 412, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // HOST MATCH  (STEAM P2P)', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF' }),
+        makeEl({ name: '+ HOST NEW LOBBY Btn', uiId: 'browser-host-btn', type: 'button', x: 56, y: 460, w: 412, h: 56, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 12, text: '+ HOST NEW LOBBY', font: 'Orbitron', fontSize: 16, letterSpacing: 1.8, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'Direct IP (LAN) Panel', uiId: 'mm-lan-section', type: 'panel', x: 56, y: 544, w: 412, h: 268, bg: '#0E070D', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 3, chamfer: 10 }),
+        makeEl({ name: 'LAN Toggle Header', uiId: 'browser-lan-toggle-btn', type: 'text', x: 74, y: 558, w: 376, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '03 // DIRECT IP (LAN)  ▾', font: 'JetBrains Mono', fontSize: 12, textColor: '#C6D8E4' }),
+        makeEl({ name: 'LAN IP Input', uiId: 'lobby-ip-input', type: 'input', x: 74, y: 592, w: 256, h: 50, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 2, chamfer: 6, text: '127.0.0.1', subtext: 'HOST IP ADDRESS', font: 'JetBrains Mono', fontSize: 13 }),
+        makeEl({ name: 'LAN Port Input', uiId: 'lobby-port-input', type: 'input', x: 342, y: 592, w: 108, h: 50, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 2, chamfer: 6, text: '7770', subtext: 'UDP PORT', font: 'JetBrains Mono', fontSize: 13 }),
+        makeEl({ name: 'HOST LAN Btn', uiId: 'lan-host-btn', type: 'button', x: 74, y: 660, w: 182, h: 42, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'HOST LAN', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'JOIN IP Btn', uiId: 'lan-join-btn', type: 'button', x: 268, y: 660, w: 182, h: 42, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 4, chamfer: 8, text: 'JOIN IP', font: 'Orbitron', fontSize: 12, textColor: '#09060A', textAlign: 'center' }),
+
+        makeEl({ name: 'Right Active Lobbies Panel', type: 'panel', x: 516, y: 112, w: 1372, h: 936, anchor: 'stretch', bg: '#12090F', bgOpacity: 0.92, borderColor: '#5EF6FF', railColor: '#FCEE09', railWidth: 5, chamfer: 22 }),
+        makeEl({ name: 'Active Lobbies Header', type: 'text', x: 546, y: 136, w: 500, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'ACTIVE AIRCROFT LOBBIES', font: 'Orbitron', fontSize: 16, letterSpacing: 1.6, textColor: '#5EF6FF' }),
+        makeEl({ name: 'Lobby Count Pill', uiId: 'browser-lobby-count', type: 'text', x: 1660, y: 140, w: 196, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '4 LOBBIES ONLINE', font: 'JetBrains Mono', fontSize: 12, textColor: '#FCEE09', textAlign: 'right' }),
+        makeEl({ name: 'Active Steam Lobbies List', uiId: 'mm-lobby-browser-scroll', type: 'lobbyrows', x: 544, y: 176, w: 1314, h: 726, bg: '#090509', bgOpacity: 0.72, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 2, chamfer: 10 }),
+        makeEl({ name: 'Private Password Prompt', uiId: 'mm-join-password-box', type: 'panel', x: 544, y: 920, w: 1314, h: 102, bg: '#1B0E16', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 10, text: '🔒 ENTER PASSWORD FOR "NIGHTWING SQUAD"  —  [ INPUT PASSWORD ]   [ UNLOCK & JOIN ]   [ CANCEL ]', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' })
+      ],
+
+      hostSetup: [
+        makeEl({ name: 'Host Setup Modal', uiId: 'host-setup-modal', type: 'panel', x: 580, y: 140, w: 760, h: 800, anchor: 'center', bg: '#12090F', bgOpacity: 0.97, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Host Modal Header', type: 'panel', x: 586, y: 140, w: 754, h: 56, bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HOST NEW STEAM LOBBY   —   [ESC] CANCEL', font: 'Orbitron', fontSize: 17, letterSpacing: 1.8, textColor: '#09060A' }),
+        makeEl({ name: 'Host Callsign Input', uiId: 'host-popup-callsign-input', type: 'input', x: 620, y: 224, w: 680, h: 56, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'TREG_GG', subtext: 'PILOT CALLSIGN', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Lobby Name Input', uiId: 'mm-lobby-name-input', type: 'input', x: 620, y: 298, w: 680, h: 56, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'VICTORIA BAY DOGFIGHT', subtext: 'LOBBY NAME (CAPS)', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Access Label', type: 'text', x: 620, y: 374, w: 300, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'LOBBY ACCESS', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'PUBLIC LOBBY Btn', uiId: 'mm-privacy-public-btn', type: 'button', x: 620, y: 400, w: 332, h: 46, bg: '#1D1720', bgOpacity: 0.98, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 4, chamfer: 8, text: 'PUBLIC LOBBY', font: 'Orbitron', fontSize: 13, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'PRIVATE (PASSWORD) Btn', uiId: 'mm-privacy-private-btn', type: 'button', x: 968, y: 400, w: 332, h: 46, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'PRIVATE (PASSWORD)', font: 'Orbitron', fontSize: 13, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Lobby Password Input', uiId: 'mm-lobby-password-input', type: 'input', x: 620, y: 464, w: 680, h: 54, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'SKYNET99', subtext: 'LOBBY PASSWORD (SHOWN WHEN PRIVATE)', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Max Pilots Label', type: 'text', x: 620, y: 540, w: 300, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'MAX PILOTS', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Max 4', uiId: 'host-max-4', type: 'button', x: 620, y: 566, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '4', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Max 8', uiId: 'host-max-8', type: 'button', x: 793, y: 566, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '8', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Max 12', uiId: 'host-max-12', type: 'button', x: 966, y: 566, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '12', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Max 16', uiId: 'host-max-16', type: 'button', x: 1140, y: 566, w: 160, h: 42, bg: '#1D1720', bgOpacity: 0.98, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '16', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Starting Sector Label', type: 'text', x: 620, y: 630, w: 400, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'STARTING SECTOR & LIGHTING', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Sector Night', uiId: 'host-arena-night', type: 'button', x: 620, y: 656, w: 218, h: 46, bg: '#1D1422', bgOpacity: 0.98, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'NEON NIGHT', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Sector Day', uiId: 'host-arena-day', type: 'button', x: 851, y: 656, w: 218, h: 46, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'COASTAL NOON', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Sector Sunset', uiId: 'host-arena-sunset', type: 'button', x: 1082, y: 656, w: 218, h: 46, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'GOLDEN HOUR', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Cancel Host Btn', uiId: 'host-popup-cancel-btn', type: 'button', x: 620, y: 848, w: 170, h: 52, bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 8, text: 'CANCEL', font: 'Orbitron', fontSize: 13, textColor: '#C6D8E4', textAlign: 'center' }),
+        makeEl({ name: 'CREATE LOBBY Btn', uiId: 'mm-confirm-connect-btn', type: 'button', x: 806, y: 848, w: 494, h: 52, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 10, text: 'CREATE LOBBY', font: 'Orbitron', fontSize: 16, letterSpacing: 2, textColor: '#09060A', textAlign: 'center' })
+      ],
+
+      // Hangar Lobby seeded from Tools/UILayout.json + LIVE 18-ability matrix, LIVE inspector, real jet PNGs, Steam invite!
       hangar: [
         makeEl({ name: 'Hangar Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 88, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.94, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
-        makeEl({ name: 'Hangar Title', type: 'text', x: 36, y: 20, w: 480, h: 48, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HANGAR // PRE-FLIGHT DECK', font: 'Orbitron', fontSize: 28, letterSpacing: 2.5, textColor: '#F2FAFF' }),
-        makeEl({ name: 'Status Pill', uiId: 'lobby-status-pill', type: 'chip', x: 1410, y: 24, w: 470, h: 40, anchor: 'top-right', bg: '#1B0D16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'NEON NIGHT  •  PORT 7770  •  PRE-MATCH', font: 'JetBrains Mono', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Hangar Title', type: 'text', x: 36, y: 16, w: 580, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT // DEPLOYMENT BAY', font: 'Orbitron', fontSize: 26, letterSpacing: 2.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Hangar Subtitle', type: 'text', x: 36, y: 54, w: 560, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'CONFIGURE CHASSIS & CYBERDECK SYSTEMS BEFORE LAUNCH', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Status Pill', uiId: 'lobby-status-pill', type: 'chip', x: 1360, y: 24, w: 524, h: 40, anchor: 'top-right', bg: '#1B0D16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#2EE59D', railWidth: 4, chamfer: 8, text: '● STEAM LOBBY  •  NEON NIGHT  •  PRE-MATCH', font: 'JetBrains Mono', fontSize: 12.5, textColor: '#5EF6FF', textAlign: 'center' }),
 
-        makeEl({ name: 'Left Roster & Session Column', type: 'panel', x: 32, y: 112, w: 430, h: 936, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.88, borderColor: '#3A2830', railColor: '#FF3B5C', railWidth: 5, chamfer: 18 }),
-        makeEl({ name: 'Roster Header', type: 'text', x: 56, y: 136, w: 380, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // CONNECTED PILOTS', font: 'JetBrains Mono', fontSize: 13, letterSpacing: 1.5, textColor: '#FCEE09' }),
-        makeEl({ name: 'Pilot Roster List', uiId: 'hangar-players-list', type: 'panel', x: 56, y: 174, w: 382, h: 410, bg: '#090509', bgOpacity: 0.78, borderColor: '#2C1E26', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: '• HostPilot [HOST] — CyberJet Mk.I\n• Pilot-402 — Stealth Wing', font: 'JetBrains Mono', fontSize: 13, textColor: '#D6E6F2' }),
-        makeEl({ name: 'Arena Night Btn', uiId: 'lobby-arena-night', type: 'button', x: 56, y: 616, w: 120, h: 44, bg: '#211020', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'NIGHT', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Arena Day Btn', uiId: 'lobby-arena-day', type: 'button', x: 187, y: 616, w: 120, h: 44, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'DAY', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Arena Sunset Btn', uiId: 'lobby-arena-sunset', type: 'button', x: 318, y: 616, w: 120, h: 44, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'SUNSET', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'START MATCH Btn', uiId: 'hangar-start-match-btn', type: 'button', x: 56, y: 740, w: 382, h: 64, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: 'START MATCH', font: 'Orbitron', fontSize: 19, letterSpacing: 2, textColor: '#09060A', textAlign: 'center' }),
-        makeEl({ name: 'DEPLOY / SPAWN Btn', uiId: 'hangar-spawn-btn', type: 'button', x: 56, y: 822, w: 382, h: 64, bg: '#102422', bgOpacity: 0.96, borderColor: '#2EE59D', borderWidth: 2, railColor: '#2EE59D', railWidth: 6, chamfer: 14, text: 'DEPLOY AIRCRAFT', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#2EE59D', textAlign: 'center' }),
-        makeEl({ name: 'DISCONNECT Btn', uiId: 'hangar-disconnect-btn', type: 'button', x: 56, y: 960, w: 382, h: 48, bg: '#1C0A11', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, letterSpacing: 1.5, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Left Roster & Session Column', type: 'panel', x: 32, y: 112, w: 430, h: 936, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.90, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 20 }),
+        makeEl({ name: 'Roster Header', type: 'text', x: 56, y: 134, w: 260, h: 26, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // PILOTS', font: 'Orbitron', fontSize: 15, letterSpacing: 1.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Online Count', uiId: 'hangar-player-count', type: 'text', x: 318, y: 138, w: 120, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '2 ONLINE', font: 'JetBrains Mono', fontSize: 11, textColor: '#5EF6FF', textAlign: 'right' }),
+        makeEl({ name: 'Pilot Roster List', uiId: 'hangar-players-scroll', type: 'panel', x: 56, y: 168, w: 382, h: 310, bg: '#090509', bgOpacity: 0.80, borderColor: '#2C1E26', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: '★ TREG_GG [HOST]\n   CYBERJET MK.I  •  READY\n\n•  VIPER-09 [STEAM]\n   STEALTH WING  •  READY', font: 'JetBrains Mono', fontSize: 12.5, textColor: '#D6E6F2' }),
+        makeEl({ name: 'Sector Header', type: 'text', x: 56, y: 494, w: 382, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // SECTOR & LIGHTING (HOST)', font: 'JetBrains Mono', fontSize: 11, textColor: '#FCEE09' }),
+        makeEl({ name: 'Arena Night Btn', uiId: 'lobby-arena-night', type: 'button', x: 56, y: 524, w: 120, h: 42, bg: '#211020', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'NIGHT', font: 'Orbitron', fontSize: 11, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Arena Day Btn', uiId: 'lobby-arena-day', type: 'button', x: 187, y: 524, w: 120, h: 42, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'DAY', font: 'Orbitron', fontSize: 11, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Arena Sunset Btn', uiId: 'lobby-arena-sunset', type: 'button', x: 318, y: 524, w: 120, h: 42, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'SUNSET', font: 'Orbitron', fontSize: 11, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Match Info Box', type: 'panel', x: 56, y: 584, w: 382, h: 118, bg: '#0E070D', bgOpacity: 0.85, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: 'MODE:      FREE-FOR-ALL AIRSPACE\nPRIMARY:   LMB AUTOCANNON (HEAT)\nOPTICS:    MMB LOCK  •  C FREE-AIM', font: 'JetBrains Mono', fontSize: 11, textColor: '#C6D8E4' }),
+        makeEl({ name: 'INVITE STEAM FRIENDS Btn', uiId: 'hangar-invite-steam-btn', type: 'button', x: 56, y: 896, w: 382, h: 52, bg: '#140E1A', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 10, text: 'INVITE STEAM FRIENDS', font: 'Orbitron', fontSize: 13.5, letterSpacing: 1.4, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'DISCONNECT Btn', uiId: 'hangar-disconnect-btn', type: 'button', x: 56, y: 964, w: 382, h: 48, bg: '#1C0A11', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT TO MENU', font: 'Orbitron', fontSize: 13, letterSpacing: 1.5, textColor: '#FF3B5C', textAlign: 'center' }),
 
-        makeEl({ name: 'Right Jet + Cyberdeck Panel', type: 'panel', x: 486, y: 112, w: 1402, h: 936, anchor: 'stretch', bg: '#10070D', bgOpacity: 0.88, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 5, chamfer: 18 }),
-        makeEl({ name: 'Jet 1 Card', uiId: 'jet-card-1', type: 'jetcard', x: 516, y: 156, w: 430, h: 126, bg: '#1A0D18', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'CYBERJET MK.I', subtext: 'CRIMSON / AMBER THRUSTERS' }),
-        makeEl({ name: 'Jet 2 Card', uiId: 'jet-card-2', type: 'jetcard', x: 966, y: 156, w: 430, h: 126, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'CYBERJET MK-II', subtext: 'PEARL WHITE / CYAN PLASMA' }),
-        makeEl({ name: 'Jet 3 Card', uiId: 'jet-card-3', type: 'jetcard', x: 1416, y: 156, w: 440, h: 126, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / COBALT' }),
-        makeEl({ name: 'Cyberdeck Loadout Matrix', uiId: 'lobby-loadout-scroll', type: 'panel', x: 516, y: 312, w: 1340, h: 486, bg: '#0A050A', bgOpacity: 0.72, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 3, chamfer: 12, text: '03 // CYBERDECK LOADOUT MATRIX\n[RMB] Secondary • [SPC] Tactical • [E] Ultimate cards grid', font: 'JetBrains Mono', fontSize: 15, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Live Telemetry Inspector', uiId: 'lobby-inspector', type: 'panel', x: 516, y: 818, w: 1340, h: 148, anchor: 'bottom-center', bg: '#140A12', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'ROCKET SALVO  •  SYSTEM TELEMETRY // RMB\nDMG 45x2  |  BLAST 18M  |  RNG 950M  |  4X / 3.5S\nLaunches twin high-velocity wing rockets that converge sharply on your crosshair.', font: 'Chakra Petch', fontSize: 15, textColor: '#E8F4FF' }),
-        makeEl({ name: 'Equipped Summary Strip', uiId: 'lobby-summary-text', type: 'chip', x: 516, y: 982, w: 1340, h: 40, anchor: 'bottom-center', bg: '#190B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 8, text: 'DECK // AUTOCANNON // ROCKET SALVO // AFTERBURNER // OVERDRIVE', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' })
+        makeEl({ name: 'Right Jet + Cyberdeck Panel', type: 'panel', x: 486, y: 112, w: 1402, h: 936, anchor: 'stretch', bg: '#10070D', bgOpacity: 0.90, borderColor: '#5EF6FF', railColor: '#FCEE09', railWidth: 5, chamfer: 22 }),
+        makeEl({ name: '02 Aircraft Chassis Header', type: 'text', x: 516, y: 128, w: 680, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // AIRCRAFT CHASSIS  —  BALANCED FLIGHT MODEL • 3 AIRFRAMES', font: 'Orbitron', fontSize: 14, textColor: '#FCEE09' }),
+        makeEl({ name: 'Jet 1 Card', uiId: 'jet-card-1', type: 'jetcard', x: 516, y: 158, w: 432, h: 118, bg: '#1A0D18', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'CYBERJET MK.I', subtext: 'CRIMSON / AMBER PLASMA THRUSTERS', sprite: 'jet_cyberjet.png' }),
+        makeEl({ name: 'Jet 2 Card', uiId: 'jet-card-2', type: 'jetcard', x: 966, y: 158, w: 432, h: 118, bg: '#140B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'CYBERJET MK-II', subtext: 'PEARL WHITE / MAGENTA AFTERBURNER', sprite: 'jet_cyberjet_mk2.png' }),
+        makeEl({ name: 'Jet 3 Card', uiId: 'jet-card-3', type: 'jetcard', x: 1416, y: 158, w: 440, h: 118, bg: '#140B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / ELECTRIC COBALT', sprite: 'jet_stealth_wing.png' }),
+
+        makeEl({ name: '03 Cyberdeck Header', type: 'text', x: 516, y: 288, w: 1340, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '03 // CYBERDECK LOADOUT MATRIX  —  HOVER ANY CARD TO SEE TOOLTIP & TELEMETRY  •  CLICK IN PREVIEW MODE TO EQUIP', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF' }),
+        makeEl({ name: 'LIVE 18-Ability Cyberdeck Matrix', uiId: 'lobby-loadout-scroll', type: 'matrix', x: 516, y: 316, w: 1340, h: 454, bg: '#0A050A', bgOpacity: 0.78, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 3, chamfer: 12 }),
+        makeEl({ name: 'LIVE Telemetry Inspector', uiId: 'lobby-inspector', type: 'inspector', x: 516, y: 786, w: 1340, h: 156, anchor: 'bottom-center', bg: '#140A12', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 12 }),
+        makeEl({ name: 'Equipped 4-Slot Deck Strip', uiId: 'hangar-deck-strip', type: 'chip', x: 516, y: 958, w: 940, h: 62, anchor: 'bottom-left', bg: '#190B14', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 10, text: 'DECK // LMB AUTOCANNON  •  RMB ROCKET SALVO  •  SPC PHASE BLINK  •  E MISSILE SWARM', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' }),
+        makeEl({ name: 'DEPLOY / START CTA', uiId: 'hangar-spawn-btn', type: 'button', x: 1474, y: 958, w: 382, h: 62, anchor: 'bottom-right', bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 12, text: 'START MATCH & DEPLOY', font: 'Orbitron', fontSize: 16, letterSpacing: 1.8, textColor: '#09060A', textAlign: 'center' })
+      ],
+
+      inviteFriends: [
+        makeEl({ name: 'Invite Friends Modal', uiId: 'invite-friends-modal', type: 'panel', x: 540, y: 150, w: 840, h: 780, anchor: 'center', bg: '#12090F', bgOpacity: 0.97, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 20 }),
+        makeEl({ name: 'Invite Modal Header', type: 'panel', x: 546, y: 150, w: 834, h: 54, bg: '#5EF6FF', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'INVITE STEAM FRIENDS   —   VICTORIA BAY LOBBY', font: 'Orbitron', fontSize: 17, letterSpacing: 1.6, textColor: '#09060A' }),
+        makeEl({ name: 'Search Friends Input', uiId: 'invite-friend-search-input', type: 'input', x: 576, y: 226, w: 604, h: 48, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '', subtext: 'FILTER FRIENDS BY NAME (CAPS)…', font: 'JetBrains Mono', fontSize: 13 }),
+        makeEl({ name: 'REFRESH Friends Btn', uiId: 'invite-friend-refresh-btn', type: 'button', x: 1196, y: 226, w: 148, h: 48, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'REFRESH', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Steam Friends List', uiId: 'invite-friends-scroll', type: 'friendrows', x: 576, y: 292, w: 768, h: 522, bg: '#090509', bgOpacity: 0.78, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 2, chamfer: 10 }),
+        makeEl({ name: 'COPY JOIN LINK Btn', uiId: 'invite-copy-link-btn', type: 'button', x: 576, y: 842, w: 200, h: 48, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'COPY JOIN LINK', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'STEAM OVERLAY Btn', uiId: 'invite-overlay-btn', type: 'button', x: 790, y: 842, w: 200, h: 48, bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 8, text: 'STEAM OVERLAY', font: 'Orbitron', fontSize: 12, textColor: '#C6D8E4', textAlign: 'center' }),
+        makeEl({ name: 'DONE (ESC) Btn', uiId: 'invite-close-btn', type: 'button', x: 1192, y: 842, w: 152, h: 48, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 8, text: 'DONE (ESC)', font: 'Orbitron', fontSize: 13, textColor: '#09060A', textAlign: 'center' })
       ],
 
       hud: [
-        makeEl({ name: 'Top-Left Hull Wing', uiId: 'hud-top-left', type: 'panel', x: 34, y: 30, w: 390, h: 118, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.82, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 14 }),
-        makeEl({ name: 'Hull Title', type: 'text', x: 54, y: 42, w: 220, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'KIROSHI // HULL', font: 'Orbitron', fontSize: 13, letterSpacing: 1.4, textColor: '#FF3B5C' }),
+        makeEl({ name: 'Top-Left Hull Wing', uiId: 'hud-top-left', type: 'panel', x: 34, y: 30, w: 390, h: 118, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.84, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 14 }),
+        makeEl({ name: 'Hull Title', type: 'text', x: 54, y: 42, w: 220, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HULL INTEGRITY', font: 'Orbitron', fontSize: 13, letterSpacing: 1.4, textColor: '#FF3B5C' }),
         makeEl({ name: 'Hull Numeric Value', uiId: 'hud-hull-value', type: 'text', x: 254, y: 38, w: 150, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '100 / 100', font: 'Orbitron', fontSize: 22, textColor: '#F2FAFF', textAlign: 'right' }),
-        makeEl({ name: 'Hull Slanted Bar', uiId: 'hud-hull-bar', type: 'bar', x: 54, y: 80, w: 350, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 88, barColor: '#FF3B5C' }),
-        makeEl({ name: 'Radar Lock Strip', uiId: 'hud-lock-line', type: 'text', x: 54, y: 110, w: 350, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'LOCK: HOSTILE-2 // IN RANGE [MMB]', font: 'JetBrains Mono', fontSize: 12, textColor: '#5EF6FF' }),
+        makeEl({ name: 'Hull Slanted Bar', uiId: 'hud-hull-bar', type: 'bar', x: 54, y: 80, w: 350, h: 18, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 88, barColor: '#FF3B5C' }),
+        makeEl({ name: 'Radar Lock Strip', uiId: 'hud-lock-line', type: 'text', x: 54, y: 110, w: 350, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'RADAR LOCK: HOSTILE-2 // IN RANGE [MMB]', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#5EF6FF' }),
 
-        makeEl({ name: 'Top-Right Comms & Feed', uiId: 'feed-panel', type: 'panel', x: 1466, y: 30, w: 420, h: 176, anchor: 'top-right', bg: '#10070D', bgOpacity: 0.78, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 14, text: 'K: 4  D: 1  //  [TAB] BOARD  •  [ESC] MENU\n> Pilot-1 eliminated Pilot-9 [RAIL GUN]\n> Host switched arena to NEON NIGHT', font: 'JetBrains Mono', fontSize: 12, textColor: '#D0E2EE' }),
+        makeEl({ name: 'Warning Pill: Missile', uiId: 'warn-missile', type: 'chip', x: 780, y: 30, w: 360, h: 34, anchor: 'top-center', bg: '#2B0912', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 6, text: '! MISSILE INCOMING !', font: 'Orbitron', fontSize: 13, letterSpacing: 1.6, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Warning Pill: EMP / Status', uiId: 'warn-emp', type: 'chip', x: 780, y: 72, w: 360, h: 30, anchor: 'top-center', bg: '#0B1D24', bgOpacity: 0.88, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 6, text: 'EMP STASIS — CONTROLS LOCKED', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#5EF6FF', textAlign: 'center' }),
+
+        makeEl({ name: 'Top-Right Comms & Feed', uiId: 'feed-panel', type: 'panel', x: 1466, y: 30, w: 420, h: 186, anchor: 'top-right', bg: '#10070D', bgOpacity: 0.80, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 14, text: 'COMMS LOG                   K: 4   D: 1\n> TREG_GG eliminated VIPER-09 [RAIL GUN]\n> Host switched arena to NEON NIGHT\n[T] TRANSMIT…                      [TX]', font: 'JetBrains Mono', fontSize: 12, textColor: '#D0E2EE' }),
 
         makeEl({ name: 'Sample Enemy Diamond', uiId: 'visor-enemy-sample', type: 'diamond', x: 932, y: 410, w: 56, h: 56, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, textColor: '#FF3B5C' }),
-        makeEl({ name: 'Enemy Name & Distance', type: 'text', x: 850, y: 376, w: 220, h: 26, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HOSTILE-2  •  640m', font: 'JetBrains Mono', fontSize: 14, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Enemy Name & Distance', type: 'text', x: 850, y: 374, w: 220, h: 26, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'VIPER-09  •  640m', font: 'JetBrains Mono', fontSize: 14, textColor: '#FF3B5C', textAlign: 'center' }),
 
-        makeEl({ name: 'Slot 1 — Basic Fire', uiId: 'hud-slot-0', type: 'slot', x: 530, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#F2FAFF', railColor: '#F2FAFF', railWidth: 4, chamfer: 12, keycap: 'LMB', text: 'Autocannon', subtext: 'HEAT 24%', barColor: '#F2FAFF', fillPercent: 24 }),
-        makeEl({ name: 'Slot 2 — Secondary', uiId: 'hud-slot-1', type: 'slot', x: 750, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Rocket Salvo', subtext: '4 / 4 CHG', barColor: '#5EF6FF', fillPercent: 100 }),
-        makeEl({ name: 'Slot 3 — Tactical', uiId: 'hud-slot-2', type: 'slot', x: 970, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 12, keycap: 'SPC', text: 'Phase Blink', subtext: 'READY', barColor: '#FCEE09', fillPercent: 100 }),
-        makeEl({ name: 'Slot 4 — Ultimate', uiId: 'hud-slot-3', type: 'slot', x: 1190, y: 924, w: 204, h: 118, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.86, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 12, keycap: 'E', text: 'Missile Swarm', subtext: '84%', barColor: '#FF3B5C', fillPercent: 84 })
+        makeEl({ name: 'Slot 1 — Basic Fire', uiId: 'hud-slot-0', type: 'slot', x: 530, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#F2FAFF', railColor: '#F2FAFF', railWidth: 4, chamfer: 12, keycap: 'LMB', text: 'Autocannon', subtext: 'HEAT 24%', barColor: '#F2FAFF', fillPercent: 24 }),
+        makeEl({ name: 'Slot 2 — Secondary', uiId: 'hud-slot-1', type: 'slot', x: 750, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Rocket Salvo', subtext: '4 / 4 CHG', barColor: '#5EF6FF', fillPercent: 100 }),
+        makeEl({ name: 'Slot 3 — Tactical', uiId: 'hud-slot-2', type: 'slot', x: 970, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 12, keycap: 'SPC', text: 'Phase Blink', subtext: 'READY', barColor: '#FCEE09', fillPercent: 100 }),
+        makeEl({ name: 'Slot 4 — Ultimate', uiId: 'hud-slot-3', type: 'slot', x: 1190, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 12, keycap: 'E', text: 'Missile Swarm', subtext: '84%', barColor: '#FF3B5C', fillPercent: 84 }),
+        makeEl({ name: 'Controls Hint Footer', type: 'text', x: 520, y: 1034, w: 880, h: 24, anchor: 'bottom-center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '[MMB] LOCK   •   [C] FREE-AIM   •   [T] CHAT   •   [TAB] BOARD   •   [ESC] PAUSE', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#9AB0BE', textAlign: 'center' })
       ],
 
       pause: [
-        makeEl({ name: 'Pause Modal Frame', uiId: 'pause-modal', type: 'panel', x: 260, y: 100, w: 1400, h: 880, anchor: 'center', bg: '#13080F', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 7, chamfer: 22 }),
-        makeEl({ name: 'Pause Header Bar', type: 'panel', x: 267, y: 100, w: 1393, h: 58, anchor: 'center', bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: '/// SYSTEM PAUSED — FLIGHT & WEAPONS SUSPENDED', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#09060A' }),
-        makeEl({ name: 'Tab: Cyberdeck', uiId: 'pause-tab-loadout', type: 'button', x: 300, y: 180, w: 240, h: 42, bg: '#1D1220', bgOpacity: 1, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'CYBERDECK DECK', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Tab: Audio & Gamepad', uiId: 'pause-tab-audio', type: 'button', x: 556, y: 180, w: 260, h: 42, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 4, chamfer: 8, text: 'AUDIO & CONTROLS', font: 'Orbitron', fontSize: 13, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Left Options Grid', uiId: 'pause-options-grid', type: 'panel', x: 300, y: 242, w: 840, h: 590, bg: '#0A050A', bgOpacity: 0.78, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 3, chamfer: 12, text: 'NEXT-RESPAWN CYBERDECK MODULE GRID\n(or Audio Mixer & Gamepad Settings tab)', font: 'JetBrains Mono', fontSize: 15, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Master Volume Sample', uiId: 'pause-vol-master', type: 'slider', x: 330, y: 740, w: 780, h: 46, bg: '#150B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'MASTER VOLUME', fillPercent: 85 }),
-        makeEl({ name: 'Right Telemetry Column', uiId: 'pause-inspector', type: 'panel', x: 1164, y: 242, w: 456, h: 590, bg: '#10070D', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 12, text: 'TELEMETRY INSPECTOR\nROCKET SALVO // RMB\nDMG 45x2 • BLAST 18M • RNG 950M', font: 'Chakra Petch', fontSize: 15, textColor: '#D8EAF6' }),
-        makeEl({ name: 'RESUME Button', uiId: 'pause-resume-btn', type: 'button', x: 300, y: 868, w: 230, h: 58, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 10, text: 'RESUME (ESC)', font: 'Orbitron', fontSize: 15, textColor: '#09060A', textAlign: 'center' }),
-        makeEl({ name: 'HANGAR Button', uiId: 'pause-hangar-btn', type: 'button', x: 548, y: 868, w: 260, h: 58, bg: '#18101A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 10, text: 'RETURN TO HANGAR', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'DISCONNECT Button', uiId: 'pause-disconnect-btn', type: 'button', x: 1192, y: 868, w: 210, h: 58, bg: '#210B12', bgOpacity: 0.95, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 14, textColor: '#FF3B5C', textAlign: 'center' }),
-        makeEl({ name: 'QUIT Button', uiId: 'pause-quit-btn', type: 'button', x: 1420, y: 868, w: 200, h: 58, bg: '#15080D', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 3, chamfer: 10, text: 'QUIT GAME', font: 'Orbitron', fontSize: 14, textColor: '#FF7A90', textAlign: 'center' })
+        makeEl({ name: 'Pause Modal Frame', uiId: 'pause-modal', type: 'panel', x: 220, y: 74, w: 1480, h: 932, anchor: 'center', bg: '#12090F', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Pause Header Bar', type: 'panel', x: 226, y: 74, w: 1474, h: 54, bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SYSTEM PAUSED — FLIGHT SUSPENDED     |     LIVE MATCH  •  [ESC] RESUME', font: 'Orbitron', fontSize: 17, letterSpacing: 1.8, textColor: '#09060A' }),
+        makeEl({ name: 'Tab 1: Loadout Queue', uiId: 'pause-tab-loadout', type: 'button', x: 258, y: 146, w: 260, h: 42, bg: '#1D1220', bgOpacity: 1, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: '01 // LOADOUT QUEUE', font: 'Orbitron', fontSize: 12.5, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Tab 2: Audio & Gamepad', uiId: 'pause-tab-audio', type: 'button', x: 534, y: 146, w: 280, h: 42, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 4, chamfer: 8, text: '02 // AUDIO & GAMEPAD', font: 'Orbitron', fontSize: 12.5, textColor: '#9AB0BE', textAlign: 'center' }),
+
+        makeEl({ name: 'LIVE Pause Options Grid', uiId: 'pause-options-grid', type: 'pausegrid', x: 258, y: 204, w: 886, h: 510, bg: '#0A050A', bgOpacity: 0.80, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 3, chamfer: 12 }),
+        makeEl({ name: 'Audio Mixer Sample Slider', uiId: 'pause-vol-master', type: 'slider', x: 258, y: 730, w: 886, h: 48, bg: '#150B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'MASTER VOLUME (TAB 02)', fillPercent: 85 }),
+        makeEl({ name: 'Gamepad Settings Strip', uiId: 'pause-gamepad-status', type: 'chip', x: 258, y: 790, w: 886, h: 44, bg: '#130A14', bgOpacity: 0.94, borderColor: '#5EF6FF', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: 'GAMEPAD: XBOX CONTROLLER  •  [RUMBLE: ON]  [INVERT PITCH Y: OFF]', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D' }),
+
+        makeEl({ name: 'LIVE Pause Telemetry Inspector', uiId: 'pause-inspector', type: 'inspector', x: 1166, y: 204, w: 496, h: 630, bg: '#10070D', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 12 }),
+
+        makeEl({ name: 'RESUME (ESC) Btn', uiId: 'pause-resume-btn', type: 'button', x: 258, y: 924, w: 210, h: 54, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 10, text: 'RESUME (ESC)', font: 'Orbitron', fontSize: 14, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'RETURN TO HANGAR Btn', uiId: 'pause-hangar-btn', type: 'button', x: 484, y: 924, w: 236, h: 54, bg: '#18101A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 10, text: 'RETURN TO HANGAR', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'INVITE FRIENDS Btn', uiId: 'pause-invite-steam-btn', type: 'button', x: 736, y: 924, w: 210, h: 54, bg: '#140E1A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#2EE59D', railWidth: 4, chamfer: 10, text: 'INVITE FRIENDS', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'DISCONNECT Btn', uiId: 'pause-disconnect-btn', type: 'button', x: 1246, y: 924, w: 200, h: 54, bg: '#210B12', bgOpacity: 0.95, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'QUIT GAME Btn', uiId: 'pause-quit-btn', type: 'button', x: 1462, y: 924, w: 200, h: 54, bg: '#15080D', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 3, chamfer: 10, text: 'QUIT GAME', font: 'Orbitron', fontSize: 13, textColor: '#FF7A90', textAlign: 'center' })
       ],
 
       overlays: [
-        makeEl({ name: 'Kill Confirmation Popup', uiId: 'kill-popup', type: 'panel', x: 700, y: 120, w: 520, h: 126, anchor: 'top-center', bg: '#160910', bgOpacity: 0.94, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: 'TARGET FLATLINED  +28% ULT\nELIMINATED: HOSTILE-2  //  360 RAIL GUN', font: 'Orbitron', fontSize: 17, textColor: '#FCEE09', textAlign: 'center' }),
-        makeEl({ name: 'Respawn Flatline Modal', uiId: 'respawn-modal', type: 'panel', x: 560, y: 320, w: 800, h: 380, anchor: 'center', bg: '#14060B', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FF3B5C', railWidth: 8, chamfer: 22, text: 'SYSTEM FLATLINED\nTERMINATED BY: HOSTILE-2\nREBOOTING AIRCRAFT IN 2.4S...', font: 'Orbitron', fontSize: 24, textColor: '#FF3B5C', textAlign: 'center' }),
-        makeEl({ name: 'Respawn Progress Bar', uiId: 'respawn-bar', type: 'bar', x: 640, y: 616, w: 640, h: 20, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 18, fillPercent: 60, barColor: '#FF3B5C' }),
-        makeEl({ name: 'Hold-TAB Leaderboard', uiId: 'leaderboard-panel', type: 'panel', x: 460, y: 740, w: 1000, h: 270, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.92, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 18, text: '/// VICTORIA BAY — LIVE COMBAT SCOREBOARD [TAB]\n#1  HostPilot        K: 7   D: 2   STEALTH WING\n#2  Pilot-402        K: 4   D: 3   CYBERJET MK-II', font: 'JetBrains Mono', fontSize: 15, textColor: '#E8F4FF' })
+        makeEl({ name: 'Kill Confirmation Popup', uiId: 'kill-popup', type: 'panel', x: 700, y: 90, w: 520, h: 126, anchor: 'top-center', bg: '#160910', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 14, text: 'TARGET FLATLINED    [+28% ULT]\nELIMINATED: VIPER-09  •  360 RAIL GUN', font: 'Orbitron', fontSize: 16, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'Respawn Flatline Modal', uiId: 'respawn-modal', type: 'panel', x: 560, y: 260, w: 800, h: 420, anchor: 'center', bg: '#14060B', bgOpacity: 0.96, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FF3B5C', railWidth: 8, chamfer: 22, text: 'SYSTEM FLATLINED — AIRCRAFT DESTROYED        3.0S\nTERMINATED BY: VIPER-09\n\nELIMINATIONS: 4   |   FLATLINES: 1\nNEXT RE-ENTRY: AUTOCANNON • SALVO • BLINK • SWARM\nSPAWN SHIELD ARMED (3.0S)   •   [ESC] CHANGE LOADOUT', font: 'Orbitron', fontSize: 17, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Respawn Progress Bar', uiId: 'respawn-bar', type: 'bar', x: 640, y: 632, w: 640, h: 16, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 20, fillPercent: 60, barColor: '#FF3B5C' }),
+        makeEl({ name: 'Hold-TAB Leaderboard', uiId: 'leaderboard-panel', type: 'panel', x: 460, y: 730, w: 1000, h: 290, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.94, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 20, text: 'NETRUNNER LEADERBOARD  [HOLD TAB]   •   NEON NIGHT  •  SORT: KILLS\nRANK   PILOT            KILLS   DEATHS   K/D    STATUS\n#1     TREG_GG          7       2        3.50   AIRBORNE\n#2     VIPER-09         4       3        1.33   AIRBORNE', font: 'JetBrains Mono', fontSize: 14, textColor: '#E8F4FF' })
       ]
     };
   }
@@ -638,26 +876,28 @@
       { title: 'Chamfer Panel', sub: 'Angled frame + rail', make: () => makeEl({ name: 'Chamfer Panel', type: 'panel', w: 380, h: 200, bg: state.tokens.panel, borderColor: state.tokens.cyan, railColor: state.tokens.yellow, railWidth: 5, chamfer: 16 }) },
       { title: 'Empty Container', sub: 'Transparent layout box', make: () => makeEl({ name: 'Container', type: 'panel', w: 340, h: 180, bg: state.tokens.dark, bgOpacity: 0.35, borderColor: state.tokens.border, railWidth: 0, chamfer: 0 }) },
       { title: 'Accent Divider', sub: 'Neon separator rail', make: () => makeEl({ name: 'Divider Rail', type: 'panel', w: 360, h: 4, bg: state.tokens.cyan, bgOpacity: 0.9, borderWidth: 0, railWidth: 0, chamfer: 0 }) },
-      { title: 'Telemetry Chip', sub: 'Stat badge pill', make: () => makeEl({ name: 'Stat Chip', type: 'chip', w: 150, h: 32, bg: '#2A0F1A', bgOpacity: 0.92, borderColor: state.tokens.crimson, railColor: state.tokens.yellow, railWidth: 3, chamfer: 6, text: 'DMG 45x2', font: 'JetBrains Mono', fontSize: 13, textColor: state.tokens.yellow, textAlign: 'center' }) }
+      { title: 'Telemetry Chip', sub: 'Stat badge pill', make: () => makeEl({ name: 'Stat Chip', type: 'chip', w: 160, h: 32, bg: '#2A0F1A', bgOpacity: 0.92, borderColor: state.tokens.crimson, railColor: state.tokens.yellow, railWidth: 3, chamfer: 6, text: 'DMG 45x2', font: 'JetBrains Mono', fontSize: 13, textColor: state.tokens.yellow, textAlign: 'center' }) }
     ],
     controls: [
       { title: 'Primary Button', sub: 'Cyberpunk yellow CTA', make: () => makeEl({ name: 'Primary Button', type: 'button', w: 260, h: 56, bg: state.tokens.yellow, bgOpacity: 1, borderColor: state.tokens.yellow, railColor: state.tokens.crimson, railWidth: 5, chamfer: 12, text: 'ACTION', font: 'Orbitron', fontSize: 16, letterSpacing: 2, textColor: '#09060A', textAlign: 'center', uppercase: true }) },
       { title: 'Secondary Btn', sub: 'Cyan outlined action', make: () => makeEl({ name: 'Secondary Button', type: 'button', w: 240, h: 50, bg: '#160E18', bgOpacity: 0.95, borderColor: state.tokens.cyan, borderWidth: 2, railColor: state.tokens.cyan, railWidth: 4, chamfer: 10, text: 'SECONDARY', font: 'Orbitron', fontSize: 14, letterSpacing: 1.5, textColor: state.tokens.cyan, textAlign: 'center', uppercase: true }) },
-      { title: 'Danger Button', sub: 'Crimson destructive', make: () => makeEl({ name: 'Danger Button', type: 'button', w: 220, h: 48, bg: '#210A12', bgOpacity: 0.95, borderColor: state.tokens.crimson, borderWidth: 1, railColor: state.tokens.crimson, railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, textColor: state.tokens.crimson, textAlign: 'center', uppercase: true }) },
+      { title: 'Steam Status Pill', sub: 'Online / LAN badge', make: () => makeEl({ name: 'Steam Status Pill', uiId: 'mm-steam-status-pill', type: 'chip', w: 380, h: 36, bg: '#102420', bgOpacity: 0.95, borderColor: state.tokens.green, railColor: state.tokens.green, railWidth: 4, chamfer: 6, text: '● STEAM ONLINE // SDR P2P READY', font: 'JetBrains Mono', fontSize: 12, textColor: state.tokens.green, textAlign: 'center' }) },
       { title: 'Heading Title', sub: 'Orbitron display text', make: () => makeEl({ name: 'Heading', type: 'text', w: 360, h: 46, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SECTION HEADER', font: 'Orbitron', fontSize: 26, letterSpacing: 2.4, textColor: state.tokens.text }) },
       { title: 'Body Label', sub: 'Chakra Petch copy', make: () => makeEl({ name: 'Label', type: 'text', w: 320, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'Telemetry readout description text.', font: 'Chakra Petch', fontSize: 15, fontWeight: '400', textColor: '#C5D8E6' }) },
-      { title: 'Input Field', sub: 'Callsign / IP box', make: () => makeEl({ name: 'Input Field', type: 'input', w: 340, h: 52, bg: state.tokens.dark, bgOpacity: 0.95, borderColor: state.tokens.border, railColor: state.tokens.cyan, railWidth: 3, chamfer: 8, text: '127.0.0.1', subtext: 'HOST IP ADDRESS', font: 'JetBrains Mono', fontSize: 14 }) }
+      { title: 'Input Field', sub: 'Callsign / Search / IP', make: () => makeEl({ name: 'Input Field', type: 'input', w: 340, h: 52, bg: state.tokens.dark, bgOpacity: 0.95, borderColor: state.tokens.border, railColor: state.tokens.cyan, railWidth: 3, chamfer: 8, text: '127.0.0.1', subtext: 'HOST IP ADDRESS', font: 'JetBrains Mono', fontSize: 14 }) }
     ],
     gameplay: [
+      { title: '18-Ability Matrix', sub: 'LIVE interactive cards', make: () => makeEl({ name: 'Cyberdeck Matrix', uiId: 'lobby-loadout-scroll', type: 'matrix', w: 1340, h: 454, bg: '#0A050A', bgOpacity: 0.8, borderColor: '#2B1F29', railColor: state.tokens.cyan, railWidth: 3, chamfer: 12 }) },
+      { title: 'Live Telemetry Bar', sub: 'Auto-updates on hover', make: () => makeEl({ name: 'Telemetry Inspector', uiId: 'lobby-inspector', type: 'inspector', w: 1340, h: 156, bg: '#140A12', bgOpacity: 0.96, borderColor: state.tokens.cyan, railColor: state.tokens.yellow, railWidth: 5, chamfer: 12 }) },
+      { title: 'Pause Ability Grid', sub: 'LIVE slot swap cards', make: () => makeEl({ name: 'Pause Options Grid', uiId: 'pause-options-grid', type: 'pausegrid', w: 880, h: 500, bg: '#0A050A', bgOpacity: 0.82, borderColor: '#2E2028', railColor: state.tokens.cyan, railWidth: 3, chamfer: 12 }) },
+      { title: 'Steam Lobbies List', sub: 'Public & Private rows', make: () => makeEl({ name: 'Lobbies List', uiId: 'mm-lobby-browser-scroll', type: 'lobbyrows', w: 900, h: 420, bg: '#090509', bgOpacity: 0.78, borderColor: '#2B1F29', railColor: state.tokens.cyan, railWidth: 2, chamfer: 10 }) },
+      { title: 'Jet Card (PNG)', sub: 'Real jet preview image', make: () => makeEl({ name: 'Jet Card', type: 'jetcard', w: 430, h: 118, bg: '#160B15', bgOpacity: 0.94, borderColor: state.tokens.cyan, borderWidth: 2, railColor: state.tokens.yellow, railWidth: 5, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / COBALT', sprite: 'jet_stealth_wing.png' }) },
       { title: 'Slanted Bar', sub: 'Segmented Hull / Ult', make: () => makeEl({ name: 'Slanted Bar', type: 'bar', w: 340, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 75, barColor: state.tokens.crimson }) },
-      { title: 'Ability Slot', sub: 'HUD dock weapon card', make: () => makeEl({ name: 'Ability Slot', type: 'slot', w: 204, h: 118, bg: '#11070E', bgOpacity: 0.88, borderColor: state.tokens.cyan, railColor: state.tokens.cyan, railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Homing Missile', subtext: '4 / 4 CHG', barColor: state.tokens.cyan, fillPercent: 100 }) },
-      { title: 'Jet Card', sub: 'Hangar chassis selector', make: () => makeEl({ name: 'Jet Card', type: 'jetcard', w: 420, h: 124, bg: '#160B15', bgOpacity: 0.94, borderColor: state.tokens.cyan, borderWidth: 2, railColor: state.tokens.yellow, railWidth: 5, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / COBALT' }) },
-      { title: 'Audio Slider', sub: 'Mixer volume track', make: () => makeEl({ name: 'Audio Slider', type: 'slider', w: 520, h: 46, bg: '#150B14', bgOpacity: 0.92, borderColor: state.tokens.border, railColor: state.tokens.yellow, railWidth: 3, chamfer: 6, text: 'WEAPONS / SFX', fillPercent: 85 }) },
-      { title: 'Enemy Marker', sub: 'HUD diamond contact', make: () => makeEl({ name: 'Enemy Diamond', type: 'diamond', w: 54, h: 54, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, textColor: state.tokens.crimson }) }
+      { title: 'Ability Slot', sub: 'HUD dock weapon card', make: () => makeEl({ name: 'Ability Slot', type: 'slot', w: 204, h: 116, bg: '#11070E', bgOpacity: 0.88, borderColor: state.tokens.cyan, railColor: state.tokens.cyan, railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Homing Missile', subtext: '4 / 4 CHG', barColor: state.tokens.cyan, fillPercent: 100 }) },
+      { title: 'Audio Slider', sub: 'Mixer volume track', make: () => makeEl({ name: 'Audio Slider', type: 'slider', w: 520, h: 46, bg: '#150B14', bgOpacity: 0.92, borderColor: state.tokens.border, railColor: state.tokens.yellow, railWidth: 3, chamfer: 6, text: 'WEAPONS / SFX', fillPercent: 85 }) }
     ]
   };
 
-  // Studio State
   let state = loadState();
   let selectedId = null;
   let clipboardEl = null;
@@ -668,6 +908,7 @@
   let panY = 24;
   let snapGrid = true;
   let showGuides = true;
+  let previewMode = false;
   let bgIdx = 0;
   let spaceHeld = false;
   let activeGuides = [];
@@ -680,18 +921,26 @@
   const selOverlay = $('selOverlay');
   const leftLayersPane = $('leftLayersPane');
   const inspectorPane = $('inspectorPane');
+  const hoverTooltip = $('hoverTooltip');
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.screens && parsed.tokens) return parsed;
+        if (parsed && parsed.screens && parsed.tokens) {
+          // Ensure all 8 v2 screens exist
+          const defs = buildDefaultScreens();
+          for (const k of Object.keys(defs)) {
+            if (!parsed.screens[k]) parsed.screens[k] = defs[k];
+          }
+          return parsed;
+        }
       }
     } catch {}
     return {
-      schemaVersion: 1,
-      activeScreen: 'mainMenu',
+      schemaVersion: 2,
+      activeScreen: 'hangar',
       tokens: { ...DEFAULT_TOKENS },
       screens: buildDefaultScreens()
     };
@@ -715,7 +964,7 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(t._tid);
-    t._tid = setTimeout(() => t.classList.remove('show'), 2100);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
   function curList() {
@@ -730,10 +979,7 @@
     if (!hex || hex === 'transparent') return 'transparent';
     const clean = hex.replace('#', '');
     if (clean.length !== 6) return hex;
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    return `rgba(${parseInt(clean.slice(0,2),16)}, ${parseInt(clean.slice(2,4),16)}, ${parseInt(clean.slice(4,6),16)}, ${alpha})`;
   }
 
   function chamferClip(px) {
@@ -741,7 +987,128 @@
     return `polygon(0 0, calc(100% - ${px}px) 0, 100% ${px}px, 100% 100%, ${px}px 100%, 0 calc(100% - ${px}px))`;
   }
 
-  // Render Top Screen Tabs
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  // Floating Ability Tooltip & Live Telemetry Inspector Sync
+  function showAbilityTooltip(ab, ev) {
+    if (!ab) return;
+    previewState.inspectedAbility = ab;
+    refreshAllLiveInspectors();
+
+    hoverTooltip.innerHTML = `
+      <div class="tt-hdr">
+        <span class="tt-name">${escapeHtml(ab.name.toUpperCase())}</span>
+        <span class="tt-slot" style="color:${ab.color}">${escapeHtml(ab.slot)}</span>
+      </div>
+      <div class="tt-chips">
+        ${ab.chips.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
+      </div>
+      <div class="tt-desc">${escapeHtml(ab.desc)}</div>
+      <div class="tt-bars">
+        ${ab.bars.map(b => `
+          <div class="tt-bar-row">
+            <span class="tt-bar-lbl">${escapeHtml(b.l)}</span>
+            <div class="tt-bar-track"><div class="tt-bar-fill" style="width:${b.p}%; background:${ab.color}"></div></div>
+            <span class="tt-bar-val">${escapeHtml(b.v)}</span>
+          </div>`).join('')}
+      </div>`;
+    hoverTooltip.classList.add('show');
+    positionTooltip(ev);
+  }
+
+  function positionTooltip(ev) {
+    if (!hoverTooltip.classList.contains('show') || !ev) return;
+    const tw = 400, th = hoverTooltip.offsetHeight || 220;
+    let lx = ev.clientX + 18;
+    let ly = ev.clientY + 18;
+    if (lx + tw > window.innerWidth - 10) lx = ev.clientX - tw - 14;
+    if (ly + th > window.innerHeight - 10) ly = window.innerHeight - th - 14;
+    hoverTooltip.style.left = Math.max(8, lx) + 'px';
+    hoverTooltip.style.top = Math.max(8, ly) + 'px';
+  }
+
+  function hideAbilityTooltip() {
+    hoverTooltip.classList.remove('show');
+  }
+
+  function buildInspectorHtml(ab, isVertical) {
+    if (isVertical) {
+      return `
+        <div style="padding:14px 16px; display:flex; flex-direction:column; gap:10px; width:100%; height:100%; justify-content:space-between;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#FCEE09; letter-spacing:1.2px; margin-bottom:8px;">TELEMETRY INSPECTOR (HOVER ANY OPTION)</div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <div class="w-insp-icon" style="border-color:${ab.color}; color:${ab.color}">${escapeHtml(ab.short.slice(0,4))}</div>
+              <div>
+                <div style="font-family:'Orbitron',sans-serif; font-size:16px; font-weight:800; color:#F2FAFF;">${escapeHtml(ab.name.toUpperCase())}</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:${ab.color};">${escapeHtml(ab.slot)}</div>
+              </div>
+            </div>
+            <div class="w-insp-chips">
+              ${ab.chips.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
+            </div>
+            <div style="font-size:13.5px; color:#D4E6F4; line-height:1.45; margin-top:8px;">${escapeHtml(ab.desc)}</div>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-top:14px;">
+              ${ab.bars.map(b => `
+                <div class="w-insp-bar-row">
+                  <span class="w-insp-bar-lbl">${escapeHtml(b.l)}</span>
+                  <div class="w-insp-bar-track"><div class="w-insp-bar-fill" style="width:${b.p}%; background:${ab.color}"></div></div>
+                  <span class="w-insp-bar-val">${escapeHtml(b.v)}</span>
+                </div>`).join('')}
+            </div>
+          </div>
+          <div style="border-top:1px solid #3A2830; padding-top:10px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#9AB0BE; line-height:1.7;">
+            <div style="color:#FCEE09; margin-bottom:4px;">QUEUED NEXT-RESPAWN DECK</div>
+            <div><span style="color:#F2FAFF">[LMB]</span> ${escapeHtml(findAbilityById(previewState.equipped.basic).name)}</div>
+            <div><span style="color:#5EF6FF">[RMB]</span> ${escapeHtml(findAbilityById(previewState.equipped.secondary).name)}</div>
+            <div><span style="color:#FCEE09">[SPC]</span> ${escapeHtml(findAbilityById(previewState.equipped.tactical).name)}</div>
+            <div><span style="color:#FF3B5C">[E]</span>   ${escapeHtml(findAbilityById(previewState.equipped.ultimate).name)}</div>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="w-inspector">
+        <div class="w-insp-left">
+          <div class="w-insp-icon" style="border-color:${ab.color}; color:${ab.color}">${escapeHtml(ab.short.slice(0,4))}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <span style="font-family:'Orbitron',sans-serif; font-size:17px; font-weight:800; color:#F2FAFF;">${escapeHtml(ab.name.toUpperCase())}</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:${ab.color}; font-weight:700;">SYSTEM TELEMETRY // ${escapeHtml(ab.slot)}</span>
+            </div>
+            <div class="w-insp-chips">
+              ${ab.chips.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
+            </div>
+            <div style="font-size:14px; color:#D4E6F4; line-height:1.35;">${escapeHtml(ab.desc)}</div>
+          </div>
+        </div>
+        <div class="w-insp-bars">
+          ${ab.bars.map(b => `
+            <div class="w-insp-bar-row">
+              <span class="w-insp-bar-lbl">${escapeHtml(b.l)}</span>
+              <div class="w-insp-bar-track"><div class="w-insp-bar-fill" style="width:${b.p}%; background:${ab.color}"></div></div>
+              <span class="w-insp-bar-val">${escapeHtml(b.v)}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function refreshAllLiveInspectors() {
+    const ab = previewState.inspectedAbility;
+    nodesLayer.querySelectorAll('[data-live-inspector="1"]').forEach(box => {
+      const isVert = box.dataset.vertical === '1';
+      box.innerHTML = buildInspectorHtml(ab, isVert);
+    });
+    // Also update equipped deck strip text if present on Hangar
+    const strip = curList().find(e => e.uiId === 'hangar-deck-strip' || e.uiId === 'lobby-summary-text');
+    if (strip) {
+      strip.text = `DECK // LMB ${findAbilityById(previewState.equipped.basic).name.toUpperCase()}  •  RMB ${findAbilityById(previewState.equipped.secondary).name.toUpperCase()}  •  SPC ${findAbilityById(previewState.equipped.tactical).name.toUpperCase()}  •  E ${findAbilityById(previewState.equipped.ultimate).name.toUpperCase()}`;
+      const domNode = nodesLayer.querySelector(`[data-id="${strip.id}"] .node-text`);
+      if (domNode) domNode.textContent = strip.text;
+    }
+  }
+
   function renderScreenTabs() {
     const wrap = $('screenTabs');
     wrap.innerHTML = '';
@@ -749,17 +1116,11 @@
       const b = document.createElement('button');
       b.className = 'tab-btn' + (state.activeScreen === s.id ? ' active' : '');
       b.textContent = s.label;
-      b.onclick = () => {
-        state.activeScreen = s.id;
-        selectedId = null;
-        renderAll();
-        saveState('SWITCHED');
-      };
+      b.onclick = () => { state.activeScreen = s.id; selectedId = null; hideAbilityTooltip(); renderAll(); saveState('SWITCHED'); };
       wrap.appendChild(b);
     });
   }
 
-  // Render Theme Tokens
   function renderTokens() {
     const grid = $('tokenGrid');
     grid.innerHTML = '';
@@ -767,13 +1128,11 @@
       const chip = document.createElement('div');
       chip.className = 'token-chip';
       const inp = document.createElement('input');
-      inp.type = 'color';
-      inp.value = val;
+      inp.type = 'color'; inp.value = val;
       inp.oninput = () => {
         const oldVal = state.tokens[k].toLowerCase();
         const newVal = inp.value.toUpperCase();
         state.tokens[k] = newVal;
-        // Propagate token color swap globally across all screens
         Object.values(state.screens).forEach(list => {
           list.forEach(el => {
             ['bg', 'borderColor', 'railColor', 'textColor', 'barColor'].forEach(prop => {
@@ -781,25 +1140,16 @@
             });
           });
         });
-        renderCanvas();
-        renderInspector();
-        saveState('TOKEN UPDATED');
+        renderCanvas(); renderInspector(); saveState('TOKEN UPDATED');
       };
-      const lbl = document.createElement('span');
-      lbl.textContent = k.toUpperCase();
+      const lbl = document.createElement('span'); lbl.textContent = k.toUpperCase();
       chip.append(inp, lbl);
       grid.appendChild(chip);
     });
   }
 
-  // Render Component Palette
   function renderComponentPalette() {
-    const map = [
-      ['compContainers', COMPONENT_PALETTE.containers],
-      ['compControls',   COMPONENT_PALETTE.controls],
-      ['compGameplay',   COMPONENT_PALETTE.gameplay]
-    ];
-    map.forEach(([domId, items]) => {
+    [['compContainers', COMPONENT_PALETTE.containers], ['compControls', COMPONENT_PALETTE.controls], ['compGameplay', COMPONENT_PALETTE.gameplay]].forEach(([domId, items]) => {
       const box = $(domId);
       box.innerHTML = '';
       items.forEach(item => {
@@ -813,8 +1163,7 @@
           el.y = Math.round((CANVAS_H - el.h) * 0.5 / 8) * 8;
           curList().push(el);
           selectedId = el.id;
-          renderAll();
-          saveState('ADDED ' + el.name.toUpperCase());
+          renderAll(); saveState('ADDED ' + el.name.toUpperCase());
           toast('Added ' + el.name);
         };
         box.appendChild(card);
@@ -822,7 +1171,6 @@
     });
   }
 
-  // Render Layers Panel (top Z first)
   function renderLayers() {
     const list = curList();
     leftLayersPane.innerHTML = '';
@@ -830,51 +1178,25 @@
     hdr.className = 'section-hdr';
     hdr.innerHTML = `<span>${SCREENS.find(s=>s.id===state.activeScreen).label} (${list.length})</span>`;
     leftLayersPane.appendChild(hdr);
-
     if (list.length === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'color:#738096; padding:18px 8px; text-align:center; font-size:12px;';
-      empty.textContent = 'Blank screen. Switch to "+ ADD WIDGET" to start building from scratch.';
+      empty.textContent = 'Blank screen. Switch to "+ ADD WIDGET" to build from scratch.';
       leftLayersPane.appendChild(empty);
       return;
     }
-
     for (let i = list.length - 1; i >= 0; i--) {
       const el = list[i];
       const row = document.createElement('div');
       row.className = 'layer-item' + (el.id === selectedId ? ' selected' : '') + (el.hidden ? ' hidden-layer' : '');
       row.onclick = () => { selectedId = el.id; renderAll(); };
-
-      const badge = document.createElement('span');
-      badge.className = 'layer-badge';
-      badge.textContent = el.type.slice(0, 3).toUpperCase();
-
-      const name = document.createElement('span');
-      name.className = 'layer-name';
-      name.textContent = el.name;
-
-      const uid = document.createElement('span');
-      uid.className = 'layer-uid';
-      uid.textContent = el.uiId ? '#' + el.uiId : '';
-
-      const btnUp = document.createElement('button');
-      btnUp.className = 'icon-btn'; btnUp.textContent = '▲'; btnUp.title = 'Bring Forward';
-      btnUp.onclick = e => { e.stopPropagation(); moveLayer(el.id, +1); };
-
-      const btnDn = document.createElement('button');
-      btnDn.className = 'icon-btn'; btnDn.textContent = '▼'; btnDn.title = 'Send Backward';
-      btnDn.onclick = e => { e.stopPropagation(); moveLayer(el.id, -1); };
-
-      const btnEye = document.createElement('button');
-      btnEye.className = 'icon-btn' + (el.hidden ? '' : ' on');
-      btnEye.textContent = el.hidden ? '○' : '●'; btnEye.title = 'Toggle Visibility';
-      btnEye.onclick = e => { e.stopPropagation(); pushUndo(); el.hidden = !el.hidden; renderAll(); saveState('VISIBILITY'); };
-
-      const btnLock = document.createElement('button');
-      btnLock.className = 'icon-btn' + (el.locked ? ' on' : '');
-      btnLock.textContent = el.locked ? '🔒' : '🔓'; btnLock.title = 'Toggle Lock';
-      btnLock.onclick = e => { e.stopPropagation(); pushUndo(); el.locked = !el.locked; renderAll(); saveState('LOCK'); };
-
+      const badge = document.createElement('span'); badge.className = 'layer-badge'; badge.textContent = el.type.slice(0,3).toUpperCase();
+      const name = document.createElement('span'); name.className = 'layer-name'; name.textContent = el.name;
+      const uid = document.createElement('span'); uid.className = 'layer-uid'; uid.textContent = el.uiId ? '#' + el.uiId : '';
+      const btnUp = document.createElement('button'); btnUp.className = 'icon-btn'; btnUp.textContent = '▲'; btnUp.onclick = e => { e.stopPropagation(); moveLayer(el.id, +1); };
+      const btnDn = document.createElement('button'); btnDn.className = 'icon-btn'; btnDn.textContent = '▼'; btnDn.onclick = e => { e.stopPropagation(); moveLayer(el.id, -1); };
+      const btnEye = document.createElement('button'); btnEye.className = 'icon-btn' + (el.hidden?'':' on'); btnEye.textContent = el.hidden?'○':'●'; btnEye.onclick = e => { e.stopPropagation(); pushUndo(); el.hidden = !el.hidden; renderAll(); saveState('VISIBILITY'); };
+      const btnLock = document.createElement('button'); btnLock.className = 'icon-btn' + (el.locked?' on':''); btnLock.textContent = el.locked?'🔒':'🔓'; btnLock.onclick = e => { e.stopPropagation(); pushUndo(); el.locked = !el.locked; renderAll(); saveState('LOCK'); };
       row.append(badge, name, uid, btnUp, btnDn, btnEye, btnLock);
       leftLayersPane.appendChild(row);
     }
@@ -888,13 +1210,27 @@
     pushUndo();
     const [item] = list.splice(idx, 1);
     list.splice(target, 0, item);
-    renderAll();
-    saveState('REORDERED');
+    renderAll(); saveState('REORDERED');
   }
 
-  // Render Canvas Nodes
+  function wireAbilityCardDom(cardEl, ab, slotKey) {
+    cardEl.addEventListener('mouseenter', ev => showAbilityTooltip(ab, ev));
+    cardEl.addEventListener('mousemove', ev => positionTooltip(ev));
+    cardEl.addEventListener('mouseleave', () => hideAbilityTooltip());
+    cardEl.addEventListener('mousedown', ev => {
+      if (previewMode) {
+        ev.stopPropagation();
+        previewState.equipped[slotKey] = ab.id;
+        previewState.inspectedAbility = ab;
+        renderCanvas();
+        toast(`Equipped ${ab.name} [${slotKey.toUpperCase()}]`);
+      }
+    });
+  }
+
   function renderCanvas() {
     nodesLayer.innerHTML = '';
+    canvasEl.classList.toggle('preview-mode', previewMode);
     const list = curList();
     list.forEach((el, idx) => {
       if (el.hidden) return;
@@ -906,27 +1242,16 @@
       node.style.width = el.w + 'px';
       node.style.height = el.h + 'px';
       node.style.zIndex = String(idx + 1);
-      if (el.rotation || el.skew) {
-        node.style.transform = `rotate(${el.rotation || 0}deg) skewX(${el.skew || 0}deg)`;
-      }
+      if (el.rotation || el.skew) node.style.transform = `rotate(${el.rotation||0}deg) skewX(${el.skew||0}deg)`;
 
       const vis = document.createElement('div');
       vis.className = 'node-visual';
       vis.style.background = hexToRgba(el.bg, el.bgOpacity);
-      if (el.borderWidth > 0 && el.borderColor && el.borderColor !== 'transparent') {
-        vis.style.border = `${el.borderWidth}px solid ${el.borderColor}`;
-      }
-      if (el.railWidth > 0 && el.railColor && el.railColor !== 'transparent') {
-        vis.style.borderLeft = `${el.railWidth}px solid ${el.railColor}`;
-      }
-      if (el.chamfer > 0) {
-        vis.style.clipPath = chamferClip(el.chamfer);
-      } else if (el.radius > 0) {
-        vis.style.borderRadius = el.radius + 'px';
-      }
-      if (el.glow > 0) {
-        node.style.filter = `drop-shadow(0 0 ${el.glow}px ${el.borderColor || el.railColor || '#5EF6FF'})`;
-      }
+      if (el.borderWidth > 0 && el.borderColor && el.borderColor !== 'transparent') vis.style.border = `${el.borderWidth}px solid ${el.borderColor}`;
+      if (el.railWidth > 0 && el.railColor && el.railColor !== 'transparent') vis.style.borderLeft = `${el.railWidth}px solid ${el.railColor}`;
+      if (el.chamfer > 0) vis.style.clipPath = chamferClip(el.chamfer);
+      else if (el.radius > 0) vis.style.borderRadius = el.radius + 'px';
+      if (el.glow > 0) node.style.filter = `drop-shadow(0 0 ${el.glow}px ${el.borderColor || el.railColor || '#5EF6FF'})`;
 
       vis.style.fontFamily = `'${el.font}', sans-serif`;
       vis.style.fontSize = el.fontSize + 'px';
@@ -936,35 +1261,169 @@
       vis.style.textAlign = el.textAlign;
       if (el.uppercase) vis.style.textTransform = 'uppercase';
 
-      // Widget-specific rendering
-      if (el.type === 'bar') {
-        const bar = document.createElement('div');
-        bar.className = 'w-slanted-bar';
+      if (el.type === 'matrix') {
+        const wrap = document.createElement('div');
+        wrap.className = 'w-matrix';
+        const groups = [
+          { key: 'secondary', pill: 'RMB', title: 'SECONDARY FIRE (6 OPTIONS)', color: state.tokens.cyan },
+          { key: 'tactical',  pill: 'SPC', title: 'TACTICAL THRUST (6 OPTIONS)', color: state.tokens.yellow },
+          { key: 'ultimate',  pill: 'E',   title: 'ULTIMATE SYSTEM (6 OPTIONS)', color: state.tokens.crimson }
+        ];
+        groups.forEach(g => {
+          const gEl = document.createElement('div');
+          gEl.className = 'w-matrix-group';
+          gEl.innerHTML = `<div class="w-matrix-hdr" style="color:${g.color}"><span class="w-matrix-pill" style="background:${g.color}">${g.pill}</span><span>/// ${g.title}</span></div>`;
+          const grid = document.createElement('div');
+          grid.className = 'w-matrix-grid';
+          ABILITIES[g.key].forEach(ab => {
+            const isEq = previewState.equipped[g.key] === ab.id;
+            const c = document.createElement('div');
+            c.className = 'w-ab-card' + (isEq ? ' equipped' : '');
+            c.style.borderLeftColor = isEq ? g.color : '#3A2830';
+            if (isEq) c.style.borderColor = g.color;
+            c.innerHTML = `
+              <div class="w-ab-top">
+                <span class="w-ab-badge" style="${isEq ? `background:${g.color}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'EQUIPPED' : g.pill}</span>
+                <span class="w-ab-stat">${escapeHtml(ab.chips[0])}</span>
+              </div>
+              <div class="w-ab-name">${escapeHtml(ab.name)}</div>
+              <div class="w-ab-mini">${escapeHtml(ab.chips.slice(1,3).join(' • '))}</div>`;
+            wireAbilityCardDom(c, ab, g.key);
+            grid.appendChild(c);
+          });
+          gEl.appendChild(grid);
+          wrap.appendChild(gEl);
+        });
+        vis.appendChild(wrap);
+      } else if (el.type === 'inspector') {
+        const box = document.createElement('div');
+        box.style.cssText = 'width:100%; height:100%;';
+        box.dataset.liveInspector = '1';
+        box.dataset.vertical = el.h > el.w * 0.7 ? '1' : '0';
+        box.innerHTML = buildInspectorHtml(previewState.inspectedAbility, el.h > el.w * 0.7);
+        vis.appendChild(box);
+      } else if (el.type === 'pausegrid') {
+        const wrap = document.createElement('div');
+        wrap.className = 'w-pause-grid';
+        const slotsBar = document.createElement('div');
+        slotsBar.className = 'w-pause-slots';
+        const slotMeta = [
+          { k: 'basic',     pill: 'LMB', t: 'BASIC',     c: '#F2FAFF' },
+          { k: 'secondary', pill: 'RMB', t: 'SECONDARY', c: state.tokens.cyan },
+          { k: 'tactical',  pill: 'SPC', t: 'TACTICAL',  c: state.tokens.yellow },
+          { k: 'ultimate',  pill: 'E',   t: 'ULTIMATE',  c: state.tokens.crimson }
+        ];
+        slotMeta.forEach(sm => {
+          const btn = document.createElement('div');
+          btn.className = 'w-pause-slot-btn' + (previewState.pauseSlot === sm.k ? ' active' : '');
+          btn.style.borderLeftColor = sm.c;
+          btn.innerHTML = `
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${sm.c}; font-weight:700;">${sm.pill} • ${sm.t}</div>
+            <div style="font-size:13px; font-weight:700; color:#F2FAFF; margin-top:3px;">${escapeHtml(findAbilityById(previewState.equipped[sm.k]).name)}</div>`;
+          btn.addEventListener('mousedown', ev => {
+            if (previewMode) { ev.stopPropagation(); previewState.pauseSlot = sm.k; renderCanvas(); }
+          });
+          slotsBar.appendChild(btn);
+        });
+        wrap.appendChild(slotsBar);
+
+        const activeSm = slotMeta.find(s => s.k === previewState.pauseSlot) || slotMeta[1];
+        const hdr = document.createElement('div');
+        hdr.style.cssText = `font-family:'JetBrains Mono',monospace; font-size:11px; color:${activeSm.c}; letter-spacing:1px;`;
+        hdr.textContent = `${activeSm.t} OPTIONS [${activeSm.pill}] — HOVER ANY OPTION FOR FULL TOOLTIP & STATS`;
+        wrap.appendChild(hdr);
+
+        const cards = document.createElement('div');
+        cards.className = 'w-pause-cards';
+        ABILITIES[previewState.pauseSlot].forEach(ab => {
+          const isEq = previewState.equipped[previewState.pauseSlot] === ab.id;
+          const c = document.createElement('div');
+          c.className = 'w-ab-card' + (isEq ? ' equipped' : '');
+          c.style.borderLeftColor = isEq ? activeSm.c : '#3A2830';
+          if (isEq) c.style.borderColor = activeSm.c;
+          c.innerHTML = `
+            <div class="w-ab-top">
+              <span class="w-ab-badge" style="${isEq ? `background:${activeSm.c}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'QUEUED / NOW' : activeSm.pill}</span>
+              <span class="w-ab-stat">${escapeHtml(ab.chips[0])}</span>
+            </div>
+            <div class="w-ab-name" style="font-size:14px">${escapeHtml(ab.name)}</div>
+            <div style="font-size:11.5px; color:#B4C8D8; margin-top:4px; line-height:1.3;">${escapeHtml(ab.desc.slice(0, 74))}…</div>
+            <div class="w-ab-mini" style="color:${activeSm.c}">${escapeHtml(ab.chips.join(' • '))}</div>`;
+          wireAbilityCardDom(c, ab, previewState.pauseSlot);
+          cards.appendChild(c);
+        });
+        wrap.appendChild(cards);
+        vis.appendChild(wrap);
+      } else if (el.type === 'lobbyrows') {
+        const rows = [
+          { name: 'VICTORIA BAY DOGFIGHT', host: 'TREG_GG', sector: 'NEON NIGHT', players: '4 / 16', priv: false, state: 'IN MATCH (JOINABLE)' },
+          { name: 'COASTAL ACE SCRIM', host: 'VIPER-09', sector: 'COASTAL NOON', players: '2 / 8', priv: false, state: 'PRE-MATCH HANGAR' },
+          { name: 'NIGHTWING SQUAD', host: 'KAI_77', sector: 'GOLDEN HOUR', players: '6 / 12', priv: true, state: 'LOCKED (PASSWORD)' },
+          { name: 'CYBERJET 1V1 ARENA', host: 'RONIN_X', sector: 'NEON NIGHT', players: '1 / 4', priv: false, state: 'PRE-MATCH HANGAR' }
+        ];
+        const wrap = document.createElement('div');
+        wrap.className = 'w-list-rows';
+        rows.forEach(r => {
+          const row = document.createElement('div');
+          row.className = 'w-lobby-row' + (r.priv ? ' private' : '');
+          row.innerHTML = `
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-family:'Orbitron',sans-serif; font-size:15px; font-weight:700; color:#F2FAFF;">${r.priv ? '🔒 ' : ''}${r.name}</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; padding:2px 6px; background:${r.priv?'rgba(252,238,9,0.16)':'rgba(94,246,255,0.14)'}; color:${r.priv?'#FCEE09':'#5EF6FF'}">${r.priv ? 'PRIVATE' : 'PUBLIC'}</span>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#9AB0BE; margin-top:4px;">HOST: ${r.host}  •  SECTOR: ${r.sector}  •  ${r.state}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#2EE59D; font-weight:700;">${r.players} PILOTS</span>
+              <button class="w-row-btn">${r.priv ? 'UNLOCK' : 'JOIN LOBBY'}</button>
+            </div>`;
+          wrap.appendChild(row);
+        });
+        vis.appendChild(wrap);
+      } else if (el.type === 'friendrows') {
+        const friends = [
+          { name: 'VIPER-09', status: 'IN AIRCROFT • HANGAR', col: '#2EE59D' },
+          { name: 'KAI_77', status: 'ONLINE (STEAM)', col: '#5EF6FF' },
+          { name: 'RONIN_X', status: 'ONLINE (STEAM)', col: '#5EF6FF' },
+          { name: 'NOVA_PILOT', status: 'AWAY', col: '#9AB0BE' }
+        ];
+        const wrap = document.createElement('div');
+        wrap.className = 'w-list-rows';
+        friends.forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'w-lobby-row';
+          row.style.borderLeftColor = f.col;
+          row.innerHTML = `
+            <div>
+              <div style="font-family:'Orbitron',sans-serif; font-size:14px; font-weight:700; color:#F2FAFF;">${f.name}</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:${f.col}; margin-top:3px;">● ${f.status}</div>
+            </div>
+            <button class="w-row-btn cyan">SEND INVITE</button>`;
+          wrap.appendChild(row);
+        });
+        vis.appendChild(wrap);
+      } else if (el.type === 'bar') {
+        const bar = document.createElement('div'); bar.className = 'w-slanted-bar';
         const segs = Math.max(2, Math.min(32, el.segments || 16));
         const lit = Math.round((Math.max(0, Math.min(100, el.fillPercent || 0)) / 100) * segs);
         for (let s = 0; s < segs; s++) {
-          const seg = document.createElement('div');
-          seg.className = 'w-slanted-seg';
+          const seg = document.createElement('div'); seg.className = 'w-slanted-seg';
           seg.style.background = s < lit ? (el.barColor || state.tokens.crimson) : 'rgba(42,20,30,0.85)';
           bar.appendChild(seg);
         }
         vis.appendChild(bar);
       } else if (el.type === 'slider') {
         const pct = Math.max(0, Math.min(100, el.fillPercent || 75));
-        const wrap = document.createElement('div');
-        wrap.className = 'w-slider-wrap';
+        const wrap = document.createElement('div'); wrap.className = 'w-slider-wrap';
         wrap.innerHTML = `
-          <span style="min-width:150px; font-family:'JetBrains Mono',monospace; font-size:13px; color:${el.textColor}">${escapeHtml(el.text || 'VOLUME')}</span>
-          <div class="w-slider-track">
-            <div class="w-slider-fill" style="width:${pct}%; background:${el.borderColor || state.tokens.cyan}"></div>
-            <div class="w-slider-thumb" style="left:calc(${pct}% - 6px)"></div>
-          </div>
+          <span style="min-width:190px; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:${el.textColor}">${escapeHtml(el.text || 'VOLUME')}</span>
+          <div class="w-slider-track"><div class="w-slider-fill" style="width:${pct}%; background:${el.borderColor || state.tokens.cyan}"></div><div class="w-slider-thumb" style="left:calc(${pct}% - 6px)"></div></div>
           <span style="min-width:44px; text-align:right; font-family:'JetBrains Mono',monospace; color:${state.tokens.yellow}">${pct}%</span>`;
         vis.appendChild(wrap);
       } else if (el.type === 'slot') {
         const pct = Math.max(0, Math.min(100, el.fillPercent || 100));
-        const wrap = document.createElement('div');
-        wrap.className = 'w-slot-card';
+        const wrap = document.createElement('div'); wrap.className = 'w-slot-card';
         wrap.innerHTML = `
           <div class="w-slot-top">
             <span class="w-keycap" style="background:${el.barColor || state.tokens.yellow}">${escapeHtml(el.keycap || 'RMB')}</span>
@@ -974,15 +1433,17 @@
           <div style="height:6px; background:rgba(255,255,255,0.12); width:100%"><div style="height:100%; width:${pct}%; background:${el.barColor || state.tokens.cyan}"></div></div>`;
         vis.appendChild(wrap);
       } else if (el.type === 'jetcard') {
-        const wrap = document.createElement('div');
-        wrap.className = 'w-jet-card';
+        const spr = el.sprite || 'jet_cyberjet.png';
+        const wrap = document.createElement('div'); wrap.className = 'w-jet-card';
         wrap.innerHTML = `
           <div style="flex:1; min-width:0">
-            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${state.tokens.yellow}; letter-spacing:1px">CHASSIS</div>
-            <div style="font-family:'Orbitron',sans-serif; font-size:17px; font-weight:800; color:${el.textColor}; margin-top:4px">${escapeHtml(el.text || 'CYBERJET')}</div>
-            <div style="font-size:12px; color:#9AB0BE; margin-top:4px">${escapeHtml(el.subtext || 'BALANCED FLIGHT PROFILE')}</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${state.tokens.yellow}; letter-spacing:1px">AIRFRAME CHASSIS</div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:16px; font-weight:800; color:${el.textColor}; margin-top:4px">${escapeHtml(el.text || 'CYBERJET')}</div>
+            <div style="font-size:11.5px; color:#9AB0BE; margin-top:4px">${escapeHtml(el.subtext || 'BALANCED FLIGHT PROFILE')}</div>
           </div>
-          <div class="w-jet-sil">JET PNG</div>`;
+          <div class="w-jet-img-wrap">
+            <img src="sprites/${escapeHtml(spr)}" onerror="this.onerror=null; this.src='../Assets/UI/Sprites/Jets/${escapeHtml(spr)}';" alt="${escapeHtml(el.text)}" />
+          </div>`;
         vis.appendChild(wrap);
       } else if (el.type === 'input') {
         vis.style.padding = '6px 12px';
@@ -992,33 +1453,22 @@
       } else if (el.type === 'diamond') {
         vis.innerHTML = `<div class="w-diamond"><div class="w-diamond-shape" style="color:${el.textColor}"></div></div>`;
       } else if (el.text) {
-        vis.style.padding = el.type === 'text' ? '2px 4px' : '8px 14px';
-        const txt = document.createElement('div');
-        txt.className = 'node-text';
-        txt.textContent = el.text;
+        vis.style.padding = el.type === 'text' ? '2px 4px' : '10px 14px';
+        const txt = document.createElement('div'); txt.className = 'node-text'; txt.textContent = el.text;
         vis.appendChild(txt);
       }
 
       node.appendChild(vis);
-
       node.addEventListener('mousedown', e => onNodeMouseDown(e, el));
       node.addEventListener('dblclick', e => onNodeDblClick(e, el, vis));
-
       nodesLayer.appendChild(node);
     });
-
     renderSelection();
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  }
-
-  // Render Selection Box + Handles + Smart Guides
   function renderSelection() {
     selOverlay.innerHTML = '';
-
-    // Smart alignment guides
+    if (previewMode) return;
     activeGuides.forEach(g => {
       const line = document.createElement('div');
       line.className = 'guide-line ' + g.axis;
@@ -1026,75 +1476,45 @@
       else line.style.top = g.pos + 'px';
       selOverlay.appendChild(line);
     });
-
     const el = getSelected();
     if (!el || el.hidden) return;
-
     const box = document.createElement('div');
     box.className = 'sel-box' + (el.locked ? ' locked' : '');
-    box.style.left = el.x + 'px';
-    box.style.top = el.y + 'px';
-    box.style.width = el.w + 'px';
-    box.style.height = el.h + 'px';
-
+    box.style.left = el.x + 'px'; box.style.top = el.y + 'px';
+    box.style.width = el.w + 'px'; box.style.height = el.h + 'px';
     if (!el.locked) {
       ['nw','n','ne','e','se','s','sw','w'].forEach(dir => {
-        const h = document.createElement('div');
-        h.className = 'handle ' + dir;
+        const h = document.createElement('div'); h.className = 'handle ' + dir;
         h.addEventListener('mousedown', e => startResize(e, el, dir));
         box.appendChild(h);
       });
     }
-
-    const dim = document.createElement('div');
-    dim.className = 'sel-dim-pill';
+    const dim = document.createElement('div'); dim.className = 'sel-dim-pill';
     dim.textContent = `${Math.round(el.x)}, ${Math.round(el.y)}  •  ${Math.round(el.w)} × ${Math.round(el.h)}` + (el.uiId ? `  #${el.uiId}` : '');
     box.appendChild(dim);
     selOverlay.appendChild(box);
   }
 
-  // Drag / Move with Smart Snapping
   function onNodeMouseDown(e, el) {
-    if (spaceHeld || e.button !== 0) return;
+    if (previewMode || spaceHeld || e.button !== 0) return;
     e.stopPropagation();
     selectedId = el.id;
-    renderLayers();
-    renderInspector();
-    renderSelection();
-
+    renderLayers(); renderInspector(); renderSelection();
     if (el.locked) return;
-
-    const startX = e.clientX, startY = e.clientY;
-    const origX = el.x, origY = el.y;
+    const startX = e.clientX, startY = e.clientY, origX = el.x, origY = el.y;
     let moved = false;
     const siblings = curList().filter(s => s.id !== el.id && !s.hidden);
-
     function onMove(ev) {
-      const dx = (ev.clientX - startX) / zoom;
-      const dy = (ev.clientY - startY) / zoom;
-      if (!moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
-        pushUndo();
-        moved = true;
-      }
+      const dx = (ev.clientX - startX) / zoom, dy = (ev.clientY - startY) / zoom;
+      if (!moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) { pushUndo(); moved = true; }
       if (!moved) return;
-
-      let nx = origX + dx;
-      let ny = origY + dy;
-      if (snapGrid && !ev.altKey) {
-        nx = Math.round(nx / 8) * 8;
-        ny = Math.round(ny / 8) * 8;
-      }
-
+      let nx = origX + dx, ny = origY + dy;
+      if (snapGrid && !ev.altKey) { nx = Math.round(nx / 8) * 8; ny = Math.round(ny / 8) * 8; }
       activeGuides = [];
       if (showGuides && !ev.altKey) {
         const snapThresh = 8;
-        const vTargets = [0, CANVAS_W * 0.5, CANVAS_W];
-        const hTargets = [0, CANVAS_H * 0.5, CANVAS_H];
-        siblings.forEach(s => {
-          vTargets.push(s.x, s.x + s.w * 0.5, s.x + s.w);
-          hTargets.push(s.y, s.y + s.h * 0.5, s.y + s.h);
-        });
-
+        const vTargets = [0, CANVAS_W * 0.5, CANVAS_W], hTargets = [0, CANVAS_H * 0.5, CANVAS_H];
+        siblings.forEach(s => { vTargets.push(s.x, s.x + s.w * 0.5, s.x + s.w); hTargets.push(s.y, s.y + s.h * 0.5, s.y + s.h); });
         for (const t of vTargets) {
           if (Math.abs(nx - t) < snapThresh) { nx = t; activeGuides.push({ axis: 'v', pos: t }); break; }
           if (Math.abs(nx + el.w * 0.5 - t) < snapThresh) { nx = t - el.w * 0.5; activeGuides.push({ axis: 'v', pos: t }); break; }
@@ -1106,92 +1526,49 @@
           if (Math.abs(ny + el.h - t) < snapThresh) { ny = t - el.h; activeGuides.push({ axis: 'h', pos: t }); break; }
         }
       }
-
-      el.x = Math.round(nx);
-      el.y = Math.round(ny);
+      el.x = Math.round(nx); el.y = Math.round(ny);
       const domNode = nodesLayer.querySelector(`[data-id="${el.id}"]`);
-      if (domNode) {
-        domNode.style.left = el.x + 'px';
-        domNode.style.top = el.y + 'px';
-      }
-      renderSelection();
-      syncInspectorXYWH(el);
+      if (domNode) { domNode.style.left = el.x + 'px'; domNode.style.top = el.y + 'px'; }
+      renderSelection(); syncInspectorXYWH(el);
     }
-
     function onUp() {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
-      activeGuides = [];
-      renderSelection();
+      activeGuides = []; renderSelection();
       if (moved) saveState('MOVED');
     }
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   }
 
-  // 8-Handle Resize
   function startResize(e, el, dir) {
-    e.stopPropagation();
-    pushUndo();
-    const startX = e.clientX, startY = e.clientY;
-    const ox = el.x, oy = el.y, ow = el.w, oh = el.h;
-
+    e.stopPropagation(); pushUndo();
+    const startX = e.clientX, startY = e.clientY, ox = el.x, oy = el.y, ow = el.w, oh = el.h;
     function onMove(ev) {
-      const dx = (ev.clientX - startX) / zoom;
-      const dy = (ev.clientY - startY) / zoom;
+      const dx = (ev.clientX - startX) / zoom, dy = (ev.clientY - startY) / zoom;
       let nx = ox, ny = oy, nw = ow, nh = oh;
-
       if (dir.includes('e')) nw = Math.max(16, ow + dx);
       if (dir.includes('s')) nh = Math.max(4, oh + dy);
       if (dir.includes('w')) { nw = Math.max(16, ow - dx); nx = ox + (ow - nw); }
       if (dir.includes('n')) { nh = Math.max(4, oh - dy); ny = oy + (oh - nh); }
-
-      if (snapGrid && !ev.altKey) {
-        nx = Math.round(nx / 8) * 8;
-        ny = Math.round(ny / 8) * 8;
-        nw = Math.max(16, Math.round(nw / 8) * 8);
-        nh = Math.max(4, Math.round(nh / 8) * 8);
-      }
-
-      el.x = Math.round(nx); el.y = Math.round(ny);
-      el.w = Math.round(nw); el.h = Math.round(nh);
-
+      if (snapGrid && !ev.altKey) { nx = Math.round(nx/8)*8; ny = Math.round(ny/8)*8; nw = Math.max(16, Math.round(nw/8)*8); nh = Math.max(4, Math.round(nh/8)*8); }
+      el.x = Math.round(nx); el.y = Math.round(ny); el.w = Math.round(nw); el.h = Math.round(nh);
       const domNode = nodesLayer.querySelector(`[data-id="${el.id}"]`);
-      if (domNode) {
-        domNode.style.left = el.x + 'px'; domNode.style.top = el.y + 'px';
-        domNode.style.width = el.w + 'px'; domNode.style.height = el.h + 'px';
-      }
-      renderSelection();
-      syncInspectorXYWH(el);
+      if (domNode) { domNode.style.left = el.x+'px'; domNode.style.top = el.y+'px'; domNode.style.width = el.w+'px'; domNode.style.height = el.h+'px'; }
+      renderSelection(); syncInspectorXYWH(el);
     }
-
-    function onUp() {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-      saveState('RESIZED');
-    }
+    function onUp() { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); saveState('RESIZED'); }
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   }
 
-  // Inline Text Editing on Double-Click
   function onNodeDblClick(e, el, vis) {
-    if (el.locked || el.type === 'bar' || el.type === 'diamond') return;
+    if (previewMode || el.locked || ['bar','diamond','matrix','inspector','pausegrid','lobbyrows','friendrows'].includes(el.type)) return;
     e.stopPropagation();
     const ta = document.createElement('textarea');
-    ta.className = 'node-inline-edit';
-    ta.value = el.text || '';
-    vis.innerHTML = '';
-    vis.appendChild(ta);
-    ta.focus();
-    ta.select();
-    function commit() {
-      pushUndo();
-      el.text = ta.value;
-      renderCanvas();
-      renderInspector();
-      saveState('EDITED TEXT');
-    }
+    ta.className = 'node-inline-edit'; ta.value = el.text || '';
+    vis.innerHTML = ''; vis.appendChild(ta); ta.focus(); ta.select();
+    function commit() { pushUndo(); el.text = ta.value; renderCanvas(); renderInspector(); saveState('EDITED TEXT'); }
     ta.addEventListener('blur', commit);
     ta.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') { ta.removeEventListener('blur', commit); renderCanvas(); }
@@ -1200,22 +1577,23 @@
   }
 
   function syncInspectorXYWH(el) {
-    const ix = $('inp_x'), iy = $('inp_y'), iw = $('inp_w'), ih = $('inp_h');
-    if (ix) ix.value = el.x;
-    if (iy) iy.value = el.y;
-    if (iw) iw.value = el.w;
-    if (ih) ih.value = el.h;
+    ['x','y','w','h'].forEach(p => { const n = $('inp_' + p); if (n) n.value = el[p]; });
   }
 
-  // Right Inspector Panel
   function renderInspector() {
     const el = getSelected();
     if (!el) {
+      const ab = previewState.inspectedAbility;
       inspectorPane.innerHTML = `
-        <div style="color:#7c8aa3; padding:26px 10px; text-align:center; line-height:1.6;">
-          <div style="font-family:'Orbitron',sans-serif; color:#5ef6ff; margin-bottom:8px;">NO LAYER SELECTED</div>
-          Click any element on the canvas or Layers list to edit its position, size, chamfer cut, rail accent, font, colors, or Unity <code style="color:#fcee09">uiId</code> binding.<br/><br/>
-          Use <b>+ ADD WIDGET</b> on the left to add new elements, or click <b>BLANK</b> in the top bar to redesign this screen from scratch.
+        <div class="section-hdr"><span>LAST HOVERED ABILITY TOOLTIP</span></div>
+        <div style="background:#181b26; border:1px solid #2c3347; border-left:3px solid ${ab.color}; padding:10px; border-radius:3px; margin-bottom:14px;">
+          <div style="font-family:'Orbitron',sans-serif; font-size:13px; color:#F2FAFF; font-weight:700;">${escapeHtml(ab.name)}</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${ab.color}; margin:3px 0 6px;">${escapeHtml(ab.chips.join(' • '))}</div>
+          <div style="font-size:12px; color:#C6D8E4; line-height:1.4;">${escapeHtml(ab.desc)}</div>
+        </div>
+        <div style="color:#7c8aa3; padding:8px 6px; line-height:1.6; font-size:12px;">
+          Click any layer on the canvas or <b>LAYERS</b> panel to edit its transform, chamfer cut, colors, typography, or Unity <code style="color:#fcee09">uiId</code>.<br/><br/>
+          Click <b>MODE: EDIT → PREVIEW</b> in the top bar to test-click ability cards &amp; Pause slot tabs interactively!
         </div>`;
       return;
     }
@@ -1230,22 +1608,21 @@
     inspectorPane.innerHTML = `
       <div class="section-hdr"><span>QUICK ALIGN &amp; ACTIONS</span></div>
       <div class="align-grid">
-        <button id="actCenterH" title="Center Horizontally">⬌ H</button>
-        <button id="actCenterV" title="Center Vertically">⬍ V</button>
-        <button id="actDup" title="Duplicate (Ctrl+D)">DUP</button>
-        <button id="actFront" title="Bring to Front">TOP</button>
-        <button id="actDel" style="color:#ff6b84" title="Delete">DEL</button>
+        <button id="actCenterH">⬌ H</button>
+        <button id="actCenterV">⬍ V</button>
+        <button id="actDup">DUP</button>
+        <button id="actFront">TOP</button>
+        <button id="actDel" style="color:#ff6b84">DEL</button>
       </div>
-
       <div class="section-hdr"><span>IDENTITY &amp; UNITY BINDING</span></div>
       <div class="prop-row">
         <div class="field"><label>Layer Name</label><input type="text" id="inp_name" value="${escapeHtml(el.name)}"/></div>
-        <div class="field"><label>Unity uiId</label><input type="text" id="inp_uiId" value="${escapeHtml(el.uiId||'')}" placeholder="e.g. mm-host-btn"/></div>
+        <div class="field"><label>Unity uiId</label><input type="text" id="inp_uiId" value="${escapeHtml(el.uiId||'')}"/></div>
       </div>
       <div class="prop-row">
         <div class="field"><label>Widget Type</label>
           <select id="inp_type">
-            ${['panel','button','text','chip','bar','slot','jetcard','slider','input','diamond'].map(t => `<option value="${t}" ${el.type===t?'selected':''}>${t.toUpperCase()}</option>`).join('')}
+            ${['panel','button','text','chip','bar','slot','jetcard','slider','input','diamond','matrix','inspector','pausegrid','lobbyrows','friendrows'].map(t => `<option value="${t}" ${el.type===t?'selected':''}>${t.toUpperCase()}</option>`).join('')}
           </select>
         </div>
         <div class="field"><label>Screen Anchor</label>
@@ -1254,7 +1631,6 @@
           </select>
         </div>
       </div>
-
       <div class="section-hdr"><span>TRANSFORM (1920×1080)</span></div>
       <div class="prop-row cols-4">
         <div class="field"><label>X</label><input type="number" id="inp_x" value="${el.x}"/></div>
@@ -1267,14 +1643,10 @@
         <div class="field"><label>Skew deg</label><input type="number" min="-25" max="25" id="inp_skew" value="${el.skew||0}"/></div>
         <div class="field"><label>Rotate deg</label><input type="number" min="-180" max="180" id="inp_rotation" value="${el.rotation||0}"/></div>
       </div>
-
       <div class="section-hdr"><span>SURFACE, RAIL &amp; BORDER</span></div>
       <div class="prop-row">
         <div class="field"><label>Fill Color</label>
-          <div class="color-wrap">
-            <input type="color" id="col_bg" value="${el.bg==='transparent'?'#09060A':el.bg}"/>
-            <input type="text" id="inp_bg" value="${el.bg}"/>
-          </div>
+          <div class="color-wrap"><input type="color" id="col_bg" value="${el.bg==='transparent'?'#09060A':el.bg}"/><input type="text" id="inp_bg" value="${el.bg}"/></div>
           ${tokenSwatches('bg')}
         </div>
         <div class="field"><label>Opacity (0-1)</label><input type="number" step="0.05" min="0" max="1" id="inp_bgOpacity" value="${el.bgOpacity}"/>
@@ -1283,10 +1655,7 @@
       </div>
       <div class="prop-row">
         <div class="field"><label>Border Color</label>
-          <div class="color-wrap">
-            <input type="color" id="col_borderColor" value="${el.borderColor==='transparent'?'#5EF6FF':el.borderColor}"/>
-            <input type="text" id="inp_borderColor" value="${el.borderColor}"/>
-          </div>
+          <div class="color-wrap"><input type="color" id="col_borderColor" value="${el.borderColor==='transparent'?'#5EF6FF':el.borderColor}"/><input type="text" id="inp_borderColor" value="${el.borderColor}"/></div>
           ${tokenSwatches('borderColor')}
         </div>
         <div class="field"><label>Border W</label><input type="number" min="0" max="10" id="inp_borderWidth" value="${el.borderWidth}"/>
@@ -1295,260 +1664,150 @@
       </div>
       <div class="prop-row">
         <div class="field"><label>Left Rail Color</label>
-          <div class="color-wrap">
-            <input type="color" id="col_railColor" value="${el.railColor==='transparent'?'#FCEE09':el.railColor}"/>
-            <input type="text" id="inp_railColor" value="${el.railColor}"/>
-          </div>
+          <div class="color-wrap"><input type="color" id="col_railColor" value="${el.railColor==='transparent'?'#FCEE09':el.railColor}"/><input type="text" id="inp_railColor" value="${el.railColor}"/></div>
           ${tokenSwatches('railColor')}
         </div>
         <div class="field"><label>Left Rail W</label><input type="number" min="0" max="18" id="inp_railWidth" value="${el.railWidth}"/></div>
       </div>
-
       <div class="section-hdr"><span>TYPOGRAPHY &amp; CONTENT</span></div>
-      <div class="prop-row single">
-        <div class="field"><label>Text</label><textarea id="inp_text">${escapeHtml(el.text||'')}</textarea></div>
-      </div>
+      <div class="prop-row single"><div class="field"><label>Exact Text Copy</label><textarea id="inp_text">${escapeHtml(el.text||'')}</textarea></div></div>
       <div class="prop-row">
         <div class="field"><label>Subtext / Status</label><input type="text" id="inp_subtext" value="${escapeHtml(el.subtext||'')}"/></div>
-        <div class="field"><label>Keycap Badge</label><input type="text" id="inp_keycap" value="${escapeHtml(el.keycap||'')}"/></div>
+        <div class="field"><label>Keycap / Sprite</label><input type="text" id="inp_keycap" value="${escapeHtml(el.type==='jetcard'?(el.sprite||''):(el.keycap||''))}"/></div>
       </div>
       <div class="prop-row">
-        <div class="field"><label>Font Family</label>
-          <select id="inp_font">
-            ${['Orbitron','Chakra Petch','JetBrains Mono'].map(f => `<option value="${f}" ${el.font===f?'selected':''}>${f}</option>`).join('')}
-          </select>
+        <div class="field"><label>Font</label>
+          <select id="inp_font">${['Orbitron','Chakra Petch','JetBrains Mono'].map(f => `<option value="${f}" ${el.font===f?'selected':''}>${f}</option>`).join('')}</select>
         </div>
-        <div class="field"><label>Text Align</label>
-          <select id="inp_textAlign">
-            ${['left','center','right'].map(a => `<option value="${a}" ${el.textAlign===a?'selected':''}>${a.toUpperCase()}</option>`).join('')}
-          </select>
+        <div class="field"><label>Align</label>
+          <select id="inp_textAlign">${['left','center','right'].map(a => `<option value="${a}" ${el.textAlign===a?'selected':''}>${a.toUpperCase()}</option>`).join('')}</select>
         </div>
       </div>
       <div class="prop-row cols-3">
         <div class="field"><label>Size px</label><input type="number" min="8" max="120" id="inp_fontSize" value="${el.fontSize}"/></div>
         <div class="field"><label>Spacing</label><input type="number" step="0.2" min="-2" max="14" id="inp_letterSpacing" value="${el.letterSpacing||0}"/></div>
         <div class="field"><label>Weight</label>
-          <select id="inp_fontWeight">
-            ${['400','600','700','900'].map(w => `<option value="${w}" ${String(el.fontWeight)===w?'selected':''}>${w}</option>`).join('')}
-          </select>
+          <select id="inp_fontWeight">${['400','600','700','900'].map(w => `<option value="${w}" ${String(el.fontWeight)===w?'selected':''}>${w}</option>`).join('')}</select>
         </div>
       </div>
       <div class="prop-row single">
-        <div class="field"><label>Text / Accent Color</label>
-          <div class="color-wrap">
-            <input type="color" id="col_textColor" value="${el.textColor||'#F2FAFF'}"/>
-            <input type="text" id="inp_textColor" value="${el.textColor||'#F2FAFF'}"/>
-          </div>
+        <div class="field"><label>Text Color</label>
+          <div class="color-wrap"><input type="color" id="col_textColor" value="${el.textColor||'#F2FAFF'}"/><input type="text" id="inp_textColor" value="${el.textColor||'#F2FAFF'}"/></div>
           ${tokenSwatches('textColor')}
         </div>
       </div>
-
-      ${(el.type === 'bar' || el.type === 'slider' || el.type === 'slot') ? `
+      ${(el.type==='bar'||el.type==='slider'||el.type==='slot') ? `
         <div class="section-hdr"><span>BAR / SLIDER / SLOT VALUES</span></div>
         <div class="prop-row cols-3">
           <div class="field"><label>Fill %</label><input type="number" min="0" max="100" id="inp_fillPercent" value="${el.fillPercent||75}"/></div>
           <div class="field"><label>Segments</label><input type="number" min="2" max="32" id="inp_segments" value="${el.segments||16}"/></div>
           <div class="field"><label>Bar Color</label><input type="color" id="col_barColor" value="${el.barColor||'#FF3B5C'}" style="height:28px; width:100%"/></div>
         </div>` : ''}
-
       <div class="section-hdr"><span>PORT NOTE FOR UNITY AGENT</span></div>
-      <div class="prop-row single">
-        <div class="field"><textarea id="inp_devNote" placeholder="e.g. Slide-in animation 180ms, only show for Host...">${escapeHtml(el.devNote||'')}</textarea></div>
-      </div>
-    `;
+      <div class="prop-row single"><div class="field"><textarea id="inp_devNote" placeholder="e.g. Slide-in animation 180ms, only show for Host...">${escapeHtml(el.devNote||'')}</textarea></div></div>`;
 
-    // Wire quick actions
     $('actCenterH').onclick = () => { pushUndo(); el.x = Math.round((CANVAS_W - el.w) * 0.5); renderAll(); saveState('CENTERED'); };
     $('actCenterV').onclick = () => { pushUndo(); el.y = Math.round((CANVAS_H - el.h) * 0.5); renderAll(); saveState('CENTERED'); };
     $('actDup').onclick = () => duplicateSelected();
-    $('actFront').onclick = () => {
-      pushUndo();
-      const list = curList();
-      const i = list.findIndex(x => x.id === el.id);
-      if (i >= 0) { const [it] = list.splice(i, 1); list.push(it); renderAll(); saveState('TO FRONT'); }
-    };
+    $('actFront').onclick = () => { pushUndo(); const list = curList(); const i = list.findIndex(x=>x.id===el.id); if (i>=0) { const [it]=list.splice(i,1); list.push(it); renderAll(); saveState('TOP'); } };
     $('actDel').onclick = () => deleteSelected();
 
-    // Wire inputs
-    const bindNum = (id, prop) => {
-      const node = $(id); if (!node) return;
-      node.oninput = () => { el[prop] = parseFloat(node.value) || 0; renderCanvas(); saveState('EDITED'); };
-    };
-    const bindStr = (id, prop, rerenderLayers = false) => {
-      const node = $(id); if (!node) return;
-      node.oninput = () => { el[prop] = node.value; renderCanvas(); if (rerenderLayers) renderLayers(); saveState('EDITED'); };
-    };
-    const bindColor = prop => {
-      const col = $('col_' + prop), txt = $('inp_' + prop);
+    const bindNum = (id, prop) => { const n=$(id); if (n) n.oninput = () => { el[prop] = parseFloat(n.value)||0; renderCanvas(); saveState('EDITED'); }; };
+    const bindStr = (id, prop, rl=false) => { const n=$(id); if (n) n.oninput = () => { el[prop] = n.value; renderCanvas(); if (rl) renderLayers(); saveState('EDITED'); }; };
+    const bindCol = prop => {
+      const col=$('col_'+prop), txt=$('inp_'+prop);
       if (col) col.oninput = () => { el[prop] = col.value.toUpperCase(); if (txt) txt.value = el[prop]; renderCanvas(); saveState('COLOR'); };
       if (txt) txt.oninput = () => { el[prop] = txt.value; if (col && /^#[0-9a-fA-F]{6}$/.test(txt.value)) col.value = txt.value; renderCanvas(); saveState('COLOR'); };
     };
-
-    bindStr('inp_name', 'name', true);
-    bindStr('inp_uiId', 'uiId', true);
-    bindStr('inp_anchor', 'anchor');
-    bindStr('inp_text', 'text');
-    bindStr('inp_subtext', 'subtext');
-    bindStr('inp_keycap', 'keycap');
-    bindStr('inp_font', 'font');
-    bindStr('inp_textAlign', 'textAlign');
-    bindStr('inp_fontWeight', 'fontWeight');
-    bindStr('inp_devNote', 'devNote');
+    bindStr('inp_name','name',true); bindStr('inp_uiId','uiId',true); bindStr('inp_anchor','anchor');
+    bindStr('inp_text','text'); bindStr('inp_subtext','subtext');
+    bindStr('inp_keycap', el.type==='jetcard' ? 'sprite' : 'keycap');
+    bindStr('inp_font','font'); bindStr('inp_textAlign','textAlign'); bindStr('inp_fontWeight','fontWeight'); bindStr('inp_devNote','devNote');
     $('inp_type').onchange = e => { pushUndo(); el.type = e.target.value; renderAll(); saveState('TYPE'); };
-
-    ['x','y','w','h','chamfer','skew','rotation','bgOpacity','glow','borderWidth','radius','railWidth','fontSize','letterSpacing','fillPercent','segments']
-      .forEach(p => bindNum('inp_' + p, p));
-
-    ['bg','borderColor','railColor','textColor','barColor'].forEach(bindColor);
-
+    ['x','y','w','h','chamfer','skew','rotation','bgOpacity','glow','borderWidth','radius','railWidth','fontSize','letterSpacing','fillPercent','segments'].forEach(p => bindNum('inp_'+p, p));
+    ['bg','borderColor','railColor','textColor','barColor'].forEach(bindCol);
     inspectorPane.querySelectorAll('.swatch').forEach(sw => {
       sw.onclick = () => {
-        pushUndo();
-        const prop = sw.dataset.swprop;
-        const c = sw.dataset.swcol;
-        el[prop] = c;
-        if (prop === 'bg' && c === 'transparent') el.bgOpacity = 0;
-        else if (prop === 'bg' && el.bgOpacity === 0) el.bgOpacity = 0.9;
-        renderCanvas();
-        renderInspector();
-        saveState('SWATCH');
+        pushUndo(); const prop = sw.dataset.swprop, c = sw.dataset.swcol; el[prop] = c;
+        if (prop==='bg' && c==='transparent') el.bgOpacity = 0; else if (prop==='bg' && el.bgOpacity===0) el.bgOpacity = 0.9;
+        renderCanvas(); renderInspector(); saveState('SWATCH');
       };
     });
   }
 
   function duplicateSelected() {
-    const el = getSelected();
-    if (!el) return;
+    const el = getSelected(); if (!el) return;
     pushUndo();
     const copy = JSON.parse(JSON.stringify(el));
-    copy.id = mkId();
-    copy.name = el.name + ' Copy';
-    copy.uiId = '';
-    copy.x += 24;
-    copy.y += 24;
-    curList().push(copy);
-    selectedId = copy.id;
-    renderAll();
-    saveState('DUPLICATED');
+    copy.id = mkId(); copy.name = el.name + ' Copy'; copy.uiId = ''; copy.x += 24; copy.y += 24;
+    curList().push(copy); selectedId = copy.id; renderAll(); saveState('DUPLICATED');
   }
-
   function deleteSelected() {
-    const el = getSelected();
-    if (!el) return;
+    const el = getSelected(); if (!el) return;
     pushUndo();
-    const list = curList();
-    const idx = list.findIndex(x => x.id === el.id);
-    if (idx >= 0) list.splice(idx, 1);
-    selectedId = null;
-    renderAll();
-    saveState('DELETED');
+    const list = curList(); const i = list.findIndex(x=>x.id===el.id); if (i>=0) list.splice(i,1);
+    selectedId = null; renderAll(); saveState('DELETED');
   }
 
   function applyStageTransform() {
     stageWrap.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
     $('zoomReadout').textContent = Math.round(zoom * 100) + '%';
   }
-
   function fitViewport() {
     const r = viewportEl.getBoundingClientRect();
-    const pad = 42;
-    zoom = Math.min((r.width - pad * 2) / CANVAS_W, (r.height - pad * 2) / CANVAS_H);
-    zoom = Math.max(0.2, Math.min(1.5, zoom));
+    const pad = 36;
+    zoom = Math.max(0.2, Math.min(1.5, Math.min((r.width - pad*2)/CANVAS_W, (r.height - pad*2)/CANVAS_H)));
     panX = Math.round((r.width - CANVAS_W * zoom) * 0.5);
     panY = Math.round((r.height - CANVAS_H * zoom) * 0.5);
     applyStageTransform();
   }
+  function renderAll() { renderScreenTabs(); renderLayers(); renderCanvas(); renderInspector(); }
 
-  function renderAll() {
-    renderScreenTabs();
-    renderLayers();
-    renderCanvas();
-    renderInspector();
-  }
-
-  // Sidebar Tabs
   document.querySelectorAll('.side-tab[data-ltab]').forEach(tab => {
     tab.onclick = () => {
       document.querySelectorAll('.side-tab[data-ltab]').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
-      const isLayers = tab.dataset.ltab === 'layers';
-      leftLayersPane.style.display = isLayers ? 'block' : 'none';
-      $('leftCompPane').style.display = isLayers ? 'none' : 'block';
+      const isL = tab.dataset.ltab === 'layers';
+      leftLayersPane.style.display = isL ? 'block' : 'none';
+      $('leftCompPane').style.display = isL ? 'none' : 'block';
     };
   });
 
-  // Topbar Buttons
+  $('btnMode').onclick = () => {
+    previewMode = !previewMode;
+    $('btnMode').textContent = previewMode ? 'MODE: PREVIEW' : 'MODE: EDIT';
+    $('btnMode').classList.toggle('preview-on', previewMode);
+    if (previewMode) selectedId = null;
+    renderAll();
+    toast(previewMode ? 'Interactive Preview: click ability cards & Pause slot tabs live!' : 'Edit Mode: drag, resize & restyle any layer');
+  };
   $('btnBg').onclick = () => {
     bgIdx = (bgIdx + 1) % BACKDROPS.length;
-    const b = BACKDROPS[bgIdx];
-    canvasEl.className = 'canvas ' + b.id;
-    $('btnBg').textContent = b.label;
-    $('horizonBars').style.display = b.id === 'bg-grid' ? 'none' : 'block';
+    const b = BACKDROPS[bgIdx]; canvasEl.className = 'canvas ' + b.id + (previewMode ? ' preview-mode' : '');
+    $('btnBg').textContent = b.label; $('horizonBars').style.display = b.id==='bg-grid'?'none':'block';
   };
   $('btnSnap').onclick = () => { snapGrid = !snapGrid; $('btnSnap').classList.toggle('active', snapGrid); };
   $('btnGuides').onclick = () => { showGuides = !showGuides; $('btnGuides').classList.toggle('active', showGuides); };
   $('btnZoomIn').onclick = () => { zoom = Math.min(2, zoom * 1.15); applyStageTransform(); };
   $('btnZoomOut').onclick = () => { zoom = Math.max(0.2, zoom / 1.15); applyStageTransform(); };
   $('btnZoomFit').onclick = fitViewport;
+  $('btnUndo').onclick = () => { if (!undoStack.length) return; redoStack.push(JSON.stringify(state.screens)); state.screens = JSON.parse(undoStack.pop()); selectedId = null; renderAll(); saveState('UNDO'); };
+  $('btnRedo').onclick = () => { if (!redoStack.length) return; undoStack.push(JSON.stringify(state.screens)); state.screens = JSON.parse(redoStack.pop()); selectedId = null; renderAll(); saveState('REDO'); };
+  $('btnClearScreen').onclick = () => { if (!confirm('Clear all layers on "' + state.activeScreen + '"? (Undoable with Ctrl+Z)')) return; pushUndo(); state.screens[state.activeScreen] = []; selectedId = null; renderAll(); saveState('CLEARED'); };
+  $('btnResetScreen').onclick = () => { if (!confirm('Reset "' + state.activeScreen + '" back to UI v2 preset?')) return; pushUndo(); state.screens[state.activeScreen] = buildDefaultScreens()[state.activeScreen]; selectedId = null; renderAll(); saveState('RESET'); };
+  $('btnResetTokens').onclick = () => { state.tokens = { ...DEFAULT_TOKENS }; renderTokens(); saveState('TOKENS RESET'); };
 
-  $('btnUndo').onclick = () => {
-    if (!undoStack.length) return;
-    redoStack.push(JSON.stringify(state.screens));
-    state.screens = JSON.parse(undoStack.pop());
-    selectedId = null;
-    renderAll(); saveState('UNDO');
-  };
-  $('btnRedo').onclick = () => {
-    if (!redoStack.length) return;
-    undoStack.push(JSON.stringify(state.screens));
-    state.screens = JSON.parse(redoStack.pop());
-    selectedId = null;
-    renderAll(); saveState('REDO');
-  };
-  $('btnClearScreen').onclick = () => {
-    if (!confirm('Clear all layers on "' + state.activeScreen + '" to start from a blank canvas? (Undoable with Ctrl+Z)')) return;
-    pushUndo();
-    state.screens[state.activeScreen] = [];
-    selectedId = null;
-    renderAll(); saveState('CLEARED');
-    toast('Blank canvas ready!');
-  };
-  $('btnResetScreen').onclick = () => {
-    if (!confirm('Reset "' + state.activeScreen + '" back to the default AirCroft preset?')) return;
-    pushUndo();
-    state.screens[state.activeScreen] = buildDefaultScreens()[state.activeScreen];
-    selectedId = null;
-    renderAll(); saveState('RESET');
-    toast('Restored default preset');
-  };
-  $('btnResetTokens').onclick = () => {
-    state.tokens = { ...DEFAULT_TOKENS };
-    renderTokens(); saveState('TOKENS RESET');
-  };
-
-  // Export & Import JSON
   $('btnExport').onclick = () => {
-    const payload = {
-      schemaVersion: 1,
-      exportedAt: new Date().toISOString(),
-      canvas: { width: CANVAS_W, height: CANVAS_H },
-      tokens: state.tokens,
-      screens: state.screens
-    };
+    const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), canvas: { width: CANVAS_W, height: CANVAS_H }, tokens: state.tokens, screens: state.screens };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'UILayout.json';
-    a.click();
+    const a = document.createElement('a'); a.href = url; a.download = 'UILayout.json'; a.click();
     URL.revokeObjectURL(url);
-    toast('Exported UILayout.json — save to Assets/Settings/UILayout.json and ask to port!');
+    toast('Exported UILayout.json (v2)!');
   };
-
   $('btnImport').onclick = () => $('fileImport').click();
   $('fileImport').onchange = e => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -1556,41 +1815,26 @@
         if (!data.screens) throw new Error('Missing screens object');
         pushUndo();
         if (data.tokens) state.tokens = { ...DEFAULT_TOKENS, ...data.tokens };
-        state.screens = data.screens;
-        selectedId = null;
-        renderTokens();
-        renderAll();
-        saveState('IMPORTED');
-        toast('Imported ' + file.name);
-      } catch (err) {
-        alert('Invalid UILayout JSON: ' + err.message);
-      }
+        const defs = buildDefaultScreens();
+        state.screens = { ...defs, ...data.screens };
+        selectedId = null; renderTokens(); renderAll(); saveState('IMPORTED');
+        toast('Imported ' + file.name + ' (merged with UI v2 screens)');
+      } catch (err) { alert('Invalid UILayout JSON: ' + err.message); }
     };
-    reader.readAsText(file);
-    e.target.value = '';
+    reader.readAsText(file); e.target.value = '';
   };
 
-  // Viewport Deselect, Pan & Wheel Zoom
   viewportEl.addEventListener('mousedown', e => {
     if (e.button === 1 || (e.button === 0 && spaceHeld)) {
-      e.preventDefault();
-      viewportEl.classList.add('panning');
+      e.preventDefault(); viewportEl.classList.add('panning');
       const sx = e.clientX - panX, sy = e.clientY - panY;
       function onMove(ev) { panX = ev.clientX - sx; panY = ev.clientY - sy; applyStageTransform(); }
-      function onUp() {
-        viewportEl.classList.remove('panning');
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-      }
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
+      function onUp() { viewportEl.classList.remove('panning'); window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); }
+      window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
       return;
     }
     if (e.target === viewportEl || e.target === canvasEl || e.target.classList.contains('canvas-skyline')) {
-      selectedId = null;
-      renderLayers();
-      renderSelection();
-      renderInspector();
+      selectedId = null; renderLayers(); renderSelection(); renderInspector();
     }
   });
 
@@ -1598,81 +1842,41 @@
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.1 : 0.91;
     const rect = viewportEl.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const oldZoom = zoom;
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top, oldZ = zoom;
     zoom = Math.max(0.2, Math.min(2.2, zoom * factor));
-    panX = mx - (mx - panX) * (zoom / oldZoom);
-    panY = my - (my - panY) * (zoom / oldZoom);
+    panX = mx - (mx - panX) * (zoom / oldZ);
+    panY = my - (my - panY) * (zoom / oldZ);
     applyStageTransform();
   }, { passive: false });
 
-  // Global Keyboard Shortcuts
   window.addEventListener('keydown', e => {
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     const editing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (e.code === 'Space' && !editing) { spaceHeld = true; viewportEl.style.cursor = 'grab'; }
     if (editing) return;
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-      e.preventDefault();
-      if (e.shiftKey) $('btnRedo').click(); else $('btnUndo').click();
-      return;
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-      e.preventDefault(); $('btnRedo').click(); return;
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
-      e.preventDefault(); duplicateSelected(); return;
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-      const sel = getSelected();
-      if (sel) { clipboardEl = JSON.parse(JSON.stringify(sel)); toast('Copied ' + sel.name); }
-      return;
-    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) $('btnRedo').click(); else $('btnUndo').click(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); $('btnRedo').click(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') { const sel = getSelected(); if (sel) { clipboardEl = JSON.parse(JSON.stringify(sel)); toast('Copied ' + sel.name); } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
-      if (clipboardEl) {
-        pushUndo();
-        const copy = JSON.parse(JSON.stringify(clipboardEl));
-        copy.id = mkId();
-        copy.x += 20; copy.y += 20;
-        curList().push(copy);
-        selectedId = copy.id;
-        renderAll(); saveState('PASTED');
-      }
+      if (clipboardEl) { pushUndo(); const copy = JSON.parse(JSON.stringify(clipboardEl)); copy.id = mkId(); copy.x += 20; copy.y += 20; curList().push(copy); selectedId = copy.id; renderAll(); saveState('PASTED'); }
       return;
     }
-    if (e.key === 'Delete' || e.key === 'Backspace') {
-      e.preventDefault(); deleteSelected(); return;
-    }
-    if (e.key === 'Escape') {
-      selectedId = null; renderAll(); return;
-    }
-
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); return; }
+    if (e.key === 'Escape') { selectedId = null; hideAbilityTooltip(); renderAll(); return; }
     const sel = getSelected();
     if (sel && !sel.locked && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
-      e.preventDefault();
-      pushUndo();
+      e.preventDefault(); pushUndo();
       const step = e.shiftKey ? 8 : 1;
-      if (e.key === 'ArrowUp') sel.y -= step;
-      if (e.key === 'ArrowDown') sel.y += step;
-      if (e.key === 'ArrowLeft') sel.x -= step;
-      if (e.key === 'ArrowRight') sel.x += step;
-      renderCanvas();
-      syncInspectorXYWH(sel);
-      saveState('NUDGED');
+      if (e.key === 'ArrowUp') sel.y -= step; if (e.key === 'ArrowDown') sel.y += step;
+      if (e.key === 'ArrowLeft') sel.x -= step; if (e.key === 'ArrowRight') sel.x += step;
+      renderCanvas(); syncInspectorXYWH(sel); saveState('NUDGED');
     }
   });
-
-  window.addEventListener('keyup', e => {
-    if (e.code === 'Space') { spaceHeld = false; viewportEl.style.cursor = 'default'; }
-  });
+  window.addEventListener('keyup', e => { if (e.code === 'Space') { spaceHeld = false; viewportEl.style.cursor = 'default'; } });
   window.addEventListener('resize', fitViewport);
 
-  // Boot
-  renderTokens();
-  renderComponentPalette();
-  renderAll();
+  renderTokens(); renderComponentPalette(); renderAll();
   setTimeout(fitViewport, 30);
 })();
 </script>
