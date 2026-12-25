@@ -434,9 +434,11 @@
   <aside class="sidebar left">
     <div class="side-tabs">
       <div class="side-tab active" data-ltab="layers">LAYERS</div>
-      <div class="side-tab" data-ltab="components">+ ADD WIDGET</div>
+      <div class="side-tab" data-ltab="components">+ WIDGET</div>
+      <div class="side-tab" data-ltab="abilities">ABILITIES</div>
     </div>
     <div class="side-scroll" id="leftLayersPane"></div>
+    <div class="side-scroll" id="leftAbilitiesPane" style="display:none"></div>
     <div class="side-scroll" id="leftCompPane" style="display:none">
       <div class="section-hdr"><span>CYBERPUNK CONTAINERS</span></div>
       <div class="comp-grid" id="compContainers"></div>
@@ -490,7 +492,7 @@
   // =========================================================================
   // REAL LIVE AIRCROFT 19-ABILITY CATALOG (1:1 FROM UNITY Assets/Settings/Abilities)
   // =========================================================================
-  const ABILITIES = {
+  const DEFAULT_ABILITIES = {
     basic: [
       {
         id: 'proto_basic_cannon', short: 'CANNON', name: 'Autocannon', slot: 'LMB // BASIC FIRE', color: '#F2FAFF',
@@ -694,17 +696,32 @@
       tactical: 'tac_phase_blink',
       ultimate: 'ult_missile_swarm'
     },
-    inspectedAbility: ABILITIES.secondary[0],
+    inspectedAbilityId: 'proto_rocket_salvo',
     pauseSlot: 'secondary',
     selectedJet: 'jet-card-1'
   };
 
+  function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function getAbilities() {
+    return (state && state.abilities) ? state.abilities : DEFAULT_ABILITIES;
+  }
+
   function findAbilityById(id) {
-    for (const grp of Object.values(ABILITIES)) {
+    const abs = getAbilities();
+    for (const grp of Object.values(abs)) {
       const m = grp.find(a => a.id === id);
       if (m) return m;
     }
-    return ABILITIES.secondary[0];
+    return abs.secondary[0];
+  }
+
+  function findDefaultAbilityById(id) {
+    for (const grp of Object.values(DEFAULT_ABILITIES)) {
+      const m = grp.find(a => a.id === id);
+      if (m) return cloneData(m);
+    }
+    return null;
   }
 
   // Base layouts seeded directly from ./Tools/UILayout.json + UI v2 Phase 13 Steam elements
@@ -900,6 +917,7 @@
 
   let state = loadState();
   let selectedId = null;
+  let selectedAbilityId = null;
   let clipboardEl = null;
   let undoStack = [];
   let redoStack = [];
@@ -929,11 +947,12 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.screens && parsed.tokens) {
-          // Ensure all 8 v2 screens exist
+          // Ensure all 8 v2 screens & editable abilities exist
           const defs = buildDefaultScreens();
           for (const k of Object.keys(defs)) {
             if (!parsed.screens[k]) parsed.screens[k] = defs[k];
           }
+          if (!parsed.abilities) parsed.abilities = cloneData(DEFAULT_ABILITIES);
           return parsed;
         }
       }
@@ -942,6 +961,7 @@
       schemaVersion: 2,
       activeScreen: 'hangar',
       tokens: { ...DEFAULT_TOKENS },
+      abilities: cloneData(DEFAULT_ABILITIES),
       screens: buildDefaultScreens()
     };
   }
@@ -954,7 +974,7 @@
   }
 
   function pushUndo() {
-    undoStack.push(JSON.stringify(state.screens));
+    undoStack.push(JSON.stringify({ screens: state.screens, abilities: state.abilities }));
     if (undoStack.length > 60) undoStack.shift();
     redoStack = [];
   }
@@ -994,7 +1014,7 @@
   // Floating Ability Tooltip & Live Telemetry Inspector Sync
   function showAbilityTooltip(ab, ev) {
     if (!ab) return;
-    previewState.inspectedAbility = ab;
+    previewState.inspectedAbilityId = ab.id;
     refreshAllLiveInspectors();
 
     hoverTooltip.innerHTML = `
@@ -1095,7 +1115,7 @@
   }
 
   function refreshAllLiveInspectors() {
-    const ab = previewState.inspectedAbility;
+    const ab = findAbilityById(previewState.inspectedAbilityId);
     nodesLayer.querySelectorAll('[data-live-inspector="1"]').forEach(box => {
       const isVert = box.dataset.vertical === '1';
       box.innerHTML = buildInspectorHtml(ab, isVert);
@@ -1189,7 +1209,7 @@
       const el = list[i];
       const row = document.createElement('div');
       row.className = 'layer-item' + (el.id === selectedId ? ' selected' : '') + (el.hidden ? ' hidden-layer' : '');
-      row.onclick = () => { selectedId = el.id; renderAll(); };
+      row.onclick = () => { selectedAbilityId = null; selectedId = el.id; renderAll(); };
       const badge = document.createElement('span'); badge.className = 'layer-badge'; badge.textContent = el.type.slice(0,3).toUpperCase();
       const name = document.createElement('span'); name.className = 'layer-name'; name.textContent = el.name;
       const uid = document.createElement('span'); uid.className = 'layer-uid'; uid.textContent = el.uiId ? '#' + el.uiId : '';
@@ -1213,17 +1233,67 @@
     renderAll(); saveState('REORDERED');
   }
 
+  function renderAbilitiesList() {
+    const pane = $('leftAbilitiesPane');
+    if (!pane) return;
+    pane.innerHTML = '';
+    const groups = [
+      { key: 'basic',     label: 'BASIC [LMB]',     color: '#F2FAFF' },
+      { key: 'secondary', label: 'SECONDARY [RMB]', color: state.tokens.cyan },
+      { key: 'tactical',  label: 'TACTICAL [SPC]',  color: state.tokens.yellow },
+      { key: 'ultimate',  label: 'ULTIMATE [E]',    color: state.tokens.crimson }
+    ];
+    const abs = getAbilities();
+    groups.forEach(g => {
+      const hdr = document.createElement('div');
+      hdr.className = 'section-hdr';
+      hdr.innerHTML = `<span style="color:${g.color}">${g.label} (${(abs[g.key]||[]).length})</span>`;
+      pane.appendChild(hdr);
+      (abs[g.key] || []).forEach(ab => {
+        const row = document.createElement('div');
+        row.className = 'layer-item' + (ab.id === selectedAbilityId ? ' selected' : '');
+        row.onclick = () => {
+          selectedId = null;
+          selectedAbilityId = ab.id;
+          previewState.inspectedAbilityId = ab.id;
+          renderAll();
+        };
+        const badge = document.createElement('span');
+        badge.className = 'layer-badge';
+        badge.style.color = g.color;
+        badge.textContent = ab.short.slice(0, 5);
+        const name = document.createElement('span');
+        name.className = 'layer-name';
+        name.textContent = ab.name;
+        const stat = document.createElement('span');
+        stat.className = 'layer-uid';
+        stat.textContent = ab.chips[0] || '';
+        row.append(badge, name, stat);
+        pane.appendChild(row);
+      });
+    });
+  }
+
   function wireAbilityCardDom(cardEl, ab, slotKey) {
     cardEl.addEventListener('mouseenter', ev => showAbilityTooltip(ab, ev));
     cardEl.addEventListener('mousemove', ev => positionTooltip(ev));
     cardEl.addEventListener('mouseleave', () => hideAbilityTooltip());
+    cardEl.addEventListener('dblclick', ev => {
+      ev.stopPropagation();
+      selectedId = null;
+      selectedAbilityId = ab.id;
+      previewState.inspectedAbilityId = ab.id;
+      renderAll();
+      toast(`Editing ${ab.name} in Inspector`);
+    });
     cardEl.addEventListener('mousedown', ev => {
       if (previewMode) {
         ev.stopPropagation();
         previewState.equipped[slotKey] = ab.id;
-        previewState.inspectedAbility = ab;
-        renderCanvas();
-        toast(`Equipped ${ab.name} [${slotKey.toUpperCase()}]`);
+        previewState.inspectedAbilityId = ab.id;
+        selectedAbilityId = ab.id;
+        renderAll();
+        toast(`Equipped & inspecting ${ab.name} [${slotKey.toUpperCase()}]`);
       }
     });
   }
@@ -1275,7 +1345,7 @@
           gEl.innerHTML = `<div class="w-matrix-hdr" style="color:${g.color}"><span class="w-matrix-pill" style="background:${g.color}">${g.pill}</span><span>/// ${g.title}</span></div>`;
           const grid = document.createElement('div');
           grid.className = 'w-matrix-grid';
-          ABILITIES[g.key].forEach(ab => {
+          (getAbilities()[g.key] || []).forEach(ab => {
             const isEq = previewState.equipped[g.key] === ab.id;
             const c = document.createElement('div');
             c.className = 'w-ab-card' + (isEq ? ' equipped' : '');
@@ -1300,7 +1370,7 @@
         box.style.cssText = 'width:100%; height:100%;';
         box.dataset.liveInspector = '1';
         box.dataset.vertical = el.h > el.w * 0.7 ? '1' : '0';
-        box.innerHTML = buildInspectorHtml(previewState.inspectedAbility, el.h > el.w * 0.7);
+        box.innerHTML = buildInspectorHtml(findAbilityById(previewState.inspectedAbilityId), el.h > el.w * 0.7);
         vis.appendChild(box);
       } else if (el.type === 'pausegrid') {
         const wrap = document.createElement('div');
@@ -1335,7 +1405,7 @@
 
         const cards = document.createElement('div');
         cards.className = 'w-pause-cards';
-        ABILITIES[previewState.pauseSlot].forEach(ab => {
+        (getAbilities()[previewState.pauseSlot] || []).forEach(ab => {
           const isEq = previewState.equipped[previewState.pauseSlot] === ab.id;
           const c = document.createElement('div');
           c.className = 'w-ab-card' + (isEq ? ' equipped' : '');
@@ -1498,8 +1568,9 @@
   function onNodeMouseDown(e, el) {
     if (previewMode || spaceHeld || e.button !== 0) return;
     e.stopPropagation();
+    selectedAbilityId = null;
     selectedId = el.id;
-    renderLayers(); renderInspector(); renderSelection();
+    renderLayers(); renderAbilitiesList(); renderInspector(); renderSelection();
     if (el.locked) return;
     const startX = e.clientX, startY = e.clientY, origX = el.x, origY = el.y;
     let moved = false;
@@ -1580,21 +1651,107 @@
     ['x','y','w','h'].forEach(p => { const n = $('inp_' + p); if (n) n.value = el[p]; });
   }
 
+  function renderAbilityEditor(ab) {
+    inspectorPane.innerHTML = `
+      <div class="section-hdr">
+        <span style="color:${ab.color}">ABILITY EDITOR</span>
+        <button class="icon-btn" id="abCloseBtn" title="Back to layer inspector">✕ CLOSE</button>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#9AB0BE; margin-bottom:8px;">
+        UNITY ID: <span style="color:#FCEE09">${escapeHtml(ab.id)}</span> • ${escapeHtml(ab.slot)}
+      </div>
+      <div class="prop-row">
+        <div class="field"><label>Display Name</label><input type="text" id="ab_name" value="${escapeHtml(ab.name)}"/></div>
+        <div class="field"><label>Short Tag</label><input type="text" id="ab_short" value="${escapeHtml(ab.short)}"/></div>
+      </div>
+      <div class="section-hdr">
+        <span>DESCRIPTION (TOOLTIP &amp; INSPECTOR)</span>
+        <span id="ab_desc_len" style="color:#5EF6FF">${(ab.desc||'').length} chars</span>
+      </div>
+      <div class="prop-row single">
+        <div class="field"><textarea id="ab_desc" style="min-height:96px; font-size:12.5px; line-height:1.4;">${escapeHtml(ab.desc||'')}</textarea></div>
+      </div>
+      <div class="section-hdr"><span>STAT CHIPS (COMMA-SEPARATED)</span></div>
+      <div class="prop-row single">
+        <div class="field"><textarea id="ab_chips" style="min-height:54px; font-family:'JetBrains Mono',monospace; font-size:11px;">${escapeHtml((ab.chips||[]).join(', '))}</textarea></div>
+      </div>
+      <div class="section-hdr"><span>COMPARISON BARS (LABEL / VALUE / FILL %)</span></div>
+      ${(ab.bars || []).map((b, idx) => `
+        <div class="prop-row cols-3">
+          <div class="field"><label>Bar ${idx+1} Lbl</label><input type="text" id="ab_bl_${idx}" value="${escapeHtml(b.l)}"/></div>
+          <div class="field"><label>Value</label><input type="text" id="ab_bv_${idx}" value="${escapeHtml(b.v)}"/></div>
+          <div class="field"><label>Fill %</label><input type="number" min="0" max="100" id="ab_bp_${idx}" value="${b.p}"/></div>
+        </div>`).join('')}
+      <div class="align-grid" style="margin-top:10px;">
+        <button id="abResetOne" style="color:#ff7a90">RESET THIS ABILITY</button>
+        <button id="abExportTip" style="color:#2ee59d">SAVED IN UILayout.json</button>
+      </div>
+      <div style="font-size:11px; color:#8b98ad; line-height:1.45; margin-top:6px;">
+        Tip: All edits here auto-save and export inside <code style="color:#fcee09">UILayout.json</code> under <code style="color:#5ef6ff">abilities</code> so they can be synced straight into Unity's 19 <code>.asset</code> files.
+      </div>`;
+
+    const applyUpdate = (label = 'ABILITY EDITED') => {
+      previewState.inspectedAbilityId = ab.id;
+      renderCanvas();
+      renderAbilitiesList();
+      saveState(label);
+    };
+
+    $('abCloseBtn').onclick = () => { selectedAbilityId = null; renderAll(); };
+    $('abExportTip').onclick = () => $('btnExport').click();
+    $('abResetOne').onclick = () => {
+      const def = findDefaultAbilityById(ab.id);
+      if (!def) return;
+      pushUndo();
+      Object.assign(ab, def);
+      renderAll();
+      saveState('ABILITY RESET');
+      toast('Reset ' + ab.name + ' to Unity default');
+    };
+
+    $('ab_name').oninput = e => { ab.name = e.target.value; applyUpdate('AB NAME'); };
+    $('ab_short').oninput = e => { ab.short = e.target.value; applyUpdate('AB TAG'); };
+    $('ab_desc').oninput = e => {
+      ab.desc = e.target.value;
+      const lenEl = $('ab_desc_len');
+      if (lenEl) lenEl.textContent = ab.desc.length + ' chars';
+      applyUpdate('AB DESC');
+    };
+    $('ab_chips').oninput = e => {
+      ab.chips = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+      applyUpdate('AB CHIPS');
+    };
+    (ab.bars || []).forEach((b, idx) => {
+      const bl = $('ab_bl_' + idx), bv = $('ab_bv_' + idx), bp = $('ab_bp_' + idx);
+      if (bl) bl.oninput = () => { b.l = bl.value; applyUpdate('AB BAR'); };
+      if (bv) bv.oninput = () => { b.v = bv.value; applyUpdate('AB BAR'); };
+      if (bp) bp.oninput = () => { b.p = Math.max(0, Math.min(100, parseFloat(bp.value) || 0)); applyUpdate('AB BAR'); };
+    });
+  }
+
   function renderInspector() {
+    if (selectedAbilityId) {
+      const ab = findAbilityById(selectedAbilityId);
+      if (ab) { renderAbilityEditor(ab); return; }
+    }
     const el = getSelected();
     if (!el) {
-      const ab = previewState.inspectedAbility;
+      const ab = findAbilityById(previewState.inspectedAbilityId);
       inspectorPane.innerHTML = `
         <div class="section-hdr"><span>LAST HOVERED ABILITY TOOLTIP</span></div>
         <div style="background:#181b26; border:1px solid #2c3347; border-left:3px solid ${ab.color}; padding:10px; border-radius:3px; margin-bottom:14px;">
           <div style="font-family:'Orbitron',sans-serif; font-size:13px; color:#F2FAFF; font-weight:700;">${escapeHtml(ab.name)}</div>
           <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${ab.color}; margin:3px 0 6px;">${escapeHtml(ab.chips.join(' • '))}</div>
-          <div style="font-size:12px; color:#C6D8E4; line-height:1.4;">${escapeHtml(ab.desc)}</div>
+          <div style="font-size:12px; color:#C6D8E4; line-height:1.4; margin-bottom:8px;">${escapeHtml(ab.desc)}</div>
+          <button id="btnEditHoveredAb" class="tool-btn active" style="width:100%;">EDIT THIS ABILITY'S DESCRIPTION &amp; STATS</button>
         </div>
         <div style="color:#7c8aa3; padding:8px 6px; line-height:1.6; font-size:12px;">
-          Click any layer on the canvas or <b>LAYERS</b> panel to edit its transform, chamfer cut, colors, typography, or Unity <code style="color:#fcee09">uiId</code>.<br/><br/>
-          Click <b>MODE: EDIT → PREVIEW</b> in the top bar to test-click ability cards &amp; Pause slot tabs interactively!
+          • <b>Double-click any ability card</b> on the canvas (or open the <b>ABILITIES</b> tab on the left) to edit its description, name, stat chips &amp; comparison bars.<br/><br/>
+          • Click any layer on the canvas or <b>LAYERS</b> panel to edit transform, chamfer, colors &amp; Unity <code style="color:#fcee09">uiId</code>.<br/><br/>
+          • Click <b>MODE: EDIT → PREVIEW</b> in the top bar to test-click ability cards &amp; Pause slot tabs live!
         </div>`;
+      const btn = $('btnEditHoveredAb');
+      if (btn) btn.onclick = () => { selectedAbilityId = ab.id; renderAll(); };
       return;
     }
 
@@ -1761,15 +1918,16 @@
     panY = Math.round((r.height - CANVAS_H * zoom) * 0.5);
     applyStageTransform();
   }
-  function renderAll() { renderScreenTabs(); renderLayers(); renderCanvas(); renderInspector(); }
+  function renderAll() { renderScreenTabs(); renderLayers(); renderAbilitiesList(); renderCanvas(); renderInspector(); }
 
   document.querySelectorAll('.side-tab[data-ltab]').forEach(tab => {
     tab.onclick = () => {
       document.querySelectorAll('.side-tab[data-ltab]').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
-      const isL = tab.dataset.ltab === 'layers';
-      leftLayersPane.style.display = isL ? 'block' : 'none';
-      $('leftCompPane').style.display = isL ? 'none' : 'block';
+      const mode = tab.dataset.ltab;
+      leftLayersPane.style.display = mode === 'layers' ? 'block' : 'none';
+      $('leftCompPane').style.display = mode === 'components' ? 'block' : 'none';
+      $('leftAbilitiesPane').style.display = mode === 'abilities' ? 'block' : 'none';
     };
   });
 
@@ -1791,19 +1949,33 @@
   $('btnZoomIn').onclick = () => { zoom = Math.min(2, zoom * 1.15); applyStageTransform(); };
   $('btnZoomOut').onclick = () => { zoom = Math.max(0.2, zoom / 1.15); applyStageTransform(); };
   $('btnZoomFit').onclick = fitViewport;
-  $('btnUndo').onclick = () => { if (!undoStack.length) return; redoStack.push(JSON.stringify(state.screens)); state.screens = JSON.parse(undoStack.pop()); selectedId = null; renderAll(); saveState('UNDO'); };
-  $('btnRedo').onclick = () => { if (!redoStack.length) return; undoStack.push(JSON.stringify(state.screens)); state.screens = JSON.parse(redoStack.pop()); selectedId = null; renderAll(); saveState('REDO'); };
+  $('btnUndo').onclick = () => {
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify({ screens: state.screens, abilities: state.abilities }));
+    const snap = JSON.parse(undoStack.pop());
+    if (snap.screens) { state.screens = snap.screens; if (snap.abilities) state.abilities = snap.abilities; }
+    else { state.screens = snap; }
+    selectedId = null; renderAll(); saveState('UNDO');
+  };
+  $('btnRedo').onclick = () => {
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify({ screens: state.screens, abilities: state.abilities }));
+    const snap = JSON.parse(redoStack.pop());
+    if (snap.screens) { state.screens = snap.screens; if (snap.abilities) state.abilities = snap.abilities; }
+    else { state.screens = snap; }
+    selectedId = null; renderAll(); saveState('REDO');
+  };
   $('btnClearScreen').onclick = () => { if (!confirm('Clear all layers on "' + state.activeScreen + '"? (Undoable with Ctrl+Z)')) return; pushUndo(); state.screens[state.activeScreen] = []; selectedId = null; renderAll(); saveState('CLEARED'); };
   $('btnResetScreen').onclick = () => { if (!confirm('Reset "' + state.activeScreen + '" back to UI v2 preset?')) return; pushUndo(); state.screens[state.activeScreen] = buildDefaultScreens()[state.activeScreen]; selectedId = null; renderAll(); saveState('RESET'); };
   $('btnResetTokens').onclick = () => { state.tokens = { ...DEFAULT_TOKENS }; renderTokens(); saveState('TOKENS RESET'); };
 
   $('btnExport').onclick = () => {
-    const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), canvas: { width: CANVAS_W, height: CANVAS_H }, tokens: state.tokens, screens: state.screens };
+    const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), canvas: { width: CANVAS_W, height: CANVAS_H }, tokens: state.tokens, abilities: state.abilities, screens: state.screens };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = 'UILayout.json'; a.click();
     URL.revokeObjectURL(url);
-    toast('Exported UILayout.json (v2)!');
+    toast('Exported UILayout.json (with all 19 ability descriptions & stats)!');
   };
   $('btnImport').onclick = () => $('fileImport').click();
   $('fileImport').onchange = e => {
@@ -1815,10 +1987,11 @@
         if (!data.screens) throw new Error('Missing screens object');
         pushUndo();
         if (data.tokens) state.tokens = { ...DEFAULT_TOKENS, ...data.tokens };
+        if (data.abilities) state.abilities = data.abilities;
         const defs = buildDefaultScreens();
         state.screens = { ...defs, ...data.screens };
-        selectedId = null; renderTokens(); renderAll(); saveState('IMPORTED');
-        toast('Imported ' + file.name + ' (merged with UI v2 screens)');
+        selectedId = null; selectedAbilityId = null; renderTokens(); renderAll(); saveState('IMPORTED');
+        toast('Imported ' + file.name + ' (merged screens & abilities)');
       } catch (err) { alert('Invalid UILayout JSON: ' + err.message); }
     };
     reader.readAsText(file); e.target.value = '';
@@ -1834,7 +2007,7 @@
       return;
     }
     if (e.target === viewportEl || e.target === canvasEl || e.target.classList.contains('canvas-skyline')) {
-      selectedId = null; renderLayers(); renderSelection(); renderInspector();
+      selectedId = null; selectedAbilityId = null; renderLayers(); renderAbilitiesList(); renderSelection(); renderInspector();
     }
   });
 
@@ -1863,7 +2036,7 @@
       return;
     }
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); return; }
-    if (e.key === 'Escape') { selectedId = null; hideAbilityTooltip(); renderAll(); return; }
+    if (e.key === 'Escape') { selectedId = null; selectedAbilityId = null; hideAbilityTooltip(); renderAll(); return; }
     const sel = getSelected();
     if (sel && !sel.locked && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
       e.preventDefault(); pushUndo();
