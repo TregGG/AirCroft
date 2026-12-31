@@ -2762,11 +2762,11 @@ namespace AirCroft.UI
                 topRow.pickingMode = PickingMode.Ignore;
                 topRow.AddToClassList("ability-card-top");
 
-                Label badge = new Label("EQUIPPED");
+                Label badge = new Label(keyLabel);
                 badge.pickingMode = PickingMode.Ignore;
                 badge.AddToClassList("ability-equipped-tag");
-                badge.style.backgroundColor = accent;
-                badge.AddToClassList("hidden");
+                badge.style.backgroundColor = new Color(0.133f, 0.086f, 0.125f, 1f);
+                badge.style.color = Muted;
 
                 Label statLbl = new Label(def.TelemetryHeadlineStat);
                 statLbl.pickingMode = PickingMode.Ignore;
@@ -2864,7 +2864,19 @@ namespace AirCroft.UI
                     : c.Slot == AbilitySlotType.Tactical ? "ability-card-v2--selected-tactical"
                     : "ability-card-v2--selected-ultimate";
                 c.Card.EnableInClassList(selClass, selected);
-                c.Badge.EnableInClassList("hidden", !selected);
+                c.Badge.RemoveFromClassList("hidden");
+                if (selected)
+                {
+                    c.Badge.text = "EQUIPPED";
+                    c.Badge.style.backgroundColor = SlotColor(c.Slot);
+                    c.Badge.style.color = new Color(0.035f, 0.024f, 0.039f, 1f);
+                }
+                else
+                {
+                    c.Badge.text = SlotKey(c.Slot);
+                    c.Badge.style.backgroundColor = new Color(0.133f, 0.086f, 0.125f, 1f);
+                    c.Badge.style.color = Muted;
+                }
             }
 
             string deckHash = $"{ConnectionUI.SelectedSecondaryAbilityId}|{ConnectionUI.SelectedTacticalAbilityId}|{ConnectionUI.SelectedUltimateAbilityId}";
@@ -4820,17 +4832,34 @@ namespace AirCroft.UI
             {
                 statsRow.Clear();
 
-                const float maxDamageRef = 125f;
-                const float maxRangeRef = 2400f;
+                if (slot == AbilitySlotType.Tactical)
+                {
+                    const float maxCdRef = 15f;
+                    const float maxDurRef = 8f;
 
-                float dmgScore = def.TelemetryDamageScore;
-                float dmgFrac = dmgScore > 0.1f ? Mathf.Clamp(dmgScore / maxDamageRef, 0.08f, 1f) : 0f;
+                    float cdSec = def.TelemetryCooldownSeconds;
+                    float cdFrac = cdSec > 0.05f ? Mathf.Clamp(cdSec / maxCdRef, 0.08f, 1f) : 0f;
 
-                float rngMeters = def.TelemetryRangeMeters;
-                float rngFrac = rngMeters > 1f ? Mathf.Clamp(rngMeters / maxRangeRef, 0.08f, 1f) : 0f;
+                    float durSec = def.TelemetryDurationSeconds;
+                    float durFrac = durSec > 0.01f ? Mathf.Clamp(durSec / maxDurRef, 0.08f, 1f) : 0f;
 
-                AddComparisonBar(statsRow, "DAMAGE", dmgFrac, def.TelemetryDamageLabel, slotCol, false);
-                AddComparisonBar(statsRow, "RANGE", rngFrac, def.TelemetryRangeLabel, slotCol, true);
+                    AddComparisonBar(statsRow, "COOLDOWN", cdFrac, def.TelemetryCooldownLabel, slotCol, false);
+                    AddComparisonBar(statsRow, "DURATION", durFrac, def.TelemetryDurationLabel, slotCol, true);
+                }
+                else
+                {
+                    const float maxDamageRef = 125f;
+                    const float maxRangeRef = 2400f;
+
+                    float dmgScore = def.TelemetryDamageScore;
+                    float dmgFrac = dmgScore > 0.1f ? Mathf.Clamp(dmgScore / maxDamageRef, 0.08f, 1f) : 0f;
+
+                    float rngMeters = def.TelemetryRangeMeters;
+                    float rngFrac = rngMeters > 1f ? Mathf.Clamp(rngMeters / maxRangeRef, 0.08f, 1f) : 0f;
+
+                    AddComparisonBar(statsRow, "DAMAGE", dmgFrac, def.TelemetryDamageLabel, slotCol, false);
+                    AddComparisonBar(statsRow, "RANGE", rngFrac, def.TelemetryRangeLabel, slotCol, true);
+                }
             }
 
             if (descLabel != null)

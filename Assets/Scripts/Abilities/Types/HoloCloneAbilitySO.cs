@@ -27,12 +27,14 @@ namespace AirCroft.Abilities
 
         public void SetClonePrefab(NetworkObject prefab) => _clonePrefab = prefab;
 
+        public override float TelemetryDamageScore => 0f;
+        public override string TelemetryDamageLabel => "0";
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
-            AbilityRuntimeParams p = BaseParams;
-            chips.Add($"{Mathf.RoundToInt(_cloneHealth)} HP / {p.DurationSeconds:0.#}S");
-            chips.Add(FormatResourceChip());
+            chips.Add($"DECOY {Mathf.RoundToInt(_cloneHealth)} HP");
+            chips.Add("BAITS LOCKS");
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

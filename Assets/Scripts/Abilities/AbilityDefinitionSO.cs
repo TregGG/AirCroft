@@ -55,11 +55,29 @@ namespace AirCroft.Abilities
         /// <summary>Unified RANGE bar value text (e.g. "950M", "SELF").</summary>
         public virtual string TelemetryRangeLabel => TelemetryRangeMeters > 1f ? $"{Mathf.RoundToInt(TelemetryRangeMeters)}M" : "SELF";
 
-        /// <summary>Compact top-right headline stat for ability cards (DMG / RNG / SELF).</summary>
+        /// <summary>Unified COOLDOWN telemetry value in seconds (used for Tactical comparison bars).</summary>
+        public virtual float TelemetryCooldownSeconds =>
+            _resourceMode == AbilityResourceMode.Charges ? _baseParams.ChargeRegenSeconds : _baseParams.CooldownSeconds;
+
+        /// <summary>Unified COOLDOWN bar value text (e.g. "4S", "7S", "14S").</summary>
+        public virtual string TelemetryCooldownLabel =>
+            TelemetryCooldownSeconds > 0.05f ? $"{TelemetryCooldownSeconds:0.#}S" : "0S";
+
+        /// <summary>Unified DURATION telemetry value in seconds (used for Tactical comparison bars).</summary>
+        public virtual float TelemetryDurationSeconds =>
+            _baseParams.DurationSeconds > 0.01f ? _baseParams.DurationSeconds : 0f;
+
+        /// <summary>Unified DURATION bar value text (e.g. "2.8S", "0.35S", "8S").</summary>
+        public virtual string TelemetryDurationLabel =>
+            TelemetryDurationSeconds > 0.01f ? $"{TelemetryDurationSeconds:0.##}S" : "INST";
+
+        /// <summary>Compact top-right headline stat for ability cards (CD for Tacticals; DMG / RNG / SELF for Weapons &amp; Ultimates).</summary>
         public string TelemetryHeadlineStat
         {
             get
             {
+                if (_preferredSlot == AbilitySlotType.Tactical)
+                    return $"CD {TelemetryCooldownLabel}";
                 if (TelemetryDamageScore > 0.1f)
                     return $"DMG {TelemetryDamageLabel}";
                 if (TelemetryRangeMeters > 1f)

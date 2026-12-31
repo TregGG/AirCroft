@@ -24,13 +24,16 @@ namespace AirCroft.Abilities
 
         public override bool UsesTargetRange => true;
 
+        public override float TelemetryDamageScore => 0f;
+        public override string TelemetryDamageLabel => "0";
         public override float TelemetryRangeMeters => BaseParams.Range > 50f ? BaseParams.Range : 850f;
+        public override float TelemetryDurationSeconds => _swapGraceSeconds > 0.01f ? _swapGraceSeconds : BaseParams.DurationSeconds;
 
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
+            chips.Add($"RNG {Mathf.RoundToInt(TelemetryRangeMeters)}M");
             chips.Add($"CONE {Mathf.RoundToInt(_forwardConeHalfAngleDeg)}\u00B0");
-            chips.Add(FormatResourceChip());
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

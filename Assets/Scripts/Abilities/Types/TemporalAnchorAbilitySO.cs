@@ -30,11 +30,14 @@ namespace AirCroft.Abilities
 
         public float HealLostHealthFraction => _healLostHealthFraction;
 
+        public override float TelemetryDamageScore => 0f;
+        public override string TelemetryDamageLabel => "0";
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             chips.Add($"HEAL {Mathf.RoundToInt(_healLostHealthFraction * 100f)}%");
-            chips.Add(FormatResourceChip());
+            chips.Add("BREAKS LOCK");
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

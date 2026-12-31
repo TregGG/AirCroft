@@ -13,16 +13,24 @@ namespace AirCroft.Abilities
         [Header("Visual Feedback")]
         [SerializeField] private Color _pulseColor = new Color(0.25f, 0.78f, 1f);
 
+        public override float TelemetryDamageScore => 0f;
+        public override string TelemetryDamageLabel => "0";
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
             bool isCobra = (AbilityId != null && AbilityId.ToLowerInvariant().Contains("cobra")) || p.SpeedMultiplier < 0.98f;
             if (isCobra)
+            {
                 chips.Add($"TURN x{p.TurnMultiplier:0.##}");
+                chips.Add("SPD RESTORE");
+            }
             else
+            {
                 chips.Add($"SPD x{p.SpeedMultiplier:0.##}");
-            chips.Add(FormatResourceChip());
+                chips.Add($"ROLL x{p.RollMultiplier:0.##}");
+            }
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

@@ -544,38 +544,38 @@
     tactical: [
       {
         id: 'proto_afterburner', short: 'BURN', name: 'Afterburner', slot: 'SPC // TACTICAL', color: '#FCEE09',
-        chips: ['SPD x1.55', 'CD 7S'],
-        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        chips: ['SPD x1.55', 'ROLL x1.1'],
+        bars: [{ l: 'COOLDOWN', v: '7S', p: 47 }, { l: 'DURATION', v: '2.8S', p: 35 }],
         desc: 'Emergency thruster surge granting 1.55x airspeed and brisk roll authority for 2.8s.'
       },
       {
         id: 'tac_cobra_turn', short: 'COBRA', name: 'Cobra Snap-Turn', slot: 'SPC // TACTICAL', color: '#FCEE09',
-        chips: ['TURN x2.45', 'CD 8S'],
-        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        chips: ['TURN x2.45', 'SPD RESTORE'],
+        bars: [{ l: 'COOLDOWN', v: '8S', p: 53 }, { l: 'DURATION', v: '0.7S', p: 9 }],
         desc: 'Airbrakes into a sharp 2.45x turn-rate reversal for 0.7s, then restores your original speed.'
       },
       {
         id: 'tac_phase_blink', short: 'BLINK', name: 'Phase Blink', slot: 'SPC // TACTICAL', color: '#FCEE09',
-        chips: ['RELOCK 0.5S', 'CD 4S'],
-        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: '280M', p: 12 }],
+        chips: ['WARP 280M', 'RELOCK 0.5S'],
+        bars: [{ l: 'COOLDOWN', v: '4S', p: 27 }, { l: 'DURATION', v: '0.35S', p: 8 }],
         desc: 'Warps forward along aim with brief phase protection; disrupts missiles for 0.5s. Disabled while EMP-stunned.'
       },
       {
         id: 'tac_temporal_anchor', short: 'REWIND', name: 'Temporal Rewind', slot: 'SPC // TACTICAL', color: '#FCEE09',
-        chips: ['HEAL 55%', 'CD 13S'],
-        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        chips: ['HEAL 55%', 'BREAKS LOCK'],
+        bars: [{ l: 'COOLDOWN', v: '13S', p: 87 }, { l: 'DURATION', v: '7S', p: 88 }],
         desc: 'Drop a 7s Time Anchor; press again to rewind back, permanently break missile locks, and heal 55% lost HP.'
       },
       {
         id: 'tac_spatial_switch', short: 'SWITCH', name: 'Spatial Switch', slot: 'SPC // TACTICAL', color: '#FCEE09',
-        chips: ['CONE 32°', 'CD 14S'],
-        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: '850M', p: 35 }],
+        chips: ['RNG 850M', 'CONE 32°'],
+        bars: [{ l: 'COOLDOWN', v: '14S', p: 93 }, { l: 'DURATION', v: '0.25S', p: 8 }],
         desc: 'Instantly swaps sky position and orientation with your [MMB] locked target or closest front hostile.'
       },
       {
         id: 'tac_holo_clone', short: 'CLONE', name: 'Holo-Clone', slot: 'SPC // TACTICAL', color: '#FCEE09',
-        chips: ['25 HP / 8S', 'CD 11S'],
-        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        chips: ['DECOY 25 HP', 'BAITS LOCKS'],
+        bars: [{ l: 'COOLDOWN', v: '11S', p: 73 }, { l: 'DURATION', v: '8S', p: 100 }],
         desc: 'Deploys a 25 HP holographic decoy jet mimicking your nameplate and radar signature to bait fire and locks.'
       }
     ],
@@ -1270,10 +1270,11 @@
 
   function abilityCardHeadline(ab) {
     const bars = ab.bars || [];
-    const dmg = bars[0];
-    const rng = bars[1];
-    if (dmg && dmg.p > 0 && dmg.v && dmg.v !== '0') return 'DMG ' + dmg.v;
-    if (rng && rng.p > 0 && rng.v && rng.v.toUpperCase() !== 'SELF') return 'RNG ' + rng.v;
+    const b0 = bars[0];
+    const b1 = bars[1];
+    if (b0 && b0.l === 'COOLDOWN' && b0.v) return 'CD ' + b0.v;
+    if (b0 && b0.p > 0 && b0.v && b0.v !== '0') return 'DMG ' + b0.v;
+    if (b1 && b1.p > 0 && b1.v && b1.v.toUpperCase() !== 'SELF') return 'RNG ' + b1.v;
     return 'SELF';
   }
 

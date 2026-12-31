@@ -24,6 +24,9 @@ namespace AirCroft.Abilities
 
         public float KillRetriggerWindowSeconds => _killRetriggerWindowSeconds;
 
+        public override float TelemetryDamageScore => 0f;
+        public override string TelemetryDamageLabel => "0";
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();

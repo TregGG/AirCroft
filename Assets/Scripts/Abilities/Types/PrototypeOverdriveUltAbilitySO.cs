@@ -10,6 +10,9 @@ namespace AirCroft.Abilities
     [CreateAssetMenu(fileName = "OverdriveUltAbility", menuName = "AirCroft/Abilities/Prototype Overdrive Ult")]
     public class PrototypeOverdriveUltAbilitySO : AbilityDefinitionSO
     {
+        public override float TelemetryDamageScore => 0f;
+        public override string TelemetryDamageLabel => "0";
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
