@@ -31,7 +31,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2450088259510914538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2406541138903251060
+--- !u!1 &1167931033921135928
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -39,9 +39,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3039385244382880462}
-  - component: {fileID: 2126204058670624107}
-  - component: {fileID: 4207835511078689185}
+  - component: {fileID: 1981165724293824386}
+  - component: {fileID: 3229459368898031655}
+  - component: {fileID: 807744562577114349}
   m_Layer: 0
   m_Name: JetMeshModel
   m_TagString: Untagged
@@ -49,13 +49,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3039385244382880462
+--- !u!4 &1981165724293824386
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2406541138903251060}
+  m_GameObject: {fileID: 1167931033921135928}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -64,21 +64,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2450088259510914538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &2126204058670624107
+--- !u!33 &3229459368898031655
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2406541138903251060}
+  m_GameObject: {fileID: 1167931033921135928}
   m_Mesh: {fileID: 4493585093827132993, guid: 85a0b51b2427ecb4e9312e95eb3b262c, type: 3}
---- !u!23 &4207835511078689185
+--- !u!23 &807744562577114349
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2406541138903251060}
+  m_GameObject: {fileID: 1167931033921135928}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -97,10 +97,10 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -6478536213147159724, guid: 85a0b51b2427ecb4e9312e95eb3b262c, type: 3}
-  - {fileID: -6922793697723135513, guid: 85a0b51b2427ecb4e9312e95eb3b262c, type: 3}
-  - {fileID: 4874126678125670354, guid: 85a0b51b2427ecb4e9312e95eb3b262c, type: 3}
-  - {fileID: 2220625201452706810, guid: 85a0b51b2427ecb4e9312e95eb3b262c, type: 3}
+  - {fileID: 2100000, guid: eef792d5779fc714496dd7ef47473f56, type: 2}
+  - {fileID: 2100000, guid: b26fa44a3aa2c2145b49994358bb5b8a, type: 2}
+  - {fileID: 2100000, guid: 8b282339e5c76164d81a1387dbb51372, type: 2}
+  - {fileID: 2100000, guid: afabcfcb4dc023e4c94a9c8872739460, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -423,7 +423,7 @@ TrailRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e6cb36baecdaf45419328d813a695af1, type: 2}
+  - {fileID: 2100000, guid: cd460b79a469d8c468beaf01f13c2756, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -574,7 +574,7 @@ TrailRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4086aac3a6cf58a418c587782e9bd5db, type: 2}
+  - {fileID: 2100000, guid: e39b2ebcd780d6440909c1962c78cea7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -756,7 +756,7 @@ TrailRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4086aac3a6cf58a418c587782e9bd5db, type: 2}
+  - {fileID: 2100000, guid: e39b2ebcd780d6440909c1962c78cea7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -888,7 +888,7 @@ Transform:
   - {fileID: 5516018540350940791}
   - {fileID: 8220863432995642905}
   - {fileID: 6833617774882266780}
-  - {fileID: 3039385244382880462}
+  - {fileID: 1981165724293824386}
   m_Father: {fileID: 4376894021670687942}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7081731538296365249
@@ -949,7 +949,7 @@ TrailRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e6cb36baecdaf45419328d813a695af1, type: 2}
+  - {fileID: 2100000, guid: cd460b79a469d8c468beaf01f13c2756, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
