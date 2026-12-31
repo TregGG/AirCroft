@@ -21,7 +21,7 @@ namespace AirCroft.Editor
         private const string StealthPrefabPath       = "Assets/Prefabs/Aircraft_StealthWing.prefab";
         private const string CatalogAssetPath        = "Assets/Resources/AircraftCatalog.asset";
         private const string DefaultPrefabsAssetPath = "Assets/DefaultPrefabObjects.asset";
-        private const string MaterialsDir            = "Assets/Materials/Cyberpunk";
+        private const string MaterialsDir            = "Assets/Materials/CyberAssets";
 
         private const string CyberJet2Fbx   = "Assets/Models/Aircraft/CyberJet2.fbx";
         private const string StealthWingFbx = "Assets/Models/Aircraft/StealthWing.fbx";

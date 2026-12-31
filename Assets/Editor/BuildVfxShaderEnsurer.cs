@@ -97,6 +97,7 @@ namespace AirCroft.Editor
             Shader thrusterPlumeShader = Shader.Find("AirCroft/ThrusterPlume");
             Shader shockwaveRingShader = Shader.Find("AirCroft/ShockwaveRing");
             Shader vfxParticleShader = Shader.Find("AirCroft/VfxParticle");
+            Shader stylizedPbrShader = Shader.Find("AirCroft/StylizedPBR");
 
             if (urpUnlit == null && spritesDefault == null)
                 return;
@@ -134,7 +135,7 @@ namespace AirCroft.Editor
                 stealthShader, kamikazeShader, hologramShader, phantomShader, emissiveTrailShader,
                 cyberSkyboxShader, cyberBuildingShader, cyberGroundShader, holoBillboardShader, cityMistShader,
                 cyberWaterShader, cyberLandDeckShader, cyberRoadRibbonShader,
-                thrusterPlumeShader, shockwaveRingShader, vfxParticleShader
+                thrusterPlumeShader, shockwaveRingShader, vfxParticleShader, stylizedPbrShader
             });
 
             if (dirty)
