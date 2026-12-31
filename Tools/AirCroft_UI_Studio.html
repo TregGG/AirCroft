@@ -1268,6 +1268,15 @@
     });
   }
 
+  function abilityCardHeadline(ab) {
+    const bars = ab.bars || [];
+    const dmg = bars[0];
+    const rng = bars[1];
+    if (dmg && dmg.p > 0 && dmg.v && dmg.v !== '0') return 'DMG ' + dmg.v;
+    if (rng && rng.p > 0 && rng.v && rng.v.toUpperCase() !== 'SELF') return 'RNG ' + rng.v;
+    return 'SELF';
+  }
+
   function wireAbilityCardDom(cardEl, ab, slotKey) {
     cardEl.addEventListener('mouseenter', ev => showAbilityTooltip(ab, ev));
     cardEl.addEventListener('mousemove', ev => positionTooltip(ev));
@@ -1343,14 +1352,15 @@
             const isEq = previewState.equipped[g.key] === ab.id;
             const c = document.createElement('div');
             c.className = 'w-ab-card' + (isEq ? ' equipped' : '');
-            c.style.minHeight = '72px';
             c.style.borderLeftColor = isEq ? g.color : '#3A2830';
             if (isEq) c.style.borderColor = g.color;
             c.innerHTML = `
               <div class="w-ab-top">
                 <span class="w-ab-badge" style="${isEq ? `background:${g.color}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'EQUIPPED' : g.pill}</span>
+                <span class="w-ab-stat">${escapeHtml(abilityCardHeadline(ab))}</span>
               </div>
-              <div class="w-ab-name" style="font-size:14px; margin-top:8px;">${escapeHtml(ab.name)}</div>`;
+              <div class="w-ab-name">${escapeHtml(ab.name)}</div>
+              <div class="w-ab-mini">${escapeHtml((ab.chips || []).slice(0, 2).join(' • '))}</div>`;
             wireAbilityCardDom(c, ab, g.key);
             grid.appendChild(c);
           });
@@ -1407,9 +1417,10 @@
           c.innerHTML = `
             <div class="w-ab-top">
               <span class="w-ab-badge" style="${isEq ? `background:${activeSm.c}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'EQUIPPED' : activeSm.pill}</span>
+              <span class="w-ab-stat">${escapeHtml(abilityCardHeadline(ab))}</span>
             </div>
             <div class="w-ab-name" style="font-size:15px; margin-top:8px;">${escapeHtml(ab.name)}</div>
-            <div class="w-ab-mini" style="color:${activeSm.c}; margin-top:8px;">${escapeHtml((ab.chips||[]).slice(0,2).join('  •  '))}</div>`;
+            <div class="w-ab-mini" style="color:${activeSm.c}; margin-top:8px;">${escapeHtml((ab.chips||[]).slice(0,2).join(' • '))}</div>`;
           wireAbilityCardDom(c, ab, previewState.pauseSlot);
           cards.appendChild(c);
         });
