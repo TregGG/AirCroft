@@ -21,17 +21,16 @@ namespace AirCroft.Abilities
         [SerializeField] private float _recastArmDelaySeconds = 0.35f;
         [SerializeField] private float _postBlastCooldownSeconds = 0.8f;
 
+        public override float TelemetryDamageScore => Mathf.Max(_directCollisionDamage, BaseParams.Damage);
+        public override string TelemetryDamageLabel => Mathf.RoundToInt(Mathf.Max(_directCollisionDamage, BaseParams.Damage)).ToString();
+        public override float TelemetryRangeMeters => BaseParams.BlastRadius > 10f ? BaseParams.BlastRadius : 175f;
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
-            float blastMax = p.Damage > 1f ? p.Damage : 100f;
-            float blastRad = p.BlastRadius > 10f ? p.BlastRadius : 175f;
-            chips.Add($"RAM {Mathf.RoundToInt(_directCollisionDamage)} / BLAST {Mathf.RoundToInt(blastMax)}");
-            chips.Add($"RAD {Mathf.RoundToInt(blastRad)}M");
             chips.Add("DR 60%");
             chips.Add($"DUR {p.DurationSeconds:0.#}S");
-            chips.Add(FormatResourceChip());
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

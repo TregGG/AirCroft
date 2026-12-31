@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.PhaseBlinkAbilitySO
   _abilityId: tac_phase_blink
   _displayName: Phase Blink
-  _description: Instantly warps forward along your aim vector with brief phase protection; disrupts incoming missiles for 0.5s before they re-lock. Disabled while EMP-stunned.
+  _description: "Warps forward along aim with brief phase protection; disrupts missiles for 0.5s. Disabled while EMP-stunned."
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 2

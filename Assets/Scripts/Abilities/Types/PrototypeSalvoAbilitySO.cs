@@ -20,15 +20,21 @@ namespace AirCroft.Abilities
 
         public void SetRocketPrefab(NetworkObject prefab) => _rocketPrefab = prefab;
 
+        public override float TelemetryDamageScore => BaseParams.Damage * Mathf.Max(1, BaseParams.ProjectileCount);
+        public override string TelemetryDamageLabel
+        {
+            get
+            {
+                int cnt = Mathf.Max(1, BaseParams.ProjectileCount);
+                return cnt > 1 ? $"{Mathf.RoundToInt(BaseParams.Damage)}x{cnt}" : Mathf.RoundToInt(BaseParams.Damage).ToString();
+            }
+        }
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
-            int cnt = Mathf.Max(1, p.ProjectileCount);
-            chips.Add(cnt > 1 ? $"DMG {Mathf.RoundToInt(p.Damage)}x{cnt}" : $"DMG {Mathf.RoundToInt(p.Damage)}");
             chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
-            chips.Add($"SPD {Mathf.RoundToInt(p.ProjectileSpeed)}M/S");
             chips.Add(FormatResourceChip());
         }
 

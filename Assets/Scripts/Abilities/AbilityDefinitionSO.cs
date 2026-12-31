@@ -43,6 +43,31 @@ namespace AirCroft.Abilities
         public virtual bool UsesTargetRange => false;
         public virtual bool RequiresRadarLock => false;
 
+        /// <summary>Unified DAMAGE telemetry score for comparison bars (0 for non-damaging utilities).</summary>
+        public virtual float TelemetryDamageScore => _baseParams.Damage > 0.1f ? _baseParams.Damage : 0f;
+
+        /// <summary>Unified DAMAGE bar value text (e.g. "45x2", "85", "0").</summary>
+        public virtual string TelemetryDamageLabel => _baseParams.Damage > 0.1f ? Mathf.RoundToInt(_baseParams.Damage).ToString() : "0";
+
+        /// <summary>Unified RANGE telemetry value in meters for comparison bars (0 for self-cast abilities).</summary>
+        public virtual float TelemetryRangeMeters => (UsesTargetRange && _baseParams.Range > 1f) ? _baseParams.Range : 0f;
+
+        /// <summary>Unified RANGE bar value text (e.g. "950M", "SELF").</summary>
+        public virtual string TelemetryRangeLabel => TelemetryRangeMeters > 1f ? $"{Mathf.RoundToInt(TelemetryRangeMeters)}M" : "SELF";
+
+        /// <summary>Compact top-right headline stat for ability cards (DMG / RNG / SELF).</summary>
+        public string TelemetryHeadlineStat
+        {
+            get
+            {
+                if (TelemetryDamageScore > 0.1f)
+                    return $"DMG {TelemetryDamageLabel}";
+                if (TelemetryRangeMeters > 1f)
+                    return $"RNG {TelemetryRangeLabel}";
+                return "SELF";
+            }
+        }
+
         public bool IsCompatibleWith(AbilitySlotType slot)
         {
             return !_restrictToPreferredSlot || _preferredSlot == slot;
@@ -71,8 +96,8 @@ namespace AirCroft.Abilities
         }
 
         /// <summary>
-        /// Populates concise, accurate telemetry stat chips (damage, range, radius, duration, cooldown, etc.)
-        /// for the Cyberdeck Hangar Lobby and Pause Menu inspectors.
+        /// Populates 2 concise, unique telemetry stat chips (excluding DAMAGE and RANGE which live in the common bars)
+        /// for the Cyberdeck Hangar Lobby and Pause Menu cards and inspectors.
         /// </summary>
         public virtual void FillTelemetryChips(List<string> chips)
         {
@@ -81,12 +106,12 @@ namespace AirCroft.Abilities
 
             chips.Clear();
             AbilityRuntimeParams p = _baseParams;
-            if (p.Damage > 0.1f)
-                chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
-            if (UsesTargetRange && p.Range > 1f)
-                chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
-            if (p.DurationSeconds > 0.1f && p.Damage <= 0.1f)
+            if (p.DurationSeconds > 0.1f)
                 chips.Add($"DUR {p.DurationSeconds:0.#}S");
+            else if (p.BlastRadius > 1f)
+                chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
+            else
+                chips.Add("TACTICAL");
             chips.Add(FormatResourceChip());
         }
 

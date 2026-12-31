@@ -18,10 +18,7 @@
                 <ui:VisualElement class="hull-panel-v2" picking-mode="Ignore">
                     <ac:ChamferFrameElement open-bracket-mode="true" cut-size="14" stroke-width="1.5" rail-width="5" stroke-color="#FF3B5CE0" rail-color="#FF3B5C" fill-color="#0E070CE0" class="screen-root" />
                     <ui:VisualElement class="hull-header-row" picking-mode="Ignore">
-                        <ui:VisualElement picking-mode="Ignore">
-                            <ui:Label text="HULL INTEGRITY" class="type-label" style="color: #FF3B5C;" picking-mode="Ignore" />
-                            <ui:Label name="hud-hull-sub" text="CHASSIS MK.IV  •  60HZ" class="type-micro" style="color: #C6D8E4;" picking-mode="Ignore" />
-                        </ui:VisualElement>
+                        <ui:Label text="HULL INTEGRITY" class="type-label" style="color: #FF3B5C;" picking-mode="Ignore" />
                         <ui:Label name="hud-hull-value" text="100 / 100" class="hull-value-big" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ac:SlantedBarElement name="hud-hull-bar" segment-count="16" fill-fraction="1" active-color="#FF3B5C" inactive-color="#2A141EE0" skew-pixels="5" gap-pixels="3" style="height: 12px;" />
@@ -60,7 +57,6 @@
             <ui:VisualElement name="bottom-dock" class="bottom-dock-v2" picking-mode="Ignore">
                 <ui:VisualElement name="quick-strips-container" class="quick-strips-container hidden" picking-mode="Ignore" />
                 <ui:VisualElement name="ability-dock-row" class="hud-slots-row-v2" picking-mode="Ignore" />
-                <ui:Label text="[MMB] LOCK   •   [C] FREE-AIM   •   [T] CHAT   •   [TAB] BOARD   •   [ESC] PAUSE" class="hud-controls-hint-v2" picking-mode="Ignore" />
             </ui:VisualElement>
 
             <!-- Compact Kill Confirmation Popup -->
@@ -129,9 +125,7 @@
                 <ac:ChamferFrameElement cut-size="22" stroke-width="1.5" rail-width="6" stroke-color="#FF3B5CB8" rail-color="#FCEE09" corner-accent-color="#5EF6FF" fill-color="#12090FF0" class="screen-root" />
 
                 <ui:VisualElement class="main-menu-brand">
-                    <ui:Label text="VICTORIA BAY // AERIAL INTERCEPTION" class="main-menu-kicker" />
                     <ui:Label text="AIRCROFT" class="type-display" />
-                    <ui:Label name="mm-net-subtitle" text="STEAM SDR P2P + LAN  •  60HZ SERVER-AUTHORITATIVE" class="main-menu-sub" />
                     <ui:Label name="mm-steam-status-pill" text="○ STEAM OFFLINE // LAN MODE" class="steam-status-pill" />
                 </ui:VisualElement>
 
@@ -139,11 +133,6 @@
                     <ui:Button name="mm-play-btn" text="01 // PLAY" class="btn-v2 btn-v2--primary main-menu-btn" />
                     <ui:Button name="mm-settings-btn" text="02 // SETTINGS" class="btn-v2 btn-v2--secondary main-menu-btn" />
                     <ui:Button name="mm-quit-btn" text="03 // QUIT GAME" class="btn-v2 btn-v2--ghost-danger main-menu-btn main-menu-btn--last" />
-                </ui:VisualElement>
-
-                <ui:VisualElement class="main-menu-footer">
-                    <ui:Label text="3 CHASSIS  •  19 SYSTEMS" class="type-micro-bold" style="color: #9AB0BE;" />
-                    <ui:Label text="STEAM MULTIPLAYER" class="type-micro-bold" style="color: #5EF6FF;" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -157,7 +146,6 @@
             <ui:VisualElement class="lobby-header">
                 <ui:VisualElement class="lobby-title-block">
                     <ui:Label text="AIRCROFT // LOBBY BROWSER" class="type-title" />
-                    <ui:Label text="SEARCH PUBLIC &amp; PRIVATE LOBBIES OR HOST YOUR OWN SECTOR" class="type-micro" style="color: #9AB0BE; margin-top: 2px;" />
                 </ui:VisualElement>
                 <ui:VisualElement class="browser-header-right">
                     <ui:Label name="browser-steam-status-pill" text="○ STEAM OFFLINE // LAN MODE" class="steam-status-pill" style="margin-top: 0; margin-right: 12px;" />
@@ -187,7 +175,6 @@
 
                     <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
                         <ui:Label text="02 // HOST MATCH" class="type-h2" style="color: #5EF6FF;" />
-                        <ui:Label text="STEAM P2P" class="type-micro-bold" style="color: #9AB0BE;" />
                     </ui:VisualElement>
 
                     <ui:Button name="browser-host-btn" text="+ HOST NEW LOBBY" class="btn-v2 btn-v2--primary" style="height: 48px; margin-bottom: 16px;" />
@@ -242,7 +229,6 @@
             <ui:VisualElement class="lobby-header">
                 <ui:VisualElement class="lobby-title-block">
                     <ui:Label text="AIRCROFT // DEPLOYMENT BAY" class="type-title" />
-                    <ui:Label text="CONFIGURE CHASSIS &amp; CYBERDECK SYSTEMS BEFORE LAUNCH" class="type-micro" style="color: #9AB0BE; margin-top: 2px;" />
                 </ui:VisualElement>
                 <ui:Label name="lobby-status-pill" text="NEON NIGHT  •  PORT 7770  •  PRE-MATCH" class="lobby-status-pill" />
             </ui:VisualElement>
@@ -274,23 +260,8 @@
 
                     <!-- Client-Only Read-Only Sector Box -->
                     <ui:VisualElement name="hangar-client-sector-box" class="hangar-sector-box hidden">
-                        <ui:Label text="ACTIVE SECTOR (HOST CONTROLLED)" class="type-micro" />
+                        <ui:Label text="ACTIVE SECTOR (HOST)" class="type-micro" />
                         <ui:Label name="hangar-client-sector-label" text="VICTORIA BAY // NEON NIGHT" class="type-label" style="color: #5EF6FF; margin-top: 4px;" />
-                    </ui:VisualElement>
-
-                    <ui:VisualElement class="hangar-match-info">
-                        <ui:VisualElement class="info-kv-row">
-                            <ui:Label text="MODE" class="type-micro" />
-                            <ui:Label text="FREE-FOR-ALL AIRSPACE" class="type-micro-bold" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="info-kv-row">
-                            <ui:Label text="PRIMARY WEAPON" class="type-micro" />
-                            <ui:Label text="LMB AUTOCANNON (HEAT)" class="type-micro-bold" style="color: #F2FAFF;" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="info-kv-row info-kv-row--last">
-                            <ui:Label text="OPTICS" class="type-micro" />
-                            <ui:Label text="MMB LOCK  •  C FREE-AIM" class="type-micro-bold" style="color: #5EF6FF;" />
-                        </ui:VisualElement>
                     </ui:VisualElement>
 
                     <ui:VisualElement class="lobby-left-spacer" />
@@ -305,19 +276,17 @@
 
                     <ui:VisualElement class="panel-section-hdr">
                         <ui:Label text="02 // AIRCRAFT CHASSIS" class="type-h2" style="color: #FCEE09;" />
-                        <ui:Label text="BALANCED FLIGHT MODEL  •  3 AIRFRAMES" class="type-micro-bold" style="color: #9AB0BE;" />
                     </ui:VisualElement>
 
                     <ui:VisualElement name="hangar-jet-row" class="hangar-jet-row" />
 
                     <ui:VisualElement class="panel-section-hdr">
                         <ui:Label text="03 // CYBERDECK LOADOUT MATRIX" class="type-h2" style="color: #5EF6FF;" />
-                        <ui:Label text="HOVER TO COMPARE  •  CLICK TO EQUIP" class="type-micro-bold" style="color: #9AB0BE;" />
                     </ui:VisualElement>
 
                     <ui:ScrollView name="lobby-loadout-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="slot-matrix-scroll" />
 
-                    <!-- Docked Telemetry Inspector with Relative Comparison Bars -->
+                    <!-- Docked Telemetry Inspector: 2 Unique Stat Chips + 2 Common Bars (DAMAGE & RANGE) -->
                     <ui:VisualElement name="lobby-inspector" class="inspector-v2">
                         <ui:VisualElement class="inspector-left-col">
                             <ui:VisualElement class="inspector-icon-box">
@@ -326,9 +295,10 @@
                             <ui:VisualElement style="flex-grow: 1; flex-direction: column;">
                                 <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 4px;">
                                     <ui:Label name="inspector-name" text="ROCKET SALVO" class="type-h3" style="margin-right: 12px;" />
-                                    <ui:Label name="inspector-slot-tag" text="RMB // SECONDARY FIRE" class="type-micro-bold" style="color: #5EF6FF;" />
+                                    <ui:Label name="inspector-slot-tag" text="RMB // SECONDARY" class="type-micro-bold" style="color: #5EF6FF;" />
                                 </ui:VisualElement>
-                                <ui:Label name="inspector-desc" text="Hover or click any Cyberdeck system to inspect ballistic telemetry." class="type-body-sm" style="white-space: normal;" />
+                                <ui:VisualElement name="inspector-chips-row" class="inspector-chips-row" />
+                                <ui:Label name="inspector-desc" text="Launches twin high-velocity wing rockets that converge sharply on your crosshair." class="type-body-sm" style="white-space: normal;" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:VisualElement name="inspector-stats-row" class="inspector-bars-col" />
@@ -393,32 +363,31 @@
                 <ui:VisualElement name="pause-pane-loadout" class="pause-content-wrap">
                     <ui:VisualElement class="pause-loadout-cols">
                         <ui:VisualElement class="pause-left-col">
-                            <ui:Label text="SELECT A SLOT TO QUEUE FOR NEXT RESPAWN" class="type-micro-bold" style="color: #5EF6FF; margin-bottom: 10px;" />
                             <ui:VisualElement name="pause-slot-selector-row" class="pause-slot-selector-row" />
 
                             <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
-                                <ui:Label name="pause-slot-options-title" text="SECONDARY FIRE OPTIONS [RMB]" class="type-label" style="color: #5EF6FF;" />
+                                <ui:Label name="pause-slot-options-title" text="SECONDARY [RMB]" class="type-label" style="color: #5EF6FF;" />
                                 <ui:Button name="pause-cancel-swaps-btn" text="CANCEL SWAPS" class="btn-v2 btn-v2--ghost hidden" style="height: 28px;" />
                             </ui:VisualElement>
                             <ui:VisualElement name="pause-options-grid" class="pause-options-grid" />
                         </ui:VisualElement>
 
                         <ui:VisualElement class="pause-right-col">
-                            <ui:Label text="TELEMETRY INSPECTOR" class="type-micro-bold" style="color: #FCEE09; margin-bottom: 10px;" />
-                            <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 10px;">
+                            <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
                                 <ui:VisualElement class="inspector-icon-box" style="width: 44px; height: 44px; min-width: 44px;">
                                     <ac:AbilityGlyphElement name="pause-inspector-glyph" ability-id="proto_rocket_salvo" glyph-color="#5EF6FF" style="width: 28px; height: 28px;" />
                                 </ui:VisualElement>
                                 <ui:VisualElement style="flex-direction: column; flex-grow: 1;">
                                     <ui:Label name="pause-inspector-name" text="ROCKET SALVO" class="type-h3" />
-                                    <ui:Label name="pause-inspector-slot-tag" text="RMB // SECONDARY FIRE" class="type-micro-bold" style="color: #5EF6FF;" />
+                                    <ui:Label name="pause-inspector-slot-tag" text="RMB // SECONDARY" class="type-micro-bold" style="color: #5EF6FF;" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
-                            <ui:Label name="pause-inspector-desc" text="Hover any Cyberdeck system to compare ballistic stats." class="type-body-sm" style="white-space: normal; margin-bottom: 12px;" />
+                            <ui:VisualElement name="pause-inspector-chips-row" class="inspector-chips-row" style="margin-bottom: 8px;" />
+                            <ui:Label name="pause-inspector-desc" text="Launches twin high-velocity wing rockets that converge sharply on your crosshair." class="type-body-sm" style="white-space: normal; margin-bottom: 12px;" />
                             <ui:VisualElement name="pause-inspector-stats-row" style="flex-direction: column; margin-bottom: 16px;" />
 
                             <ui:VisualElement style="border-top-width: 1px; border-top-color: #3A2830; padding-top: 12px;">
-                                <ui:Label text="QUEUED NEXT-RESPAWN DECK" class="type-micro-bold" style="color: #9AB0BE; margin-bottom: 8px;" />
+                                <ui:Label text="NEXT RESPAWN" class="type-micro-bold" style="color: #9AB0BE; margin-bottom: 8px;" />
                                 <ui:VisualElement name="pause-queued-deck-col" style="flex-direction: column;" />
                             </ui:VisualElement>
                         </ui:VisualElement>
@@ -467,8 +436,7 @@
                                     <ui:Button name="pause-invert-y-btn" text="INVERT PITCH Y: OFF" class="btn-v2 btn-v2--secondary" style="height: 34px;" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
-                            <ui:Label name="pause-gamepad-status" text="GAMEPAD: NOT DETECTED (AUTO-SWITCHES ON INPUT)" class="type-micro-bold" style="color: #FCEE09; margin-bottom: 4px;" />
-                            <ui:Label text="L-STICK: STEER / CURSOR  •  R-STICK: ROLL / ZOOM / 360° / SCROLL  •  RT/LT: FIRE  •  RB/LB: THROTTLE / TABS  •  A: TAC / SELECT  •  B/R3: FREE-LOOK / BACK  •  X: ULT  •  Y: LOCK" class="type-micro" style="color: #A8BAC8; white-space: normal;" />
+                            <ui:Label name="pause-gamepad-status" text="GAMEPAD: NOT DETECTED (AUTO-SWITCHES ON INPUT)" class="type-micro-bold" style="color: #FCEE09;" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>

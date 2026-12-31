@@ -40,9 +40,6 @@ namespace AirCroft.Abilities
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
             chips.Add($"EMP {p.DurationSeconds:0.#}S");
-            chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
-            chips.Add($"SPD {Mathf.RoundToInt(p.ProjectileSpeed)}M/S");
             chips.Add(FormatResourceChip());
         }
 

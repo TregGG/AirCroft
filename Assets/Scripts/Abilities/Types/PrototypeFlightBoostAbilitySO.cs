@@ -19,17 +19,9 @@ namespace AirCroft.Abilities
             AbilityRuntimeParams p = BaseParams;
             bool isCobra = (AbilityId != null && AbilityId.ToLowerInvariant().Contains("cobra")) || p.SpeedMultiplier < 0.98f;
             if (isCobra)
-            {
                 chips.Add($"TURN x{p.TurnMultiplier:0.##}");
-                chips.Add($"DUR {p.DurationSeconds:0.#}S");
-                chips.Add("SPEED RESTORE");
-            }
             else
-            {
                 chips.Add($"SPD x{p.SpeedMultiplier:0.##}");
-                chips.Add($"DUR {p.DurationSeconds:0.#}S");
-                chips.Add($"ROLL x{p.RollMultiplier:0.##}");
-            }
             chips.Add(FormatResourceChip());
         }
 

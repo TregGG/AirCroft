@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.EmpNovaAbilitySO
   _abilityId: ult_emp_nova
   _displayName: EMP Arena Nova
-  _description: Unleashes a 550m shockwave that destroys nearby enemy missiles, drones, and clones, EMP-stuns hostiles, and resets your weapon heat.
+  _description: "Shockwave destroying nearby enemy missiles, drones, and clones while EMP-stunning hostiles and venting heat."
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 3

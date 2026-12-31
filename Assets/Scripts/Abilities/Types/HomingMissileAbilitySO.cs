@@ -34,11 +34,8 @@ namespace AirCroft.Abilities
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
-            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
-            chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
-            chips.Add($"LOCK {Mathf.RoundToInt(_lockConeHalfAngleDeg)}\u00B0");
             chips.Add(FormatResourceChip());
+            chips.Add($"BLAST {Mathf.RoundToInt(p.BlastRadius)}M");
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

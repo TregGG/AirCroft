@@ -164,12 +164,14 @@ namespace AirCroft.UI
         private AbilityGlyphElement _inspectorGlyph;
         private Label _inspectorSlotTag;
         private Label _inspectorName;
+        private VisualElement _inspectorChipsRow;
         private VisualElement _inspectorStatsRow;
         private Label _inspectorDesc;
 
         private AbilityGlyphElement _pauseInspectorGlyph;
         private Label _pauseInspectorSlotTag;
         private Label _pauseInspectorName;
+        private VisualElement _pauseInspectorChipsRow;
         private VisualElement _pauseInspectorStatsRow;
         private Label _pauseInspectorDesc;
         private readonly List<string> _telemetryChipBuffer = new(8);
@@ -588,12 +590,14 @@ namespace AirCroft.UI
             _inspectorGlyph = _root.Q<AbilityGlyphElement>("inspector-glyph");
             _inspectorSlotTag = _root.Q<Label>("inspector-slot-tag");
             _inspectorName = _root.Q<Label>("inspector-name");
+            _inspectorChipsRow = _root.Q<VisualElement>("inspector-chips-row");
             _inspectorStatsRow = _root.Q<VisualElement>("inspector-stats-row");
             _inspectorDesc = _root.Q<Label>("inspector-desc");
 
             _pauseInspectorGlyph = _root.Q<AbilityGlyphElement>("pause-inspector-glyph");
             _pauseInspectorSlotTag = _root.Q<Label>("pause-inspector-slot-tag");
             _pauseInspectorName = _root.Q<Label>("pause-inspector-name");
+            _pauseInspectorChipsRow = _root.Q<VisualElement>("pause-inspector-chips-row");
             _pauseInspectorStatsRow = _root.Q<VisualElement>("pause-inspector-stats-row");
             _pauseInspectorDesc = _root.Q<Label>("pause-inspector-desc");
 
@@ -1837,18 +1841,7 @@ namespace AirCroft.UI
                 top.Add(title);
                 top.Add(activePill);
 
-                Label desig = new Label(entry.Designation);
-                desig.pickingMode = PickingMode.Ignore;
-                desig.AddToClassList("type-micro-bold");
-                desig.style.color = entry.AccentColor;
-
-                Label desc = new Label(TrimSentence(entry.Description, 68));
-                desc.pickingMode = PickingMode.Ignore;
-                desc.AddToClassList("jet-card-desc");
-
                 info.Add(top);
-                info.Add(desig);
-                info.Add(desc);
 
                 VisualElement stage = new VisualElement();
                 stage.pickingMode = PickingMode.Ignore;
@@ -2775,7 +2768,7 @@ namespace AirCroft.UI
                 badge.style.backgroundColor = accent;
                 badge.AddToClassList("hidden");
 
-                Label statLbl = new Label(GetPrimaryKeyStat(def));
+                Label statLbl = new Label(def.TelemetryHeadlineStat);
                 statLbl.pickingMode = PickingMode.Ignore;
                 statLbl.AddToClassList("type-micro-bold");
                 statLbl.style.color = Muted;
@@ -2792,8 +2785,8 @@ namespace AirCroft.UI
                 glyphWrap.AddToClassList("ability-glyph-wrap");
                 AbilityGlyphElement glyph = new AbilityGlyphElement();
                 glyph.SetGlyph(def.AbilityId, accent);
-                glyph.style.width = 24;
-                glyph.style.height = 24;
+                glyph.style.width = 22;
+                glyph.style.height = 22;
                 glyphWrap.Add(glyph);
 
                 Label nameLbl = new Label(def.DisplayName);
@@ -2804,8 +2797,13 @@ namespace AirCroft.UI
                 mainRow.Add(glyphWrap);
                 mainRow.Add(nameLbl);
 
+                Label miniLbl = new Label(FormatUniqueChipsSummary(def));
+                miniLbl.pickingMode = PickingMode.Ignore;
+                miniLbl.AddToClassList("ability-card-mini");
+
                 card.Add(topRow);
                 card.Add(mainRow);
+                card.Add(miniLbl);
 
                 string abilityId = def.AbilityId;
                 AbilityDefinitionSO capturedDef = def;
@@ -3204,7 +3202,7 @@ namespace AirCroft.UI
                     top.pickingMode = PickingMode.Ignore;
                     top.AddToClassList("ability-card-top");
 
-                    Label badge = new Label(isQueued ? "NEXT LIFE" : (isActive ? "ACTIVE" : GetPrimaryKeyStat(opt)));
+                    Label badge = new Label(isQueued ? "NEXT LIFE" : (isActive ? "ACTIVE" : SlotKey(_pauseActiveSlot)));
                     badge.pickingMode = PickingMode.Ignore;
                     if (isQueued || isActive)
                     {
@@ -3216,15 +3214,20 @@ namespace AirCroft.UI
                         badge.AddToClassList("type-micro-bold");
                         badge.style.color = Muted;
                     }
+                    Label optStat = new Label(opt.TelemetryHeadlineStat);
+                    optStat.pickingMode = PickingMode.Ignore;
+                    optStat.AddToClassList("type-micro-bold");
+                    optStat.style.color = Muted;
                     top.Add(badge);
+                    top.Add(optStat);
 
                     VisualElement body = new VisualElement();
                     body.pickingMode = PickingMode.Ignore;
                     body.AddToClassList("ability-card-body");
 
                     AbilityGlyphElement optGlyph = new AbilityGlyphElement();
-                    optGlyph.style.width = 24;
-                    optGlyph.style.height = 24;
+                    optGlyph.style.width = 22;
+                    optGlyph.style.height = 22;
                     optGlyph.style.marginRight = 8;
                     optGlyph.SetGlyph(abilityId, activeAccent);
 
@@ -3234,8 +3237,15 @@ namespace AirCroft.UI
 
                     body.Add(optGlyph);
                     body.Add(nameLbl);
+
+                    Label optMini = new Label(FormatUniqueChipsSummary(opt));
+                    optMini.pickingMode = PickingMode.Ignore;
+                    optMini.AddToClassList("ability-card-mini");
+                    optMini.style.color = activeAccent;
+
                     card.Add(top);
                     card.Add(body);
+                    card.Add(optMini);
 
                     AbilityDefinitionSO capturedOpt = opt;
                     AbilitySlotType capturedSlot = _pauseActiveSlot;
@@ -4742,6 +4752,7 @@ namespace AirCroft.UI
                 _inspectorGlyph,
                 _inspectorSlotTag,
                 _inspectorName,
+                _inspectorChipsRow,
                 _inspectorStatsRow,
                 _inspectorDesc);
         }
@@ -4755,6 +4766,7 @@ namespace AirCroft.UI
                 _pauseInspectorGlyph,
                 _pauseInspectorSlotTag,
                 _pauseInspectorName,
+                _pauseInspectorChipsRow,
                 _pauseInspectorStatsRow,
                 _pauseInspectorDesc);
         }
@@ -4766,6 +4778,7 @@ namespace AirCroft.UI
             AbilityGlyphElement glyph,
             Label slotTag,
             Label nameLabel,
+            VisualElement chipsRow,
             VisualElement statsRow,
             Label descLabel)
         {
@@ -4784,39 +4797,40 @@ namespace AirCroft.UI
             if (nameLabel != null)
                 nameLabel.text = def.DisplayName.ToUpperInvariant();
 
+            if (chipsRow != null)
+            {
+                chipsRow.Clear();
+                _telemetryChipBuffer.Clear();
+                def.FillTelemetryChips(_telemetryChipBuffer);
+                int count = Mathf.Min(2, _telemetryChipBuffer.Count);
+                for (int i = 0; i < count; i++)
+                {
+                    Label chip = new Label(_telemetryChipBuffer[i]);
+                    chip.pickingMode = PickingMode.Ignore;
+                    chip.AddToClassList("inspector-chip");
+                    if (i == 0)
+                        chip.AddToClassList("inspector-chip--primary");
+                    else
+                        chip.style.borderLeftColor = slotCol;
+                    chipsRow.Add(chip);
+                }
+            }
+
             if (statsRow != null)
             {
                 statsRow.Clear();
-                AbilityRuntimeParams p = def.BaseParams;
-                List<AbilityDefinitionSO> peers = GetChoicesForSlot(slot);
 
-                float maxDmg = 1f, maxRng = 1f, maxCd = 1f;
-                for (int i = 0; i < peers.Count; i++)
-                {
-                    maxDmg = Mathf.Max(maxDmg, peers[i].BaseParams.Damage);
-                    maxRng = Mathf.Max(maxRng, peers[i].BaseParams.Range);
-                    float peerCd = peers[i].ResourceMode == AbilityResourceMode.Charges
-                        ? peers[i].BaseParams.ChargeRegenSeconds
-                        : Mathf.Max(peers[i].BaseParams.CooldownSeconds, peers[i].BaseParams.DurationSeconds);
-                    maxCd = Mathf.Max(maxCd, peerCd);
-                }
+                const float maxDamageRef = 125f;
+                const float maxRangeRef = 2400f;
 
-                float dmgFrac = p.Damage > 0.1f ? Mathf.Clamp01(p.Damage / maxDmg) : (p.DurationSeconds > 0.1f ? Mathf.Clamp01(p.DurationSeconds / 10f) : 0.45f);
-                string dmgLabel = p.Damage > 0.1f ? "POWER" : "EFFECT";
-                string dmgVal = p.Damage > 0.1f ? $"{Mathf.RoundToInt(p.Damage)} DMG" : (p.DurationSeconds > 0.1f ? $"{p.DurationSeconds:0.#}S DUR" : "UTILITY");
+                float dmgScore = def.TelemetryDamageScore;
+                float dmgFrac = dmgScore > 0.1f ? Mathf.Clamp(dmgScore / maxDamageRef, 0.08f, 1f) : 0f;
 
-                float rngFrac = p.Range > 1f ? Mathf.Clamp01(p.Range / Mathf.Max(maxRng, 500f)) : 0.35f;
-                string rngVal = p.Range > 1f ? $"{Mathf.RoundToInt(p.Range)}M" : "SELF";
+                float rngMeters = def.TelemetryRangeMeters;
+                float rngFrac = rngMeters > 1f ? Mathf.Clamp(rngMeters / maxRangeRef, 0.08f, 1f) : 0f;
 
-                float cdSec = def.ResourceMode == AbilityResourceMode.Charges ? p.ChargeRegenSeconds : p.CooldownSeconds;
-                float cdFrac = def.ResourceMode == AbilityResourceMode.UltimateCharge ? 1f : Mathf.Clamp01(1f - (cdSec / Mathf.Max(maxCd + 2f, 12f)));
-                string cdVal = def.ResourceMode == AbilityResourceMode.UltimateCharge ? "100% ULT"
-                    : def.ResourceMode == AbilityResourceMode.Charges ? $"{p.MaxCharges}X / {p.ChargeRegenSeconds:0.#}S"
-                    : $"{cdSec:0.#}S CD";
-
-                AddComparisonBar(statsRow, dmgLabel, dmgFrac, dmgVal, slotCol, false);
-                AddComparisonBar(statsRow, "RANGE", rngFrac, rngVal, slotCol, false);
-                AddComparisonBar(statsRow, "CYCLE", cdFrac, cdVal, slotCol, true);
+                AddComparisonBar(statsRow, "DAMAGE", dmgFrac, def.TelemetryDamageLabel, slotCol, false);
+                AddComparisonBar(statsRow, "RANGE", rngFrac, def.TelemetryRangeLabel, slotCol, true);
             }
 
             if (descLabel != null)
@@ -4828,6 +4842,20 @@ namespace AirCroft.UI
                         : "Modular Cyberdeck flight combat system. Armed immediately on launch.");
                 descLabel.text = desc;
             }
+        }
+
+        private string FormatUniqueChipsSummary(AbilityDefinitionSO def)
+        {
+            if (def == null)
+                return string.Empty;
+
+            _telemetryChipBuffer.Clear();
+            def.FillTelemetryChips(_telemetryChipBuffer);
+            if (_telemetryChipBuffer.Count == 0)
+                return string.Empty;
+            if (_telemetryChipBuffer.Count == 1)
+                return _telemetryChipBuffer[0];
+            return $"{_telemetryChipBuffer[0]}  \u2022  {_telemetryChipBuffer[1]}";
         }
 
         private void AddComparisonBar(VisualElement parent, string label, float frac, string valText, Color accent, bool isLast)
@@ -4842,7 +4870,7 @@ namespace AirCroft.UI
             SlantedBarElement bar = new SlantedBarElement
             {
                 SegmentCount = 12,
-                FillFraction = Mathf.Clamp(frac, 0.12f, 1f),
+                FillFraction = frac <= 0.001f ? 0f : Mathf.Clamp(frac, 0.08f, 1f),
                 ActiveColor = accent,
                 InactiveColor = BarTrackDark,
                 SkewPixels = 3f,

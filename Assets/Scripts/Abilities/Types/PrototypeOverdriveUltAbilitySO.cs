@@ -15,9 +15,7 @@ namespace AirCroft.Abilities
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
             chips.Add($"SPD x{p.SpeedMultiplier:0.##}");
-            chips.Add($"TURN x{p.TurnMultiplier:0.##}");
             chips.Add($"DUR {p.DurationSeconds:0.#}S");
-            chips.Add(FormatResourceChip());
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

@@ -22,16 +22,15 @@ namespace AirCroft.Abilities
 
         public float MissileRelockDelaySeconds => _missileRelockDelaySeconds;
 
+        public override float TelemetryRangeMeters => BaseParams.Range > 10f ? BaseParams.Range : 280f;
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
-            AbilityRuntimeParams p = BaseParams;
-            float dist = p.Range > 10f ? p.Range : 280f;
-            chips.Add($"WARP {Mathf.RoundToInt(dist)}M");
-            if (p.DurationSeconds > 0.01f)
-                chips.Add($"PHASE {p.DurationSeconds:0.##}S");
             if (_breakIncomingMissileLocks)
                 chips.Add(_missileRelockDelaySeconds > 0.001f ? $"RELOCK {_missileRelockDelaySeconds:0.#}S" : "BREAKS LOCK");
+            else
+                chips.Add($"PHASE {BaseParams.DurationSeconds:0.##}S");
             chips.Add(FormatResourceChip());
         }
 

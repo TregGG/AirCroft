@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Abilities.KamikazeAbilitySO
   _abilityId: ult_kamikaze
   _displayName: Kamikaze
-  _description: Become a 3x-speed living missile with 60% damage reduction and weapons locked. Rams for 125 DMG or recast [E] / expire for a 175m blast.
+  _description: "3x-speed living missile with 60% damage reduction (weapons locked). Rams for 125 DMG or recast [E] to detonate."
   _icon: {fileID: 0}
   _restrictToPreferredSlot: 0
   _preferredSlot: 3

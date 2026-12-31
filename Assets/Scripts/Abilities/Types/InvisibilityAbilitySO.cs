@@ -29,9 +29,7 @@ namespace AirCroft.Abilities
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
             chips.Add($"CLOAK {p.DurationSeconds:0.#}S");
-            chips.Add("BREAKS LOCK");
-            chips.Add($"KILL RESET {_killRetriggerWindowSeconds:0.#}S");
-            chips.Add(FormatResourceChip());
+            chips.Add("KILL RESET");
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

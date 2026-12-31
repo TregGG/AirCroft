@@ -15,14 +15,15 @@ namespace AirCroft.Abilities
     {
         public override bool UsesTargetRange => true;
 
+        public override float TelemetryDamageScore => BaseParams.Damage * 3f;
+        public override string TelemetryDamageLabel => $"{Mathf.RoundToInt(BaseParams.Damage)}/SHT";
+        public override float TelemetryRangeMeters => BaseParams.Range > 1f ? BaseParams.Range : 900f;
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
-            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)} / SHOT");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
             chips.Add($"{p.FireRatePerSecond:0.#} RDS/S");
-            chips.Add($"SPD {Mathf.RoundToInt(p.ProjectileSpeed)}M/S");
             chips.Add(FormatResourceChip());
         }
 

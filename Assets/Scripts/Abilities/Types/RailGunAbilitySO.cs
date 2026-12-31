@@ -17,10 +17,6 @@ namespace AirCroft.Abilities
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
-            AbilityRuntimeParams p = BaseParams;
-            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
-            chips.Add($"SPD {Mathf.RoundToInt(p.ProjectileSpeed)}M/S");
             chips.Add("360\u00B0 AIM");
             chips.Add(FormatResourceChip());
         }

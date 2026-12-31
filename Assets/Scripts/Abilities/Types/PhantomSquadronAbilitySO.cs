@@ -21,15 +21,16 @@ namespace AirCroft.Abilities
 
         public void SetWingmanPrefab(NetworkObject prefab) => _wingmanPrefab = prefab;
 
+        public override float TelemetryDamageScore => Mathf.Max(BaseParams.Damage * 8f, 28f);
+        public override string TelemetryDamageLabel => $"{Mathf.RoundToInt(BaseParams.Damage)}/SHT";
+        public override float TelemetryRangeMeters => BaseParams.Range > 100f ? BaseParams.Range : 800f;
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
             chips.Add("2 WINGMEN");
-            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)} / SHOT");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
             chips.Add($"DUR {p.DurationSeconds:0.#}S");
-            chips.Add(FormatResourceChip());
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();

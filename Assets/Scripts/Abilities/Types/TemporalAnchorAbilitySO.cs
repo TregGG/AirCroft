@@ -33,10 +33,7 @@ namespace AirCroft.Abilities
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
-            AbilityRuntimeParams p = BaseParams;
-            chips.Add($"WINDOW {p.DurationSeconds:0.#}S");
             chips.Add($"HEAL {Mathf.RoundToInt(_healLostHealthFraction * 100f)}%");
-            chips.Add("BREAKS LOCK");
             chips.Add(FormatResourceChip());
         }
 

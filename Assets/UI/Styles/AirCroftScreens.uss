@@ -762,9 +762,9 @@
 .jet-card-v2 {
     flex-grow: 1;
     flex-basis: 0;
-    height: 116px;
+    height: 92px;
     margin-right: 12px;
-    padding: 12px 14px;
+    padding: 10px 14px;
     flex-direction: row;
     align-items: center;
     background-color: var(--bg-card-idle);
@@ -873,9 +873,9 @@
 .ability-card-v2 {
     flex-grow: 1;
     flex-basis: 0;
-    height: 76px;
+    height: 88px;
     margin-right: 10px;
-    padding: 10px 12px;
+    padding: 8px 11px;
     flex-direction: column;
     justify-content: space-between;
     background-color: var(--bg-card-idle);
@@ -930,12 +930,49 @@
 }
 
 .ability-glyph-wrap {
-    width: 26px;
-    height: 26px;
-    min-width: 26px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
     margin-right: 8px;
     align-items: center;
     justify-content: center;
+}
+
+.ability-card-mini {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Medium SDF.asset");
+}
+
+.inspector-chips-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.inspector-chip {
+    padding: 2px 7px;
+    margin-right: 6px;
+    font-size: 10.5px;
+    color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.06);
+    border-width: 1px;
+    border-left-width: 3px;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-left-color: var(--accent-cyan);
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/JetBrainsMono-Bold SDF.asset");
+}
+
+.inspector-chip--primary {
+    color: var(--accent-yellow);
+    background-color: rgba(252, 238, 9, 0.12);
+    border-color: rgba(252, 238, 9, 0.35);
+    border-left-color: var(--accent-yellow);
 }
 
 /* Docked Telemetry Inspector with Relative Comparison Bars */
@@ -1763,9 +1800,9 @@
 .pause-option-card {
     flex-grow: 1;
     flex-basis: 0;
-    height: 82px;
+    height: 92px;
     margin-right: 10px;
-    padding: 10px 12px;
+    padding: 9px 12px;
     flex-direction: column;
     justify-content: space-between;
     background-color: var(--bg-card-idle);

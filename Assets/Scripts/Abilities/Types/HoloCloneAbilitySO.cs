@@ -31,9 +31,7 @@ namespace AirCroft.Abilities
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
-            chips.Add($"DECOY {Mathf.RoundToInt(_cloneHealth)} HP");
-            chips.Add($"DUR {p.DurationSeconds:0.#}S");
-            chips.Add("BAITS LOCKS");
+            chips.Add($"{Mathf.RoundToInt(_cloneHealth)} HP / {p.DurationSeconds:0.#}S");
             chips.Add(FormatResourceChip());
         }
 

@@ -24,15 +24,12 @@ namespace AirCroft.Abilities
 
         public override bool UsesTargetRange => true;
 
+        public override float TelemetryRangeMeters => BaseParams.Range > 50f ? BaseParams.Range : 850f;
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
-            AbilityRuntimeParams p = BaseParams;
-            float maxRange = p.Range > 50f ? p.Range : 850f;
-            chips.Add($"RNG {Mathf.RoundToInt(maxRange)}M");
             chips.Add($"CONE {Mathf.RoundToInt(_forwardConeHalfAngleDeg)}\u00B0");
-            if (_swapGraceSeconds > 0.01f)
-                chips.Add($"GRACE {_swapGraceSeconds:0.##}S");
             chips.Add(FormatResourceChip());
         }
 

@@ -48,14 +48,7 @@ namespace AirCroft.Abilities
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
-            AbilityRuntimeParams p = BaseParams;
-            chips.Add($"JAM {p.DurationSeconds:0.#}S");
-            chips.Add($"RNG {Mathf.RoundToInt(p.Range)}M");
-            int bonusPct = Mathf.RoundToInt(Mathf.Max(0f, (_markedDamageMultiplier - 1f) * 100f));
-            if (bonusPct > 0)
-                chips.Add($"+{bonusPct}% DMG");
-            if (_expiryEmpDurationSeconds > 0.05f)
-                chips.Add($"END EMP {_expiryEmpDurationSeconds:0.#}S");
+            chips.Add("JAM + EMP");
             chips.Add(FormatResourceChip());
         }
         public float OrbitRadius => _orbitRadius;

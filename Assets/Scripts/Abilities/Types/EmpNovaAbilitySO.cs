@@ -21,15 +21,14 @@ namespace AirCroft.Abilities
         [SerializeField] private float _empRollMultiplier = 0.02f;
         [SerializeField] private Color _novaColor = new Color(0.28f, 0.94f, 1f);
 
+        public override float TelemetryRangeMeters => BaseParams.BlastRadius > 1f ? BaseParams.BlastRadius : 550f;
+
         public override void FillTelemetryChips(List<string> chips)
         {
             chips.Clear();
             AbilityRuntimeParams p = BaseParams;
-            chips.Add($"DMG {Mathf.RoundToInt(p.Damage)}");
-            chips.Add($"RAD {Mathf.RoundToInt(p.BlastRadius)}M");
             chips.Add($"EMP {p.DurationSeconds:0.#}S");
             chips.Add("CLEARS AIR");
-            chips.Add(FormatResourceChip());
         }
 
         public override AbilityRuntimeBase CreateRuntime() => new Runtime();
