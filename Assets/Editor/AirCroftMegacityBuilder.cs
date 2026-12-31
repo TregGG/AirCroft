@@ -297,6 +297,11 @@ namespace AirCroft.Editor
                 mat = new Material(sh);
                 AssetDatabase.CreateAsset(mat, path);
             }
+            else if (mat.shader != null && mat.shader.name == "AirCroft/StylizedPBR")
+            {
+                // Preserve Stylized PBR upgrade from Phase 15B
+                return mat;
+            }
             else if (mat.shader != sh)
             {
                 mat.shader = sh;

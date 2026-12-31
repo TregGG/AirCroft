@@ -13,8 +13,9 @@ namespace AirCroft.Editor
     [InitializeOnLoad]
     public static class AirCroftPbrTextureGenerator
     {
-        private const string JetTexDir = "Assets/Textures/PBR/Jets";
-        private const string MatDir = "Assets/Materials/CyberAssets";
+        private const string JetTexDir  = "Assets/Textures/PBR/Jets";
+        private const string CityTexDir = "Assets/Textures/PBR/City";
+        private const string MatDir     = "Assets/Materials/CyberAssets";
         private const string StylizedPbrShaderName = "AirCroft/StylizedPBR";
         private const int TexSize = 1024;
 
@@ -26,6 +27,12 @@ namespace AirCroft.Editor
                     return;
                 if (!File.Exists($"{JetTexDir}/Tex_JetArmor_Normal.png"))
                     GenerateAndApplyJetPbr(logSummary: true);
+                if (!File.Exists($"{CityTexDir}/Tex_CityConcrete_Normal.png"))
+                {
+                    GenerateAndApplyCityPbr(logSummary: true);
+                    AirCroftAssetIntegration.BuildShowcaseMenu();
+                    AirCroftPbrShowcaseBuilder.BuildPbrShowcaseScene(logSummary: true);
+                }
             };
         }
 
@@ -40,6 +47,131 @@ namespace AirCroft.Editor
         public static void GenerateAndApplyJetPbrMenu()
         {
             GenerateAndApplyJetPbr(logSummary: true);
+            AirCroftAssetIntegration.BuildShowcaseMenu();
+        }
+
+        [MenuItem("AirCroft/Assets/Phase 15B: Generate & Apply Megacity Architecture PBR")]
+        public static void GenerateAndApplyCityPbrMenu()
+        {
+            GenerateAndApplyCityPbr(logSummary: true);
+        }
+
+        public static void GenerateAndApplyCityPbr(bool logSummary = true)
+        {
+            Shader pbrShader = Shader.Find(StylizedPbrShaderName);
+            if (pbrShader == null)
+            {
+                Debug.LogError($"[AirCroftPbrTextureGenerator] Shader '{StylizedPbrShaderName}' not found.");
+                return;
+            }
+
+            Directory.CreateDirectory(CityTexDir);
+
+            GenerateArchitecturalConcreteSet();
+            GenerateStructuralSteelSet();
+            AssetDatabase.Refresh();
+
+            PbrTexSet concreteSet = ReloadSetFrom(CityTexDir, "Tex_CityConcrete");
+            PbrTexSet steelSet    = ReloadSetFrom(CityTexDir, "Tex_CitySteel");
+
+            string[] themeFolders =
+            {
+                "Assets/Materials/CyberArena",
+                "Assets/Materials/CyberArena_Day",
+                "Assets/Materials/CyberArena_Sunset"
+            };
+
+            int upgraded = 0;
+            for (int t = 0; t < themeFolders.Length; t++)
+            {
+                string folder = themeFolders[t];
+                bool isDay    = t == 1;
+                bool isSunset = t == 2;
+
+                Color coolRim = isDay ? new Color(0.76f, 0.88f, 1.0f, 1f) : (isSunset ? new Color(1.0f, 0.72f, 0.48f, 1f) : new Color(0.32f, 0.82f, 1.0f, 1f));
+                Color warmRim = isDay ? new Color(1.0f, 0.92f, 0.82f, 1f) : (isSunset ? new Color(1.0f, 0.56f, 0.34f, 1f) : new Color(1.0f, 0.32f, 0.56f, 1f));
+                float concreteRimStr = isDay ? 0.06f : (isSunset ? 0.11f : 0.14f);
+                float steelRimStr    = isDay ? 0.12f : (isSunset ? 0.18f : 0.22f);
+
+                upgraded += ApplyWorldPbrMaterial($"{folder}/Mat_Arch_ConcreteCool.mat", pbrShader, concreteSet,
+                    triplanarScale: 0.085f, bumpScale: 1.25f, metMul: 0.22f, smoothMul: 0.48f, aoStrength: 0.85f,
+                    albedoVar: 0.88f, rimColor: coolRim, rimStrength: concreteRimStr);
+
+                upgraded += ApplyWorldPbrMaterial($"{folder}/Mat_Arch_ConcreteDark.mat", pbrShader, concreteSet,
+                    triplanarScale: 0.085f, bumpScale: 1.30f, metMul: 0.16f, smoothMul: 0.42f, aoStrength: 0.88f,
+                    albedoVar: 0.90f, rimColor: warmRim, rimStrength: concreteRimStr);
+
+                upgraded += ApplyWorldPbrMaterial($"{folder}/Mat_Arch_ConcreteIndigo.mat", pbrShader, concreteSet,
+                    triplanarScale: 0.085f, bumpScale: 1.25f, metMul: 0.22f, smoothMul: 0.48f, aoStrength: 0.85f,
+                    albedoVar: 0.88f, rimColor: coolRim, rimStrength: concreteRimStr);
+
+                upgraded += ApplyWorldPbrMaterial($"{folder}/Mat_Arch_ConcreteWarm.mat", pbrShader, concreteSet,
+                    triplanarScale: 0.085f, bumpScale: 1.25f, metMul: 0.20f, smoothMul: 0.45f, aoStrength: 0.85f,
+                    albedoVar: 0.88f, rimColor: warmRim, rimStrength: concreteRimStr);
+
+                upgraded += ApplyWorldPbrMaterial($"{folder}/Mat_Arena_DarkSteel.mat", pbrShader, steelSet,
+                    triplanarScale: 0.14f, bumpScale: 1.30f, metMul: 0.78f, smoothMul: 0.64f, aoStrength: 0.85f,
+                    albedoVar: 0.85f, rimColor: coolRim, rimStrength: steelRimStr);
+
+                upgraded += ApplyWorldPbrMaterial($"{folder}/Mat_Arena_BronzeSteel.mat", pbrShader, steelSet,
+                    triplanarScale: 0.14f, bumpScale: 1.30f, metMul: 0.76f, smoothMul: 0.62f, aoStrength: 0.85f,
+                    albedoVar: 0.85f, rimColor: warmRim, rimStrength: steelRimStr);
+            }
+
+            BuildVfxShaderEnsurer.EnsureBuildVfxAssets(logSummary: false);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            if (logSummary)
+            {
+                Debug.Log($"[AirCroftPbrTextureGenerator] Phase 15B complete: generated 2 seamless 1024x1024 city PBR sets in '{CityTexDir}' and upgraded {upgraded} architectural materials across Night, Day, and Sunset.");
+            }
+        }
+
+        private static int ApplyWorldPbrMaterial(
+            string matPath,
+            Shader pbrShader,
+            PbrTexSet set,
+            float triplanarScale,
+            float bumpScale,
+            float metMul,
+            float smoothMul,
+            float aoStrength,
+            float albedoVar,
+            Color rimColor,
+            float rimStrength)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                Debug.LogWarning($"[AirCroftPbrTextureGenerator] City material not found: {matPath}");
+                return 0;
+            }
+
+            Color baseCol = mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor") : Color.gray;
+            Color emisCol = mat.HasProperty("_EmissionColor") ? mat.GetColor("_EmissionColor") : Color.black;
+
+            mat.shader = pbrShader;
+            mat.SetColor("_BaseColor", baseCol);
+            mat.SetColor("_EmissionColor", emisCol);
+            mat.SetTexture("_BaseMap", set.Albedo);
+            mat.SetTexture("_BumpMap", set.Normal);
+            mat.SetTexture("_MaskMap", set.Mask);
+
+            mat.SetFloat("_BumpScale", bumpScale);
+            mat.SetFloat("_Metallic", metMul);
+            mat.SetFloat("_Smoothness", smoothMul);
+            mat.SetFloat("_OcclusionStrength", aoStrength);
+            mat.SetFloat("_AlbedoVariation", albedoVar);
+            mat.SetColor("_EdgeWearColor", rimColor);
+            mat.SetFloat("_EdgeWearStrength", rimStrength);
+            mat.SetFloat("_CoordSpace", 1f); // World Space so 20m plazas and 300m supertalls share exact architectural panel scale!
+            mat.SetFloat("_TriplanarScale", triplanarScale);
+            mat.SetFloat("_TriplanarSharpness", 6.0f);
+            mat.enableInstancing = true;
+
+            EditorUtility.SetDirty(mat);
+            return 1;
         }
 
         public static void GenerateAndApplyJetPbr(bool logSummary = true)
@@ -388,7 +520,137 @@ namespace AirCroft.Editor
                 }
             }
 
-            return SavePbrSet("Tex_JetNozzle", albedo, height, mask, normalStrength: 4.0f);
+            return SavePbrSet(JetTexDir, "Tex_JetNozzle", albedo, height, mask, normalStrength: 4.0f);
+        }
+
+        // =========================================================================
+        // 5. BRUTALIST ARCHITECTURAL CONCRETE PANELS (Precast slabs, formwork tie-rods, subtle aggregate)
+        // =========================================================================
+        private static PbrTexSet GenerateArchitecturalConcreteSet()
+        {
+            float[] height = new float[TexSize * TexSize];
+            Color[] albedo = new Color[TexSize * TexSize];
+            Color[] mask   = new Color[TexSize * TexSize];
+
+            // Clean precast architectural panel grid (4 horizontal x 3 vertical slabs per tile)
+            float[] vCuts = { 0.0f, 0.25f, 0.50f, 0.75f, 1.0f };
+            float[] hCuts = { 0.0f, 0.3333f, 0.6667f, 1.0f };
+
+            for (int y = 0; y < TexSize; y++)
+            {
+                float v = (float)y / TexSize;
+                int row = FindBand(v, hCuts, out float vLocal, out float vDistEdge);
+
+                for (int x = 0; x < TexSize; x++)
+                {
+                    float u = (float)x / TexSize;
+                    float uStagger = (u + (row % 2 == 1 ? 0.125f : 0f)) % 1f;
+                    int col = FindBand(uStagger, vCuts, out float uLocal, out float uDistEdge);
+
+                    float slabHash = Hash(col * 43 + row * 19 + 101);
+                    float edgeDist = Mathf.Min(uDistEdge, vDistEdge);
+
+                    // Deep architectural expansion joint + crisp chamfered concrete edge
+                    float seamWidth = 0.0055f;
+                    float bevelWidth = 0.015f;
+                    float seamDepth = 1.0f - SmoothStep(seamWidth * 0.4f, seamWidth, edgeDist);
+                    float bevelEdge = (1.0f - SmoothStep(seamWidth, bevelWidth, edgeDist)) * (1.0f - seamDepth);
+
+                    // Formwork tie-rod cone holes (2x2 symmetrically placed inside each slab)
+                    float tieHole = 0f;
+                    float dTieU = Mathf.Min(Mathf.Abs(uLocal - 0.18f), Mathf.Abs(uLocal - 0.82f));
+                    float dTieV = Mathf.Min(Mathf.Abs(vLocal - 0.24f), Mathf.Abs(vLocal - 0.76f));
+                    float tieDist = Mathf.Sqrt(dTieU * dTieU + dTieV * dTieV);
+                    if (tieDist < 0.022f)
+                        tieHole = (1.0f - SmoothStep(0.007f, 0.018f, tieDist)) * 0.55f;
+
+                    // Multi-octave seamless mineral concrete grain + subtle vertical rain-streak weathering
+                    float broadNoise = TileableValueNoise(u, v, 8) * 0.075f;
+                    float medNoise   = TileableValueNoise(u, v, 24) * 0.045f;
+                    float fineGrain  = TileableValueNoise(u, v, 64) * 0.022f;
+                    float rainStreak = TileableBrushNoise(v, u, 4, 28) * 0.040f * (1f - vLocal * 0.45f);
+
+                    int idx = y * TexSize + x;
+                    float h = 0.62f + (slabHash - 0.5f) * 0.05f + broadNoise + medNoise + fineGrain - seamDepth * 0.50f - tieHole * 0.34f;
+                    height[idx] = Mathf.Clamp01(h);
+
+                    float tone = 0.96f + (slabHash - 0.5f) * 0.14f + broadNoise * 0.9f + medNoise * 0.6f + rainStreak - seamDepth * 0.34f - tieHole * 0.22f;
+                    tone = Mathf.Clamp(tone, 0.45f, 1.08f);
+                    albedo[idx] = new Color(tone, tone, tone, 1f);
+
+                    // Mask: matte concrete with subtle satin/damp patches + strong seam AO
+                    float met = Mathf.Clamp01(0.28f - seamDepth * 0.25f);
+                    float ao  = Mathf.Clamp01(1.0f - seamDepth * 0.75f - tieHole * 0.50f - bevelEdge * 0.15f);
+                    float wear = Mathf.Clamp01(0.50f + bevelEdge * 0.36f - seamDepth * 0.30f);
+                    float smooth = Mathf.Clamp01(0.66f + broadNoise * 1.4f + (slabHash - 0.5f) * 0.18f - seamDepth * 0.45f);
+                    mask[idx] = new Color(met, ao, wear, smooth);
+                }
+            }
+
+            return SavePbrSet(CityTexDir, "Tex_CityConcrete", albedo, height, mask, normalStrength: 5.2f);
+        }
+
+        // =========================================================================
+        // 6. RIBBED STRUCTURAL STEEL & GIRDERS (Bridges, trusses, tower crowns, dark/bronze steel)
+        // =========================================================================
+        private static PbrTexSet GenerateStructuralSteelSet()
+        {
+            float[] height = new float[TexSize * TexSize];
+            Color[] albedo = new Color[TexSize * TexSize];
+            Color[] mask   = new Color[TexSize * TexSize];
+
+            const int ribs = 12;
+            const int tiers = 4;
+
+            for (int y = 0; y < TexSize; y++)
+            {
+                float v = (float)y / TexSize;
+                float tierFrac = (v * tiers) % 1f;
+                int tierIdx = Mathf.FloorToInt(v * tiers);
+                float tierEdge = Mathf.Min(tierFrac, 1f - tierFrac);
+                float crossBeam = 1.0f - SmoothStep(0.03f, 0.075f, tierEdge);
+                float crossGroove = 1.0f - SmoothStep(0.008f, 0.022f, tierEdge);
+
+                for (int x = 0; x < TexSize; x++)
+                {
+                    float u = (float)x / TexSize;
+                    float ribFrac = (u * ribs) % 1f;
+                    int ribIdx = Mathf.FloorToInt(u * ribs);
+                    float ribEdge = Mathf.Min(ribFrac, 1f - ribFrac);
+
+                    // Raised trapezoidal architectural steel flute profile
+                    float flute = SmoothStep(0.08f, 0.22f, ribEdge);
+                    float panelHash = Hash(ribIdx * 29 + tierIdx * 53 + 17);
+                    float brushed = TileableBrushNoise(u, v, 40, 8) * 0.055f + TileableValueNoise(u, v, 18) * 0.03f;
+
+                    // Structural bolt heads along horizontal cross-beam flange
+                    float bolt = 0f;
+                    if (crossBeam > 0.25f)
+                    {
+                        float bU = Mathf.Abs(ribFrac - 0.5f);
+                        float bV = Mathf.Abs(tierEdge - 0.048f);
+                        float bDist = Mathf.Sqrt(bU * bU * 0.35f + bV * bV * 3.5f);
+                        if (bDist < 0.09f)
+                            bolt = (1.0f - SmoothStep(0.03f, 0.08f, bDist)) * 0.35f;
+                    }
+
+                    int idx = y * TexSize + x;
+                    float h = 0.42f + flute * 0.32f + crossBeam * 0.16f + bolt * 0.20f + brushed - crossGroove * 0.36f;
+                    height[idx] = Mathf.Clamp01(h);
+
+                    float tone = 0.88f + flute * 0.14f + (panelHash - 0.5f) * 0.10f + brushed * 0.6f + bolt * 0.12f - crossGroove * 0.30f;
+                    tone = Mathf.Clamp(tone, 0.46f, 1.08f);
+                    albedo[idx] = new Color(tone, tone, tone, 1f);
+
+                    float met = Mathf.Clamp01(0.92f + flute * 0.06f - crossGroove * 0.45f);
+                    float ao  = Mathf.Clamp01(0.74f + flute * 0.26f - crossGroove * 0.60f);
+                    float wear = Mathf.Clamp01(0.50f + crossBeam * 0.25f + bolt * 0.35f);
+                    float smooth = Mathf.Clamp01(0.72f + flute * 0.18f + brushed * 1.1f - crossGroove * 0.42f);
+                    mask[idx] = new Color(met, ao, wear, smooth);
+                }
+            }
+
+            return SavePbrSet(CityTexDir, "Tex_CitySteel", albedo, height, mask, normalStrength: 4.8f);
         }
 
         // =========================================================================
@@ -396,11 +658,16 @@ namespace AirCroft.Editor
         // =========================================================================
         private static PbrTexSet SavePbrSet(string baseName, Color[] albedo, float[] height, Color[] mask, float normalStrength)
         {
+            return SavePbrSet(JetTexDir, baseName, albedo, height, mask, normalStrength);
+        }
+
+        private static PbrTexSet SavePbrSet(string dir, string baseName, Color[] albedo, float[] height, Color[] mask, float normalStrength)
+        {
             Color[] normals = HeightToNormalMap(height, TexSize, normalStrength);
 
-            string albPath  = $"{JetTexDir}/{baseName}_Albedo.png";
-            string normPath = $"{JetTexDir}/{baseName}_Normal.png";
-            string maskPath = $"{JetTexDir}/{baseName}_Mask.png";
+            string albPath  = $"{dir}/{baseName}_Albedo.png";
+            string normPath = $"{dir}/{baseName}_Normal.png";
+            string maskPath = $"{dir}/{baseName}_Mask.png";
 
             WritePng(albPath, albedo, TexSize);
             WritePng(normPath, normals, TexSize);
@@ -414,16 +681,18 @@ namespace AirCroft.Editor
             ConfigureTextureImporter(normPath, isNormal: true, isSRGB: false);
             ConfigureTextureImporter(maskPath, isNormal: false, isSRGB: false);
 
-            return ReloadSet(baseName);
+            return ReloadSetFrom(dir, baseName);
         }
 
-        private static PbrTexSet ReloadSet(string baseName)
+        private static PbrTexSet ReloadSet(string baseName) => ReloadSetFrom(JetTexDir, baseName);
+
+        private static PbrTexSet ReloadSetFrom(string dir, string baseName)
         {
             return new PbrTexSet
             {
-                Albedo = AssetDatabase.LoadAssetAtPath<Texture2D>($"{JetTexDir}/{baseName}_Albedo.png"),
-                Normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{JetTexDir}/{baseName}_Normal.png"),
-                Mask   = AssetDatabase.LoadAssetAtPath<Texture2D>($"{JetTexDir}/{baseName}_Mask.png")
+                Albedo = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{baseName}_Albedo.png"),
+                Normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{baseName}_Normal.png"),
+                Mask   = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{baseName}_Mask.png")
             };
         }
 
