@@ -485,134 +485,136 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'aircroft_ui_studio_v2_steam';
+  const STORAGE_KEY = 'aircroft_ui_studio_v3_minimal';
   const CANVAS_W = 1920;
   const CANVAS_H = 1080;
 
   // =========================================================================
-  // REAL LIVE AIRCROFT 19-ABILITY CATALOG (1:1 FROM UNITY Assets/Settings/Abilities)
+  // MINIMALIST 19-ABILITY CATALOG:
+  //   • 2 common bars for ALL abilities: DAMAGE & RANGE
+  //   • 2 unique chips per ability (never duplicating Damage or Range)
   // =========================================================================
   const DEFAULT_ABILITIES = {
     basic: [
       {
-        id: 'proto_basic_cannon', short: 'CANNON', name: 'Autocannon', slot: 'LMB // BASIC FIRE', color: '#F2FAFF',
-        chips: ['DMG 10 / SHOT', 'RNG 1100M', '10 RDS/S', 'SPD 780M/S', 'HEAT'],
-        bars: [{ l: 'DAMAGE', v: '10/SHT', p: 42 }, { l: 'RANGE', v: '1100M', p: 62 }, { l: 'SPEED', v: '780M/S', p: 58 }],
-        desc: 'Rapid-fire nose autocannon firing high-velocity ballistic rounds that inherit aircraft speed. Manage barrel heat to avoid lockouts.'
+        id: 'proto_basic_cannon', short: 'CANNON', name: 'Autocannon', slot: 'LMB // BASIC', color: '#F2FAFF',
+        chips: ['10 RDS/S', 'HEAT'],
+        bars: [{ l: 'DAMAGE', v: '10/SHT', p: 35 }, { l: 'RANGE', v: '1100M', p: 46 }],
+        desc: 'Rapid-fire nose autocannon firing ballistic rounds that inherit jet speed. Watch barrel heat.'
       }
     ],
     secondary: [
       {
-        id: 'proto_rocket_salvo', short: 'SALVO', name: 'Rocket Salvo', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
-        chips: ['DMG 45x2', 'BLAST 18M', 'RNG 950M', 'SPD 400M/S', '4X / 3.5S'],
-        bars: [{ l: 'DAMAGE', v: '90 MAX', p: 88 }, { l: 'RANGE', v: '950M', p: 54 }, { l: 'TEMPO', v: '4X / 3.5S', p: 86 }],
-        desc: 'Launches twin high-velocity wing rockets that converge sharply on your crosshair for heavy splash damage.'
+        id: 'proto_rocket_salvo', short: 'SALVO', name: 'Rocket Salvo', slot: 'RMB // SECONDARY', color: '#5EF6FF',
+        chips: ['BLAST 18M', '4X / 3.5S'],
+        bars: [{ l: 'DAMAGE', v: '45x2', p: 72 }, { l: 'RANGE', v: '950M', p: 40 }],
+        desc: 'Launches twin converging wing rockets onto your crosshair for heavy splash damage.'
       },
       {
-        id: 'sec_homing_missile', short: 'HOMING', name: 'Homing Missile', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
-        chips: ['DMG 32', 'BLAST 15M', 'RNG 950M', 'LOCK 48°', '4X / 6.5S'],
-        bars: [{ l: 'DAMAGE', v: '32', p: 45 }, { l: 'RANGE', v: '950M', p: 54 }, { l: 'TRACKING', v: '62°/S', p: 72 }],
-        desc: 'Fires a radar-guided missile at your [MMB] locked target inside a 48 deg forward cone; actively weaves around city buildings.'
+        id: 'sec_homing_missile', short: 'HOMING', name: 'Homing Missile', slot: 'RMB // SECONDARY', color: '#5EF6FF',
+        chips: ['LOCK 48°', '4X / 6.5S'],
+        bars: [{ l: 'DAMAGE', v: '32', p: 26 }, { l: 'RANGE', v: '950M', p: 40 }],
+        desc: 'Radar-guided missile tracking your [MMB] lock inside a 48° cone; weaves around city buildings.'
       },
       {
-        id: 'sec_shock_rocket', short: 'SHOCK', name: 'Shock Rocket', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
-        chips: ['EMP 2.5S', 'BLAST 26M', 'RNG 1100M', 'SPD 780M/S', 'CD 8S'],
-        bars: [{ l: 'EMP STUN', v: '2.5S', p: 92 }, { l: 'BLAST', v: '26M', p: 85 }, { l: 'RANGE', v: '1100M', p: 64 }],
-        desc: 'Fires a bullet-speed EMP warhead with a wide 26m proximity blast that stalls hit aircraft in mid-air and disables Phase Blink.'
+        id: 'sec_shock_rocket', short: 'SHOCK', name: 'Shock Rocket', slot: 'RMB // SECONDARY', color: '#5EF6FF',
+        chips: ['EMP 2.5S', 'CD 8S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: '1100M', p: 46 }],
+        desc: 'Bullet-speed EMP warhead with a 26m proximity blast that stalls aircraft and disables Phase Blink.'
       },
       {
-        id: 'sec_rail_gun', short: 'RAIL', name: '360 Rail Gun', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
-        chips: ['DMG 85', 'RNG 1800M', 'SPD 1560M/S', '360° AIM', 'CD 8S'],
-        bars: [{ l: 'DAMAGE', v: '85', p: 95 }, { l: 'RANGE', v: '1800M', p: 100 }, { l: 'SPEED', v: '1560M/S', p: 100 }],
-        desc: 'Hold [RMB] to orbit 360 deg free-aim without turning your jet; release to fire an ultra-fast long-range sniper rail slug.'
+        id: 'sec_rail_gun', short: 'RAIL', name: '360 Rail Gun', slot: 'RMB // SECONDARY', color: '#5EF6FF',
+        chips: ['360° AIM', 'CD 8S'],
+        bars: [{ l: 'DAMAGE', v: '85', p: 68 }, { l: 'RANGE', v: '1800M', p: 75 }],
+        desc: 'Hold [RMB] to orbit 360° free-aim without turning; release to fire a high-velocity rail slug.'
       },
       {
-        id: 'sec_manual_rocket', short: 'MANUAL', name: 'Manual Missile', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
-        chips: ['DMG 55', 'BLAST 16M', 'FUEL 4S', 'SPD 392M/S', '2X / 8S'],
-        bars: [{ l: 'DAMAGE', v: '55', p: 70 }, { l: 'TURN', v: '135°/S', p: 96 }, { l: 'FUEL', v: '4.0S', p: 68 }],
-        desc: 'Fires a wire-guided missile; keep an enemy inside the HUD guidance circle during its 4s fuel burn to steer directly onto them.'
+        id: 'sec_manual_rocket', short: 'MANUAL', name: 'Manual Missile', slot: 'RMB // SECONDARY', color: '#5EF6FF',
+        chips: ['FUEL 4S', '2X / 8S'],
+        bars: [{ l: 'DAMAGE', v: '55', p: 44 }, { l: 'RANGE', v: 'GUIDE', p: 80 }],
+        desc: 'Wire-guided warhead; keep an enemy inside the HUD guidance circle during its 4s burn to steer onto them.'
       },
       {
-        id: 'sec_hacking_drone', short: 'HACK', name: 'Hacking Drone', slot: 'RMB // SECONDARY FIRE', color: '#5EF6FF',
-        chips: ['JAM 14S', 'RNG 1100M', '+5% DMG', 'END EMP 1.4S', 'CD 11S'],
-        bars: [{ l: 'JAM DUR', v: '14.0S', p: 94 }, { l: 'RANGE', v: '1100M', p: 64 }, { l: 'END EMP', v: '1.4S', p: 60 }],
-        desc: 'Deploys a 1-HP seeker drone onto your [MMB] target that jams their radar, boosts damage taken, and EMP-stuns if not shot down.'
+        id: 'sec_hacking_drone', short: 'HACK', name: 'Hacking Drone', slot: 'RMB // SECONDARY', color: '#5EF6FF',
+        chips: ['JAM 14S', 'CD 11S'],
+        bars: [{ l: 'DAMAGE', v: '15', p: 12 }, { l: 'RANGE', v: '1100M', p: 46 }],
+        desc: '1-HP seeker drone that jams enemy radar, amplifies damage taken, and EMP-stuns if not shot down.'
       }
     ],
     tactical: [
       {
-        id: 'proto_afterburner', short: 'BURN', name: 'Afterburner', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
-        chips: ['SPD x1.55', 'DUR 2.8S', 'ROLL x1.1', 'CD 7S'],
-        bars: [{ l: 'SPEED', v: '1.55X', p: 82 }, { l: 'DURATION', v: '2.8S', p: 58 }, { l: 'COOLDOWN', v: '7.0S', p: 75 }],
-        desc: 'Ignites emergency thruster surge for 1.55x airspeed and faster roll authority to close gaps or outrun pursuit.'
+        id: 'proto_afterburner', short: 'BURN', name: 'Afterburner', slot: 'SPC // TACTICAL', color: '#FCEE09',
+        chips: ['SPD x1.55', 'CD 7S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        desc: 'Emergency thruster surge granting 1.55x airspeed and brisk roll authority for 2.8s.'
       },
       {
-        id: 'tac_cobra_turn', short: 'COBRA', name: 'Cobra Snap-Turn', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
-        chips: ['TURN x2.45', 'DUR 0.7S', 'SPEED RESTORE', 'CD 8S'],
-        bars: [{ l: 'TURN', v: '2.45X', p: 100 }, { l: 'SNAP', v: '0.7S', p: 85 }, { l: 'COOLDOWN', v: '8.0S', p: 68 }],
-        desc: 'Airbrakes into a sharp 2.45x turn-rate reversal for rapid 180 deg dogfight snaps, then restores your original speed on exit.'
+        id: 'tac_cobra_turn', short: 'COBRA', name: 'Cobra Snap-Turn', slot: 'SPC // TACTICAL', color: '#FCEE09',
+        chips: ['TURN x2.45', 'CD 8S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        desc: 'Airbrakes into a sharp 2.45x turn-rate reversal for 0.7s, then restores your original speed.'
       },
       {
-        id: 'tac_phase_blink', short: 'BLINK', name: 'Phase Blink', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
-        chips: ['WARP 280M', 'PHASE 0.35S', 'RELOCK 0.5S', 'CD 4S'],
-        bars: [{ l: 'WARP', v: '280M', p: 90 }, { l: 'COOLDOWN', v: '4.0S', p: 98 }, { l: 'PHASE', v: '0.35S', p: 60 }],
-        desc: 'Instantly warps forward along your aim vector with brief phase protection; disrupts incoming missiles for 0.5s before they re-lock. Disabled while EMP-stunned.'
+        id: 'tac_phase_blink', short: 'BLINK', name: 'Phase Blink', slot: 'SPC // TACTICAL', color: '#FCEE09',
+        chips: ['RELOCK 0.5S', 'CD 4S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: '280M', p: 12 }],
+        desc: 'Warps forward along aim with brief phase protection; disrupts missiles for 0.5s. Disabled while EMP-stunned.'
       },
       {
-        id: 'tac_temporal_anchor', short: 'REWIND', name: 'Temporal Rewind', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
-        chips: ['WINDOW 7S', 'HEAL 55%', 'BREAKS LOCK', 'CD 13S'],
-        bars: [{ l: 'HEAL', v: '55% HP', p: 88 }, { l: 'WINDOW', v: '7.0S', p: 80 }, { l: 'COOLDOWN', v: '13.0S', p: 45 }],
-        desc: 'Press once to place a Time Anchor; press again within 7s to rewind back, permanently break missile locks, and heal 55% of damage taken.'
+        id: 'tac_temporal_anchor', short: 'REWIND', name: 'Temporal Rewind', slot: 'SPC // TACTICAL', color: '#FCEE09',
+        chips: ['HEAL 55%', 'CD 13S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        desc: 'Drop a 7s Time Anchor; press again to rewind back, permanently break missile locks, and heal 55% lost HP.'
       },
       {
-        id: 'tac_spatial_switch', short: 'SWITCH', name: 'Spatial Switch', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
-        chips: ['RNG 850M', 'CONE 32°', 'GRACE 0.25S', 'CD 14S'],
-        bars: [{ l: 'RANGE', v: '850M', p: 76 }, { l: 'CONE', v: '32°', p: 62 }, { l: 'COOLDOWN', v: '14.0S', p: 40 }],
-        desc: 'Instantly swaps sky positions and orientations with your [MMB] locked enemy (or closest hostile inside your forward 32 deg cone).'
+        id: 'tac_spatial_switch', short: 'SWITCH', name: 'Spatial Switch', slot: 'SPC // TACTICAL', color: '#FCEE09',
+        chips: ['CONE 32°', 'CD 14S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: '850M', p: 35 }],
+        desc: 'Instantly swaps sky position and orientation with your [MMB] locked target or closest front hostile.'
       },
       {
-        id: 'tac_holo_clone', short: 'CLONE', name: 'Holo-Clone', slot: 'SPC // TACTICAL THRUST', color: '#FCEE09',
-        chips: ['DECOY 25 HP', 'DUR 8S', 'BAITS LOCKS', 'CD 11S'],
-        bars: [{ l: 'DECOY HP', v: '25 HP', p: 65 }, { l: 'DURATION', v: '8.0S', p: 85 }, { l: 'COOLDOWN', v: '11.0S', p: 54 }],
-        desc: 'Deploys a 25 HP holographic decoy jet mimicking your visuals, nameplate, and radar signature to bait gunfire, locks, and missiles.'
+        id: 'tac_holo_clone', short: 'CLONE', name: 'Holo-Clone', slot: 'SPC // TACTICAL', color: '#FCEE09',
+        chips: ['25 HP / 8S', 'CD 11S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        desc: 'Deploys a 25 HP holographic decoy jet mimicking your nameplate and radar signature to bait fire and locks.'
       }
     ],
     ultimate: [
       {
-        id: 'proto_overdrive_ult', short: 'OVERDRV', name: 'Overdrive', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
-        chips: ['SPD x1.45', 'TURN x1.4', 'DUR 4.5S', 'ULT 100%'],
-        bars: [{ l: 'SPEED', v: '1.45X', p: 78 }, { l: 'AGILITY', v: '1.40X', p: 82 }, { l: 'DURATION', v: '4.5S', p: 54 }],
-        desc: 'Unleashes full Cyberdeck flight overdrive, boosting top speed (1.45x), turn rate (1.4x), and roll agility simultaneously for 4.5s.'
+        id: 'proto_overdrive_ult', short: 'OVERDRV', name: 'Overdrive', slot: 'E // ULTIMATE', color: '#FF3B5C',
+        chips: ['SPD x1.45', 'DUR 4.5S'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        desc: 'Full Cyberdeck flight overdrive boosting speed (1.45x), turn rate (1.4x), and roll agility for 4.5s.'
       },
       {
-        id: 'ult_missile_swarm', short: 'SWARM', name: 'Missile Swarm', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
-        chips: ['DMG 15x8', 'BLAST 12M', 'RNG 2400M', 'CONE 60°', 'ULT 100%'],
-        bars: [{ l: 'TOTAL DMG', v: '120 MAX', p: 96 }, { l: 'RANGE', v: '2400M', p: 100 }, { l: 'LOCK CONE', v: '60°', p: 90 }],
-        desc: 'Fires 8 fanning micro homing missiles that curve onto your locked target or split across all hostiles within a wide 60 deg cone.'
+        id: 'ult_missile_swarm', short: 'SWARM', name: 'Missile Swarm', slot: 'E // ULTIMATE', color: '#FF3B5C',
+        chips: ['8 MISSILES', 'CONE 60°'],
+        bars: [{ l: 'DAMAGE', v: '15x8', p: 96 }, { l: 'RANGE', v: '2400M', p: 100 }],
+        desc: 'Fires 8 fanning micro homing missiles that curve onto your lock or split across hostiles in a 60° cone.'
       },
       {
-        id: 'ult_emp_nova', short: 'EMP NOVA', name: 'EMP Arena Nova', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
-        chips: ['DMG 22', 'RAD 550M', 'EMP 2.5S', 'CLEARS AIR', 'ULT 100%'],
-        bars: [{ l: 'RADIUS', v: '550M', p: 100 }, { l: 'EMP STUN', v: '2.5S', p: 95 }, { l: 'UTILITY', v: 'CLEARS ALL', p: 100 }],
-        desc: 'Unleashes a 550m shockwave that destroys nearby enemy missiles, drones, and clones, EMP-stuns hostiles, and resets your weapon heat.'
+        id: 'ult_emp_nova', short: 'EMP NOVA', name: 'EMP Arena Nova', slot: 'E // ULTIMATE', color: '#FF3B5C',
+        chips: ['EMP 2.5S', 'CLEARS AIR'],
+        bars: [{ l: 'DAMAGE', v: '22', p: 18 }, { l: 'RANGE', v: '550M', p: 23 }],
+        desc: 'Shockwave destroying nearby enemy missiles, drones, and clones while EMP-stunning hostiles and venting heat.'
       },
       {
-        id: 'ult_invisibility', short: 'CLOAK', name: 'Invisibility', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
-        chips: ['CLOAK 15S', 'BREAKS LOCK', 'KILL RESET 3S', 'ULT 100%'],
-        bars: [{ l: 'CLOAK DUR', v: '15.0S', p: 100 }, { l: 'STEALTH', v: 'FULL', p: 100 }, { l: 'RETRIGGER', v: '3.0S KILL', p: 88 }],
-        desc: 'Cloaks your aircraft and radar signature for 15s and breaks missile locks until you attack; scoring a kill within 3s retriggers cloak once.'
+        id: 'ult_invisibility', short: 'CLOAK', name: 'Invisibility', slot: 'E // ULTIMATE', color: '#FF3B5C',
+        chips: ['CLOAK 15S', 'KILL RESET'],
+        bars: [{ l: 'DAMAGE', v: '0', p: 0 }, { l: 'RANGE', v: 'SELF', p: 0 }],
+        desc: 'Cloaks visuals and radar for 15s and breaks locks until you fire; a kill within 3s retriggers cloak once.'
       },
       {
-        id: 'ult_phantom_squadron', short: 'PHANTOM', name: 'Phantom Squadron', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
-        chips: ['2 WINGMEN', 'DMG 4 / SHOT', 'RNG 800M', 'DUR 6.5S', 'ULT 100%'],
-        bars: [{ l: 'ESCORT', v: '2 JETS', p: 90 }, { l: 'RANGE', v: '800M', p: 66 }, { l: 'DURATION', v: '6.5S', p: 72 }],
-        desc: 'Summons 2 spectral AI wingman jets flanking your wings that automatically fire lead-aimed bursts at enemies within 800m.'
+        id: 'ult_phantom_squadron', short: 'PHANTOM', name: 'Phantom Squadron', slot: 'E // ULTIMATE', color: '#FF3B5C',
+        chips: ['2 WINGMEN', 'DUR 6.5S'],
+        bars: [{ l: 'DAMAGE', v: '4/SHT', p: 28 }, { l: 'RANGE', v: '800M', p: 33 }],
+        desc: 'Summons 2 spectral AI wingman jets flanking your wings that fire lead-aimed bursts at nearby hostiles.'
       },
       {
-        id: 'ult_kamikaze', short: 'KAMIKAZE', name: 'Kamikaze', slot: 'E // ULTIMATE SYSTEM', color: '#FF3B5C',
-        chips: ['RAM 125 / BLAST 100', 'RAD 175M', 'DR 60%', 'DUR 9S', 'ULT 100%'],
-        bars: [{ l: 'RAM DMG', v: '125', p: 100 }, { l: 'BLAST RAD', v: '175M', p: 95 }, { l: 'ARMOR DR', v: '60%', p: 76 }],
-        desc: 'Become a 3x-speed living missile with 60% damage reduction and weapons locked. Rams for 125 DMG or recast [E] / expire for a 175m blast.'
+        id: 'ult_kamikaze', short: 'KAMIKAZE', name: 'Kamikaze', slot: 'E // ULTIMATE', color: '#FF3B5C',
+        chips: ['DR 60%', 'DUR 9S'],
+        bars: [{ l: 'DAMAGE', v: '125', p: 100 }, { l: 'RANGE', v: '175M', p: 8 }],
+        desc: '3x-speed living missile with 60% damage reduction (weapons locked). Rams for 125 DMG or recast [E] to detonate.'
       }
     ]
   };
@@ -724,166 +726,155 @@
     return null;
   }
 
-  // Base layouts seeded directly from ./Tools/UILayout.json + UI v2 Phase 13 Steam elements
+  // Minimalist UI v3 layouts — zero filler subtitles, clean breathing room, preserves user's UILayout.json edits
   function buildDefaultScreens() {
     return {
-      // Preserves user's Tools/UILayout.json custom Main Menu slash bars + updates to UI v2 Steam buttons
       mainMenu: [
-        makeEl({ name: 'Left Menu Backing', uiId: 'main-menu-card', type: 'panel', x: 110, y: 150, w: 560, h: 780, anchor: 'center-left', bg: '#0E070D', bgOpacity: 0.92, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FCEE09', railWidth: 6, chamfer: 22 }),
-        makeEl({ name: 'Top Slash Strip', type: 'text', x: 116, y: 143, w: 552, h: 42, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\', font: 'JetBrains Mono', fontSize: 14, letterSpacing: 2.2, textColor: '#5EF6FF' }),
-        makeEl({ name: 'Kicker Subtitle', type: 'text', x: 154, y: 198, w: 472, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'VICTORIA BAY // AERIAL INTERCEPTION', font: 'JetBrains Mono', fontSize: 12, letterSpacing: 2.2, textColor: '#FF3B5C' }),
-        makeEl({ name: 'AirCroft Logo Title', type: 'text', x: 154, y: 228, w: 480, h: 86, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT', font: 'Orbitron', fontSize: 64, fontWeight: '900', letterSpacing: 6, textColor: '#FCEE09' }),
-        makeEl({ name: 'Net Subtitle', uiId: 'mm-net-subtitle', type: 'text', x: 154, y: 318, w: 472, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'STEAM SDR P2P + LAN  •  60HZ SERVER-AUTHORITATIVE', font: 'JetBrains Mono', fontSize: 11, letterSpacing: 1, textColor: '#9AB0BE' }),
-        makeEl({ name: 'Steam Status Pill', uiId: 'mm-steam-status-pill', type: 'chip', x: 154, y: 354, w: 472, h: 36, bg: '#102420', bgOpacity: 0.94, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: '● STEAM ONLINE // TREG_GG  •  P2P READY', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' }),
-        makeEl({ name: '01 // PLAY Button', uiId: 'mm-play-btn', type: 'button', x: 154, y: 428, w: 472, h: 68, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: '01 // PLAY', font: 'Orbitron', fontSize: 20, letterSpacing: 2.4, textColor: '#09060A', textAlign: 'center', uppercase: true }),
-        makeEl({ name: '02 // SETTINGS Button', uiId: 'mm-settings-btn', type: 'button', x: 154, y: 516, w: 472, h: 64, bg: '#181018', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 14, text: '02 // SETTINGS', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#5EF6FF', textAlign: 'center', uppercase: true }),
-        makeEl({ name: '03 // QUIT Button', uiId: 'mm-quit-btn', type: 'button', x: 154, y: 600, w: 472, h: 56, bg: '#1A0B12', bgOpacity: 0.9, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FF3B5C', railWidth: 4, chamfer: 12, text: '03 // QUIT GAME', font: 'Orbitron', fontSize: 15, letterSpacing: 1.8, textColor: '#FF3B5C', textAlign: 'center', uppercase: true }),
-        makeEl({ name: 'Footer Info Strip', type: 'chip', x: 154, y: 842, w: 472, h: 32, bg: '#160B14', bgOpacity: 0.85, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '3 CHASSIS  •  19 SYSTEMS  •  STEAM MULTIPLAYER', font: 'JetBrains Mono', fontSize: 11, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Bottom Slash Strip', type: 'text', x: 114, y: 882, w: 552, h: 42, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '//////////////////////////////////////////////////////', font: 'JetBrains Mono', fontSize: 14, letterSpacing: 2.2, textColor: '#5EF6FF' })
+        makeEl({ name: 'Left Menu Backing', uiId: 'main-menu-card', type: 'panel', x: 110, y: 150, w: 560, h: 780, anchor: 'center-left', bg: '#0E070D', bgOpacity: 0.90, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FCEE09', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Top Slash Strip', type: 'text', x: 116, y: 143, w: 552, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\', font: 'JetBrains Mono', fontSize: 13, letterSpacing: 2.2, textColor: '#5EF6FF' }),
+        makeEl({ name: 'AirCroft Logo Title', type: 'text', x: 154, y: 236, w: 480, h: 86, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT', font: 'Orbitron', fontSize: 64, fontWeight: '900', letterSpacing: 6, textColor: '#FCEE09' }),
+        makeEl({ name: 'Steam Status Pill', uiId: 'mm-steam-status-pill', type: 'chip', x: 154, y: 340, w: 472, h: 36, bg: '#102420', bgOpacity: 0.92, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: '● STEAM ONLINE // TREG_GG', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' }),
+        makeEl({ name: '01 // PLAY Button', uiId: 'mm-play-btn', type: 'button', x: 154, y: 432, w: 472, h: 68, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 14, text: '01 // PLAY', font: 'Orbitron', fontSize: 20, letterSpacing: 2.4, textColor: '#09060A', textAlign: 'center', uppercase: true }),
+        makeEl({ name: '02 // SETTINGS Button', uiId: 'mm-settings-btn', type: 'button', x: 154, y: 520, w: 472, h: 64, bg: '#181018', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 14, text: '02 // SETTINGS', font: 'Orbitron', fontSize: 18, letterSpacing: 2, textColor: '#5EF6FF', textAlign: 'center', uppercase: true }),
+        makeEl({ name: '03 // QUIT Button', uiId: 'mm-quit-btn', type: 'button', x: 154, y: 604, w: 472, h: 56, bg: '#1A0B12', bgOpacity: 0.9, borderColor: '#FF3B5C', borderWidth: 1, railColor: '#FF3B5C', railWidth: 4, chamfer: 12, text: '03 // QUIT', font: 'Orbitron', fontSize: 15, letterSpacing: 1.8, textColor: '#FF3B5C', textAlign: 'center', uppercase: true }),
+        makeEl({ name: 'Bottom Slash Strip', type: 'text', x: 114, y: 882, w: 552, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '//////////////////////////////////////////////////////', font: 'JetBrains Mono', fontSize: 13, letterSpacing: 2.2, textColor: '#5EF6FF' })
       ],
 
       lobbyBrowser: [
-        makeEl({ name: 'Browser Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 88, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
-        makeEl({ name: 'Browser Title', type: 'text', x: 36, y: 16, w: 560, h: 38, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT // LOBBY BROWSER', font: 'Orbitron', fontSize: 26, letterSpacing: 2.5, textColor: '#FCEE09' }),
-        makeEl({ name: 'Browser Subtitle', type: 'text', x: 36, y: 54, w: 620, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SEARCH PUBLIC & PRIVATE LOBBIES OR HOST YOUR OWN SECTOR', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
-        makeEl({ name: 'Steam Connection Pill', uiId: 'browser-steam-status-pill', type: 'chip', x: 1320, y: 24, w: 380, h: 40, anchor: 'top-right', bg: '#102420', bgOpacity: 0.95, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: '● STEAM ONLINE // SDR P2P ACTIVE', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' }),
-        makeEl({ name: 'BACK TO MENU Btn', uiId: 'browser-back-btn', type: 'button', x: 1718, y: 24, w: 168, h: 40, anchor: 'top-right', bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 6, text: 'BACK TO MENU', font: 'JetBrains Mono', fontSize: 12, textColor: '#C6D8E4', textAlign: 'center' }),
+        makeEl({ name: 'Browser Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 80, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.94, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
+        makeEl({ name: 'Browser Title', type: 'text', x: 36, y: 20, w: 520, h: 40, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT // LOBBIES', font: 'Orbitron', fontSize: 26, letterSpacing: 2.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Steam Connection Pill', uiId: 'browser-steam-status-pill', type: 'chip', x: 1380, y: 20, w: 320, h: 40, anchor: 'top-right', bg: '#102420', bgOpacity: 0.95, borderColor: '#2EE59D', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: '● STEAM ONLINE', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D', textAlign: 'center' }),
+        makeEl({ name: 'BACK Btn', uiId: 'browser-back-btn', type: 'button', x: 1718, y: 20, w: 168, h: 40, anchor: 'top-right', bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 6, text: 'BACK', font: 'JetBrains Mono', fontSize: 12, textColor: '#C6D8E4', textAlign: 'center' }),
 
-        makeEl({ name: 'Left Search & Host Column', type: 'panel', x: 32, y: 112, w: 460, h: 936, anchor: 'top-left', bg: '#12090F', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 20 }),
-        makeEl({ name: '01 Pilot & Search Header', type: 'text', x: 56, y: 136, w: 410, h: 26, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // PILOT & SEARCH', font: 'Orbitron', fontSize: 15, letterSpacing: 1.5, textColor: '#FCEE09' }),
-        makeEl({ name: 'Callsign Input', uiId: 'lobby-callsign-input', type: 'input', x: 56, y: 174, w: 412, h: 54, bg: '#0A060A', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'TREG_GG', subtext: 'CALLSIGN', font: 'JetBrains Mono', fontSize: 14 }),
-        makeEl({ name: 'Search Lobby Input', uiId: 'mm-lobby-search-input', type: 'input', x: 56, y: 242, w: 412, h: 54, bg: '#0A060A', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'VICTORIA...', subtext: 'SEARCH LOBBY NAME (CAPS)', font: 'JetBrains Mono', fontSize: 14 }),
-        makeEl({ name: 'Filter ALL', uiId: 'mm-filter-all-btn', type: 'button', x: 56, y: 310, w: 130, h: 36, bg: '#1D1720', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'ALL', font: 'JetBrains Mono', fontSize: 12, textColor: '#FCEE09', textAlign: 'center' }),
-        makeEl({ name: 'Filter PUBLIC', uiId: 'mm-filter-public-btn', type: 'button', x: 196, y: 310, w: 130, h: 36, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: 'PUBLIC', font: 'JetBrains Mono', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Filter PRIVATE', uiId: 'mm-filter-private-btn', type: 'button', x: 336, y: 310, w: 132, h: 36, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: 'PRIVATE', font: 'JetBrains Mono', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'REFRESH LOBBIES Btn', uiId: 'mm-lobby-refresh-btn', type: 'button', x: 56, y: 360, w: 412, h: 42, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'REFRESH LOBBIES', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: '02 Host Match Header', type: 'text', x: 56, y: 426, w: 412, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // HOST MATCH  (STEAM P2P)', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF' }),
-        makeEl({ name: '+ HOST NEW LOBBY Btn', uiId: 'browser-host-btn', type: 'button', x: 56, y: 460, w: 412, h: 56, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 12, text: '+ HOST NEW LOBBY', font: 'Orbitron', fontSize: 16, letterSpacing: 1.8, textColor: '#09060A', textAlign: 'center' }),
-        makeEl({ name: 'Direct IP (LAN) Panel', uiId: 'mm-lan-section', type: 'panel', x: 56, y: 544, w: 412, h: 268, bg: '#0E070D', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 3, chamfer: 10 }),
-        makeEl({ name: 'LAN Toggle Header', uiId: 'browser-lan-toggle-btn', type: 'text', x: 74, y: 558, w: 376, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '03 // DIRECT IP (LAN)  ▾', font: 'JetBrains Mono', fontSize: 12, textColor: '#C6D8E4' }),
-        makeEl({ name: 'LAN IP Input', uiId: 'lobby-ip-input', type: 'input', x: 74, y: 592, w: 256, h: 50, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 2, chamfer: 6, text: '127.0.0.1', subtext: 'HOST IP ADDRESS', font: 'JetBrains Mono', fontSize: 13 }),
-        makeEl({ name: 'LAN Port Input', uiId: 'lobby-port-input', type: 'input', x: 342, y: 592, w: 108, h: 50, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 2, chamfer: 6, text: '7770', subtext: 'UDP PORT', font: 'JetBrains Mono', fontSize: 13 }),
-        makeEl({ name: 'HOST LAN Btn', uiId: 'lan-host-btn', type: 'button', x: 74, y: 660, w: 182, h: 42, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'HOST LAN', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'JOIN IP Btn', uiId: 'lan-join-btn', type: 'button', x: 268, y: 660, w: 182, h: 42, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 4, chamfer: 8, text: 'JOIN IP', font: 'Orbitron', fontSize: 12, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'Left Search & Host Column', type: 'panel', x: 32, y: 108, w: 452, h: 940, anchor: 'top-left', bg: '#12090F', bgOpacity: 0.90, borderColor: '#3A2830', railColor: '#FF3B5C', railWidth: 5, chamfer: 20 }),
+        makeEl({ name: 'Callsign Input', uiId: 'lobby-callsign-input', type: 'input', x: 56, y: 140, w: 404, h: 54, bg: '#0A060A', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'TREG_GG', subtext: 'CALLSIGN', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Search Lobby Input', uiId: 'mm-lobby-search-input', type: 'input', x: 56, y: 210, w: 404, h: 54, bg: '#0A060A', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '', subtext: 'SEARCH LOBBY', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Filter ALL', uiId: 'mm-filter-all-btn', type: 'button', x: 56, y: 280, w: 128, h: 36, bg: '#1D1720', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'ALL', font: 'JetBrains Mono', fontSize: 12, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'Filter PUBLIC', uiId: 'mm-filter-public-btn', type: 'button', x: 194, y: 280, w: 128, h: 36, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: 'PUBLIC', font: 'JetBrains Mono', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Filter PRIVATE', uiId: 'mm-filter-private-btn', type: 'button', x: 332, y: 280, w: 128, h: 36, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: 'PRIVATE', font: 'JetBrains Mono', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'REFRESH Btn', uiId: 'mm-lobby-refresh-btn', type: 'button', x: 56, y: 332, w: 404, h: 42, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'REFRESH', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: '+ HOST LOBBY Btn', uiId: 'browser-host-btn', type: 'button', x: 56, y: 408, w: 404, h: 58, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 12, text: '+ HOST LOBBY', font: 'Orbitron', fontSize: 16, letterSpacing: 1.8, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'Direct IP (LAN) Panel', uiId: 'mm-lan-section', type: 'panel', x: 56, y: 780, w: 404, h: 232, bg: '#0E070D', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 3, chamfer: 10 }),
+        makeEl({ name: 'LAN Toggle Header', uiId: 'browser-lan-toggle-btn', type: 'text', x: 74, y: 796, w: 368, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'DIRECT IP (LAN)  ▾', font: 'JetBrains Mono', fontSize: 12, textColor: '#C6D8E4' }),
+        makeEl({ name: 'LAN IP Input', uiId: 'lobby-ip-input', type: 'input', x: 74, y: 830, w: 248, h: 48, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 2, chamfer: 6, text: '127.0.0.1', subtext: 'IP ADDRESS', font: 'JetBrains Mono', fontSize: 13 }),
+        makeEl({ name: 'LAN Port Input', uiId: 'lobby-port-input', type: 'input', x: 334, y: 830, w: 108, h: 48, bg: '#09060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 2, chamfer: 6, text: '7770', subtext: 'PORT', font: 'JetBrains Mono', fontSize: 13 }),
+        makeEl({ name: 'HOST LAN Btn', uiId: 'lan-host-btn', type: 'button', x: 74, y: 944, w: 178, h: 42, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'HOST LAN', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'JOIN IP Btn', uiId: 'lan-join-btn', type: 'button', x: 264, y: 944, w: 178, h: 42, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 4, chamfer: 8, text: 'JOIN IP', font: 'Orbitron', fontSize: 12, textColor: '#09060A', textAlign: 'center' }),
 
-        makeEl({ name: 'Right Active Lobbies Panel', type: 'panel', x: 516, y: 112, w: 1372, h: 936, anchor: 'stretch', bg: '#12090F', bgOpacity: 0.92, borderColor: '#5EF6FF', railColor: '#FCEE09', railWidth: 5, chamfer: 22 }),
-        makeEl({ name: 'Active Lobbies Header', type: 'text', x: 546, y: 136, w: 500, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'ACTIVE AIRCROFT LOBBIES', font: 'Orbitron', fontSize: 16, letterSpacing: 1.6, textColor: '#5EF6FF' }),
-        makeEl({ name: 'Lobby Count Pill', uiId: 'browser-lobby-count', type: 'text', x: 1660, y: 140, w: 196, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '4 LOBBIES ONLINE', font: 'JetBrains Mono', fontSize: 12, textColor: '#FCEE09', textAlign: 'right' }),
-        makeEl({ name: 'Active Steam Lobbies List', uiId: 'mm-lobby-browser-scroll', type: 'lobbyrows', x: 544, y: 176, w: 1314, h: 726, bg: '#090509', bgOpacity: 0.72, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 2, chamfer: 10 }),
-        makeEl({ name: 'Private Password Prompt', uiId: 'mm-join-password-box', type: 'panel', x: 544, y: 920, w: 1314, h: 102, bg: '#1B0E16', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 10, text: '🔒 ENTER PASSWORD FOR "NIGHTWING SQUAD"  —  [ INPUT PASSWORD ]   [ UNLOCK & JOIN ]   [ CANCEL ]', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' })
+        makeEl({ name: 'Right Active Lobbies Panel', type: 'panel', x: 508, y: 108, w: 1380, h: 940, anchor: 'stretch', bg: '#12090F', bgOpacity: 0.90, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 5, chamfer: 22 }),
+        makeEl({ name: 'Active Lobbies Header', type: 'text', x: 540, y: 134, w: 460, h: 28, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'ACTIVE LOBBIES', font: 'Orbitron', fontSize: 16, letterSpacing: 1.6, textColor: '#5EF6FF' }),
+        makeEl({ name: 'Lobby Count Pill', uiId: 'browser-lobby-count', type: 'text', x: 1660, y: 138, w: 196, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '4 ONLINE', font: 'JetBrains Mono', fontSize: 12, textColor: '#FCEE09', textAlign: 'right' }),
+        makeEl({ name: 'Active Steam Lobbies List', uiId: 'mm-lobby-browser-scroll', type: 'lobbyrows', x: 540, y: 174, w: 1318, h: 740, bg: '#090509', bgOpacity: 0.72, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 2, chamfer: 10 }),
+        makeEl({ name: 'Private Password Prompt', uiId: 'mm-join-password-box', type: 'panel', x: 540, y: 932, w: 1318, h: 86, bg: '#1B0E16', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 10, text: '🔒 PASSWORD FOR "NIGHTWING SQUAD"  —  [ PASSWORD ]   [ UNLOCK ]   [ CANCEL ]', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' })
       ],
 
       hostSetup: [
-        makeEl({ name: 'Host Setup Modal', uiId: 'host-setup-modal', type: 'panel', x: 580, y: 140, w: 760, h: 800, anchor: 'center', bg: '#12090F', bgOpacity: 0.97, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 22 }),
-        makeEl({ name: 'Host Modal Header', type: 'panel', x: 586, y: 140, w: 754, h: 56, bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HOST NEW STEAM LOBBY   —   [ESC] CANCEL', font: 'Orbitron', fontSize: 17, letterSpacing: 1.8, textColor: '#09060A' }),
-        makeEl({ name: 'Host Callsign Input', uiId: 'host-popup-callsign-input', type: 'input', x: 620, y: 224, w: 680, h: 56, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'TREG_GG', subtext: 'PILOT CALLSIGN', font: 'JetBrains Mono', fontSize: 14 }),
-        makeEl({ name: 'Lobby Name Input', uiId: 'mm-lobby-name-input', type: 'input', x: 620, y: 298, w: 680, h: 56, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'VICTORIA BAY DOGFIGHT', subtext: 'LOBBY NAME (CAPS)', font: 'JetBrains Mono', fontSize: 14 }),
-        makeEl({ name: 'Access Label', type: 'text', x: 620, y: 374, w: 300, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'LOBBY ACCESS', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
-        makeEl({ name: 'PUBLIC LOBBY Btn', uiId: 'mm-privacy-public-btn', type: 'button', x: 620, y: 400, w: 332, h: 46, bg: '#1D1720', bgOpacity: 0.98, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 4, chamfer: 8, text: 'PUBLIC LOBBY', font: 'Orbitron', fontSize: 13, textColor: '#FCEE09', textAlign: 'center' }),
-        makeEl({ name: 'PRIVATE (PASSWORD) Btn', uiId: 'mm-privacy-private-btn', type: 'button', x: 968, y: 400, w: 332, h: 46, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'PRIVATE (PASSWORD)', font: 'Orbitron', fontSize: 13, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Lobby Password Input', uiId: 'mm-lobby-password-input', type: 'input', x: 620, y: 464, w: 680, h: 54, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'SKYNET99', subtext: 'LOBBY PASSWORD (SHOWN WHEN PRIVATE)', font: 'JetBrains Mono', fontSize: 14 }),
-        makeEl({ name: 'Max Pilots Label', type: 'text', x: 620, y: 540, w: 300, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'MAX PILOTS', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
-        makeEl({ name: 'Max 4', uiId: 'host-max-4', type: 'button', x: 620, y: 566, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '4', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Max 8', uiId: 'host-max-8', type: 'button', x: 793, y: 566, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '8', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Max 12', uiId: 'host-max-12', type: 'button', x: 966, y: 566, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '12', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Max 16', uiId: 'host-max-16', type: 'button', x: 1140, y: 566, w: 160, h: 42, bg: '#1D1720', bgOpacity: 0.98, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '16', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Starting Sector Label', type: 'text', x: 620, y: 630, w: 400, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'STARTING SECTOR & LIGHTING', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
-        makeEl({ name: 'Sector Night', uiId: 'host-arena-night', type: 'button', x: 620, y: 656, w: 218, h: 46, bg: '#1D1422', bgOpacity: 0.98, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'NEON NIGHT', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Sector Day', uiId: 'host-arena-day', type: 'button', x: 851, y: 656, w: 218, h: 46, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'COASTAL NOON', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Sector Sunset', uiId: 'host-arena-sunset', type: 'button', x: 1082, y: 656, w: 218, h: 46, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'GOLDEN HOUR', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Cancel Host Btn', uiId: 'host-popup-cancel-btn', type: 'button', x: 620, y: 848, w: 170, h: 52, bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 8, text: 'CANCEL', font: 'Orbitron', fontSize: 13, textColor: '#C6D8E4', textAlign: 'center' }),
-        makeEl({ name: 'CREATE LOBBY Btn', uiId: 'mm-confirm-connect-btn', type: 'button', x: 806, y: 848, w: 494, h: 52, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 10, text: 'CREATE LOBBY', font: 'Orbitron', fontSize: 16, letterSpacing: 2, textColor: '#09060A', textAlign: 'center' })
+        makeEl({ name: 'Host Setup Modal', uiId: 'host-setup-modal', type: 'panel', x: 580, y: 150, w: 760, h: 780, anchor: 'center', bg: '#12090F', bgOpacity: 0.97, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Host Modal Header', type: 'panel', x: 586, y: 150, w: 754, h: 54, bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HOST STEAM LOBBY', font: 'Orbitron', fontSize: 17, letterSpacing: 1.8, textColor: '#09060A' }),
+        makeEl({ name: 'Host Callsign Input', uiId: 'host-popup-callsign-input', type: 'input', x: 620, y: 230, w: 680, h: 54, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'TREG_GG', subtext: 'CALLSIGN', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Lobby Name Input', uiId: 'mm-lobby-name-input', type: 'input', x: 620, y: 300, w: 680, h: 54, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: 'VICTORIA BAY DOGFIGHT', subtext: 'LOBBY NAME', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Access Label', type: 'text', x: 620, y: 374, w: 200, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'ACCESS', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'PUBLIC Btn', uiId: 'mm-privacy-public-btn', type: 'button', x: 620, y: 398, w: 332, h: 44, bg: '#1D1720', bgOpacity: 0.98, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 4, chamfer: 8, text: 'PUBLIC', font: 'Orbitron', fontSize: 13, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'PRIVATE Btn', uiId: 'mm-privacy-private-btn', type: 'button', x: 968, y: 398, w: 332, h: 44, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'PRIVATE', font: 'Orbitron', fontSize: 13, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Lobby Password Input', uiId: 'mm-lobby-password-input', type: 'input', x: 620, y: 458, w: 680, h: 52, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'SKYNET99', subtext: 'PASSWORD (PRIVATE ONLY)', font: 'JetBrains Mono', fontSize: 14 }),
+        makeEl({ name: 'Max Pilots Label', type: 'text', x: 620, y: 530, w: 200, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'MAX PILOTS', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Max 4', uiId: 'host-max-4', type: 'button', x: 620, y: 556, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '4', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Max 8', uiId: 'host-max-8', type: 'button', x: 793, y: 556, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '8', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Max 12', uiId: 'host-max-12', type: 'button', x: 966, y: 556, w: 160, h: 42, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 2, chamfer: 6, text: '12', font: 'Orbitron', fontSize: 14, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Max 16', uiId: 'host-max-16', type: 'button', x: 1140, y: 556, w: 160, h: 42, bg: '#1D1720', bgOpacity: 0.98, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '16', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Sector Label', type: 'text', x: 620, y: 620, w: 200, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SECTOR', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
+        makeEl({ name: 'Sector Night', uiId: 'host-arena-night', type: 'button', x: 620, y: 644, w: 218, h: 44, bg: '#1D1422', bgOpacity: 0.98, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: 'NIGHT', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Sector Day', uiId: 'host-arena-day', type: 'button', x: 851, y: 644, w: 218, h: 44, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'DAY', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Sector Sunset', uiId: 'host-arena-sunset', type: 'button', x: 1082, y: 644, w: 218, h: 44, bg: '#140C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'SUNSET', font: 'Orbitron', fontSize: 12, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Cancel Host Btn', uiId: 'host-popup-cancel-btn', type: 'button', x: 620, y: 842, w: 170, h: 52, bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 8, text: 'CANCEL', font: 'Orbitron', fontSize: 13, textColor: '#C6D8E4', textAlign: 'center' }),
+        makeEl({ name: 'CREATE LOBBY Btn', uiId: 'mm-confirm-connect-btn', type: 'button', x: 806, y: 842, w: 494, h: 52, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 10, text: 'CREATE LOBBY', font: 'Orbitron', fontSize: 16, letterSpacing: 2, textColor: '#09060A', textAlign: 'center' })
       ],
 
-      // Hangar Lobby seeded from Tools/UILayout.json + LIVE 18-ability matrix, LIVE inspector, real jet PNGs, Steam invite!
+      // Minimalist Hangar Lobby — stripped filler subtitles & Match Info box, clean headers matching UILayout.json
       hangar: [
-        makeEl({ name: 'Hangar Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 88, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.94, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
-        makeEl({ name: 'Hangar Title', type: 'text', x: 36, y: 16, w: 580, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT // DEPLOYMENT BAY', font: 'Orbitron', fontSize: 26, letterSpacing: 2.5, textColor: '#FCEE09' }),
-        makeEl({ name: 'Hangar Subtitle', type: 'text', x: 36, y: 54, w: 560, h: 20, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'CONFIGURE CHASSIS & CYBERDECK SYSTEMS BEFORE LAUNCH', font: 'JetBrains Mono', fontSize: 11, textColor: '#9AB0BE' }),
-        makeEl({ name: 'Status Pill', uiId: 'lobby-status-pill', type: 'chip', x: 1360, y: 24, w: 524, h: 40, anchor: 'top-right', bg: '#1B0D16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#2EE59D', railWidth: 4, chamfer: 8, text: '● STEAM LOBBY  •  NEON NIGHT  •  PRE-MATCH', font: 'JetBrains Mono', fontSize: 12.5, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Hangar Top Header', type: 'panel', x: 0, y: 0, w: 1920, h: 80, anchor: 'top-center', bg: '#12070D', bgOpacity: 0.94, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 8, chamfer: 0 }),
+        makeEl({ name: 'Hangar Title', type: 'text', x: 36, y: 20, w: 540, h: 40, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'AIRCROFT // HANGAR', font: 'Orbitron', fontSize: 26, letterSpacing: 2.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Status Pill', uiId: 'lobby-status-pill', type: 'chip', x: 1440, y: 20, w: 444, h: 40, anchor: 'top-right', bg: '#1B0D16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#2EE59D', railWidth: 4, chamfer: 8, text: '● STEAM  •  NEON NIGHT  •  PRE-MATCH', font: 'JetBrains Mono', fontSize: 12.5, textColor: '#5EF6FF', textAlign: 'center' }),
 
-        makeEl({ name: 'Left Roster & Session Column', type: 'panel', x: 32, y: 112, w: 430, h: 936, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.90, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 20 }),
-        makeEl({ name: 'Roster Header', type: 'text', x: 56, y: 134, w: 260, h: 26, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // PILOTS', font: 'Orbitron', fontSize: 15, letterSpacing: 1.5, textColor: '#FCEE09' }),
+        makeEl({ name: 'Left Roster & Session Column', type: 'panel', x: 32, y: 108, w: 430, h: 940, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.90, borderColor: '#3A2830', railColor: '#FF3B5C', railWidth: 5, chamfer: 20 }),
+        makeEl({ name: 'Roster Header', type: 'text', x: 56, y: 134, w: 240, h: 26, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '01 // PILOTS', font: 'Orbitron', fontSize: 15, letterSpacing: 1.5, textColor: '#FCEE09' }),
         makeEl({ name: 'Online Count', uiId: 'hangar-player-count', type: 'text', x: 318, y: 138, w: 120, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '2 ONLINE', font: 'JetBrains Mono', fontSize: 11, textColor: '#5EF6FF', textAlign: 'right' }),
-        makeEl({ name: 'Pilot Roster List', uiId: 'hangar-players-scroll', type: 'panel', x: 56, y: 168, w: 382, h: 310, bg: '#090509', bgOpacity: 0.80, borderColor: '#2C1E26', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: '★ TREG_GG [HOST]\n   CYBERJET MK.I  •  READY\n\n•  VIPER-09 [STEAM]\n   STEALTH WING  •  READY', font: 'JetBrains Mono', fontSize: 12.5, textColor: '#D6E6F2' }),
-        makeEl({ name: 'Sector Header', type: 'text', x: 56, y: 494, w: 382, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // SECTOR & LIGHTING (HOST)', font: 'JetBrains Mono', fontSize: 11, textColor: '#FCEE09' }),
-        makeEl({ name: 'Arena Night Btn', uiId: 'lobby-arena-night', type: 'button', x: 56, y: 524, w: 120, h: 42, bg: '#211020', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'NIGHT', font: 'Orbitron', fontSize: 11, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Arena Day Btn', uiId: 'lobby-arena-day', type: 'button', x: 187, y: 524, w: 120, h: 42, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'DAY', font: 'Orbitron', fontSize: 11, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Arena Sunset Btn', uiId: 'lobby-arena-sunset', type: 'button', x: 318, y: 524, w: 120, h: 42, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'SUNSET', font: 'Orbitron', fontSize: 11, textColor: '#9AB0BE', textAlign: 'center' }),
-        makeEl({ name: 'Match Info Box', type: 'panel', x: 56, y: 584, w: 382, h: 118, bg: '#0E070D', bgOpacity: 0.85, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: 'MODE:      FREE-FOR-ALL AIRSPACE\nPRIMARY:   LMB AUTOCANNON (HEAT)\nOPTICS:    MMB LOCK  •  C FREE-AIM', font: 'JetBrains Mono', fontSize: 11, textColor: '#C6D8E4' }),
-        makeEl({ name: 'INVITE STEAM FRIENDS Btn', uiId: 'hangar-invite-steam-btn', type: 'button', x: 56, y: 896, w: 382, h: 52, bg: '#140E1A', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 10, text: 'INVITE STEAM FRIENDS', font: 'Orbitron', fontSize: 13.5, letterSpacing: 1.4, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'DISCONNECT Btn', uiId: 'hangar-disconnect-btn', type: 'button', x: 56, y: 964, w: 382, h: 48, bg: '#1C0A11', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT TO MENU', font: 'Orbitron', fontSize: 13, letterSpacing: 1.5, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Pilot Roster List', uiId: 'hangar-players-scroll', type: 'panel', x: 56, y: 170, w: 382, h: 460, bg: '#090509', bgOpacity: 0.80, borderColor: '#2C1E26', railColor: '#5EF6FF', railWidth: 2, chamfer: 8, text: '★ TREG_GG [HOST]  —  CYBERJET MK.1\n\n•  VIPER-09       —  STEALTH WING', font: 'JetBrains Mono', fontSize: 12.5, textColor: '#D6E6F2' }),
+        makeEl({ name: 'Sector Header', type: 'text', x: 56, y: 654, w: 382, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // SECTOR', font: 'JetBrains Mono', fontSize: 11, textColor: '#FCEE09' }),
+        makeEl({ name: 'Arena Night Btn', uiId: 'lobby-arena-night', type: 'button', x: 56, y: 684, w: 120, h: 44, bg: '#211020', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'NIGHT', font: 'Orbitron', fontSize: 11, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Arena Day Btn', uiId: 'lobby-arena-day', type: 'button', x: 187, y: 684, w: 120, h: 44, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'DAY', font: 'Orbitron', fontSize: 11, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Arena Sunset Btn', uiId: 'lobby-arena-sunset', type: 'button', x: 318, y: 684, w: 120, h: 44, bg: '#150C14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 3, chamfer: 8, text: 'SUNSET', font: 'Orbitron', fontSize: 11, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'INVITE FRIENDS Btn', uiId: 'hangar-invite-steam-btn', type: 'button', x: 56, y: 896, w: 382, h: 52, bg: '#140E1A', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 5, chamfer: 10, text: 'INVITE FRIENDS', font: 'Orbitron', fontSize: 13.5, letterSpacing: 1.4, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'DISCONNECT Btn', uiId: 'hangar-disconnect-btn', type: 'button', x: 56, y: 964, w: 382, h: 48, bg: '#1C0A11', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, letterSpacing: 1.5, textColor: '#FF3B5C', textAlign: 'center' }),
 
-        makeEl({ name: 'Right Jet + Cyberdeck Panel', type: 'panel', x: 486, y: 112, w: 1402, h: 936, anchor: 'stretch', bg: '#10070D', bgOpacity: 0.90, borderColor: '#5EF6FF', railColor: '#FCEE09', railWidth: 5, chamfer: 22 }),
-        makeEl({ name: '02 Aircraft Chassis Header', type: 'text', x: 516, y: 128, w: 680, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // AIRCRAFT CHASSIS  —  BALANCED FLIGHT MODEL • 3 AIRFRAMES', font: 'Orbitron', fontSize: 14, textColor: '#FCEE09' }),
-        makeEl({ name: 'Jet 1 Card', uiId: 'jet-card-1', type: 'jetcard', x: 516, y: 158, w: 432, h: 118, bg: '#1A0D18', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'CYBERJET MK.I', subtext: 'CRIMSON / AMBER PLASMA THRUSTERS', sprite: 'jet_cyberjet.png' }),
-        makeEl({ name: 'Jet 2 Card', uiId: 'jet-card-2', type: 'jetcard', x: 966, y: 158, w: 432, h: 118, bg: '#140B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'CYBERJET MK-II', subtext: 'PEARL WHITE / MAGENTA AFTERBURNER', sprite: 'jet_cyberjet_mk2.png' }),
-        makeEl({ name: 'Jet 3 Card', uiId: 'jet-card-3', type: 'jetcard', x: 1416, y: 158, w: 440, h: 118, bg: '#140B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'STEALTH WING', subtext: 'DARK TITANIUM / ELECTRIC COBALT', sprite: 'jet_stealth_wing.png' }),
+        makeEl({ name: 'Right Jet + Cyberdeck Panel', type: 'panel', x: 486, y: 108, w: 1402, h: 940, anchor: 'stretch', bg: '#10070D', bgOpacity: 0.90, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 5, chamfer: 22 }),
+        makeEl({ name: '02 Aircraft Chassis Header', type: 'text', x: 516, y: 130, w: 460, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '02 // AIRCRAFT CHASSIS', font: 'Orbitron', fontSize: 14, textColor: '#FCEE09' }),
+        makeEl({ name: 'Jet 1 Card', uiId: 'jet-card-1', type: 'jetcard', x: 516, y: 162, w: 432, h: 112, bg: '#1A0D18', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FCEE09', railWidth: 5, chamfer: 12, text: 'CYBERJET MK.1', subtext: '', sprite: 'jet_cyberjet.png' }),
+        makeEl({ name: 'Jet 2 Card', uiId: 'jet-card-2', type: 'jetcard', x: 966, y: 162, w: 432, h: 112, bg: '#140B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'CYBERJET MK-II', subtext: '', sprite: 'jet_cyberjet_mk2.png' }),
+        makeEl({ name: 'Jet 3 Card', uiId: 'jet-card-3', type: 'jetcard', x: 1416, y: 162, w: 440, h: 112, bg: '#140B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, text: 'STEALTH WING', subtext: '', sprite: 'jet_stealth_wing.png' }),
 
-        makeEl({ name: '03 Cyberdeck Header', type: 'text', x: 516, y: 288, w: 1340, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '03 // CYBERDECK LOADOUT MATRIX  —  HOVER ANY CARD TO SEE TOOLTIP & TELEMETRY  •  CLICK IN PREVIEW MODE TO EQUIP', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF' }),
-        makeEl({ name: 'LIVE 18-Ability Cyberdeck Matrix', uiId: 'lobby-loadout-scroll', type: 'matrix', x: 516, y: 316, w: 1340, h: 454, bg: '#0A050A', bgOpacity: 0.78, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 3, chamfer: 12 }),
-        makeEl({ name: 'LIVE Telemetry Inspector', uiId: 'lobby-inspector', type: 'inspector', x: 516, y: 786, w: 1340, h: 156, anchor: 'bottom-center', bg: '#140A12', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 12 }),
-        makeEl({ name: 'Equipped 4-Slot Deck Strip', uiId: 'hangar-deck-strip', type: 'chip', x: 516, y: 958, w: 940, h: 62, anchor: 'bottom-left', bg: '#190B14', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 10, text: 'DECK // LMB AUTOCANNON  •  RMB ROCKET SALVO  •  SPC PHASE BLINK  •  E MISSILE SWARM', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' }),
-        makeEl({ name: 'DEPLOY / START CTA', uiId: 'hangar-spawn-btn', type: 'button', x: 1474, y: 958, w: 382, h: 62, anchor: 'bottom-right', bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 12, text: 'START MATCH & DEPLOY', font: 'Orbitron', fontSize: 16, letterSpacing: 1.8, textColor: '#09060A', textAlign: 'center' })
+        makeEl({ name: '03 Cyberdeck Header', type: 'text', x: 516, y: 294, w: 560, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '03 // CYBERDECK LOADOUT MATRIX', font: 'Orbitron', fontSize: 14, textColor: '#5EF6FF' }),
+        makeEl({ name: 'LIVE 18-Ability Cyberdeck Matrix', uiId: 'lobby-loadout-scroll', type: 'matrix', x: 516, y: 326, w: 1340, h: 434, bg: '#0A050A', bgOpacity: 0.78, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 3, chamfer: 12 }),
+        makeEl({ name: 'LIVE Telemetry Inspector', uiId: 'lobby-inspector', type: 'inspector', x: 516, y: 780, w: 1340, h: 158, anchor: 'bottom-center', bg: '#140A12', bgOpacity: 0.96, borderColor: '#5EF6FF', borderWidth: 1, railColor: '#FCEE09', railWidth: 5, chamfer: 12 }),
+        makeEl({ name: 'Equipped 4-Slot Deck Strip', uiId: 'hangar-deck-strip', type: 'chip', x: 516, y: 956, w: 940, h: 62, anchor: 'bottom-left', bg: '#190B14', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 10, text: 'AUTOCANNON  •  ROCKET SALVO  •  PHASE BLINK  •  MISSILE SWARM', font: 'JetBrains Mono', fontSize: 13, textColor: '#FCEE09' }),
+        makeEl({ name: 'DEPLOY / START CTA', uiId: 'hangar-spawn-btn', type: 'button', x: 1474, y: 956, w: 382, h: 62, anchor: 'bottom-right', bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 6, chamfer: 12, text: 'DEPLOY', font: 'Orbitron', fontSize: 18, letterSpacing: 2.2, textColor: '#09060A', textAlign: 'center' })
       ],
 
       inviteFriends: [
         makeEl({ name: 'Invite Friends Modal', uiId: 'invite-friends-modal', type: 'panel', x: 540, y: 150, w: 840, h: 780, anchor: 'center', bg: '#12090F', bgOpacity: 0.97, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 20 }),
-        makeEl({ name: 'Invite Modal Header', type: 'panel', x: 546, y: 150, w: 834, h: 54, bg: '#5EF6FF', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'INVITE STEAM FRIENDS   —   VICTORIA BAY LOBBY', font: 'Orbitron', fontSize: 17, letterSpacing: 1.6, textColor: '#09060A' }),
-        makeEl({ name: 'Search Friends Input', uiId: 'invite-friend-search-input', type: 'input', x: 576, y: 226, w: 604, h: 48, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '', subtext: 'FILTER FRIENDS BY NAME (CAPS)…', font: 'JetBrains Mono', fontSize: 13 }),
+        makeEl({ name: 'Invite Modal Header', type: 'panel', x: 546, y: 150, w: 834, h: 54, bg: '#5EF6FF', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'INVITE STEAM FRIENDS', font: 'Orbitron', fontSize: 17, letterSpacing: 1.6, textColor: '#09060A' }),
+        makeEl({ name: 'Search Friends Input', uiId: 'invite-friend-search-input', type: 'input', x: 576, y: 226, w: 604, h: 48, bg: '#0A060A', bgOpacity: 0.95, borderColor: '#3A2830', railColor: '#5EF6FF', railWidth: 3, chamfer: 6, text: '', subtext: 'FILTER FRIENDS', font: 'JetBrains Mono', fontSize: 13 }),
         makeEl({ name: 'REFRESH Friends Btn', uiId: 'invite-friend-refresh-btn', type: 'button', x: 1196, y: 226, w: 148, h: 48, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'REFRESH', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
         makeEl({ name: 'Steam Friends List', uiId: 'invite-friends-scroll', type: 'friendrows', x: 576, y: 292, w: 768, h: 522, bg: '#090509', bgOpacity: 0.78, borderColor: '#2B1F29', railColor: '#5EF6FF', railWidth: 2, chamfer: 10 }),
-        makeEl({ name: 'COPY JOIN LINK Btn', uiId: 'invite-copy-link-btn', type: 'button', x: 576, y: 842, w: 200, h: 48, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'COPY JOIN LINK', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'STEAM OVERLAY Btn', uiId: 'invite-overlay-btn', type: 'button', x: 790, y: 842, w: 200, h: 48, bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 8, text: 'STEAM OVERLAY', font: 'Orbitron', fontSize: 12, textColor: '#C6D8E4', textAlign: 'center' }),
-        makeEl({ name: 'DONE (ESC) Btn', uiId: 'invite-close-btn', type: 'button', x: 1192, y: 842, w: 152, h: 48, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 8, text: 'DONE (ESC)', font: 'Orbitron', fontSize: 13, textColor: '#09060A', textAlign: 'center' })
+        makeEl({ name: 'COPY LINK Btn', uiId: 'invite-copy-link-btn', type: 'button', x: 576, y: 842, w: 190, h: 48, bg: '#140C16', bgOpacity: 0.95, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 3, chamfer: 8, text: 'COPY LINK', font: 'Orbitron', fontSize: 12, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'STEAM OVERLAY Btn', uiId: 'invite-overlay-btn', type: 'button', x: 780, y: 842, w: 200, h: 48, bg: '#181018', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#9AB0BE', railWidth: 2, chamfer: 8, text: 'STEAM OVERLAY', font: 'Orbitron', fontSize: 12, textColor: '#C6D8E4', textAlign: 'center' }),
+        makeEl({ name: 'DONE Btn', uiId: 'invite-close-btn', type: 'button', x: 1192, y: 842, w: 152, h: 48, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 8, text: 'DONE', font: 'Orbitron', fontSize: 13, textColor: '#09060A', textAlign: 'center' })
       ],
 
       hud: [
-        makeEl({ name: 'Top-Left Hull Wing', uiId: 'hud-top-left', type: 'panel', x: 34, y: 30, w: 390, h: 118, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.84, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 14 }),
-        makeEl({ name: 'Hull Title', type: 'text', x: 54, y: 42, w: 220, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HULL INTEGRITY', font: 'Orbitron', fontSize: 13, letterSpacing: 1.4, textColor: '#FF3B5C' }),
-        makeEl({ name: 'Hull Numeric Value', uiId: 'hud-hull-value', type: 'text', x: 254, y: 38, w: 150, h: 36, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '100 / 100', font: 'Orbitron', fontSize: 22, textColor: '#F2FAFF', textAlign: 'right' }),
-        makeEl({ name: 'Hull Slanted Bar', uiId: 'hud-hull-bar', type: 'bar', x: 54, y: 80, w: 350, h: 18, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 88, barColor: '#FF3B5C' }),
-        makeEl({ name: 'Radar Lock Strip', uiId: 'hud-lock-line', type: 'text', x: 54, y: 110, w: 350, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'RADAR LOCK: HOSTILE-2 // IN RANGE [MMB]', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#5EF6FF' }),
+        makeEl({ name: 'Top-Left Hull Wing', uiId: 'hud-top-left', type: 'panel', x: 34, y: 30, w: 360, h: 108, anchor: 'top-left', bg: '#10070D', bgOpacity: 0.80, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 5, chamfer: 14 }),
+        makeEl({ name: 'Hull Title', type: 'text', x: 54, y: 40, w: 140, h: 24, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'HULL', font: 'Orbitron', fontSize: 13, letterSpacing: 1.6, textColor: '#FF3B5C' }),
+        makeEl({ name: 'Hull Numeric Value', uiId: 'hud-hull-value', type: 'text', x: 224, y: 36, w: 150, h: 32, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '100', font: 'Orbitron', fontSize: 24, textColor: '#F2FAFF', textAlign: 'right' }),
+        makeEl({ name: 'Hull Slanted Bar', uiId: 'hud-hull-bar', type: 'bar', x: 54, y: 76, w: 320, h: 16, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 16, fillPercent: 88, barColor: '#FF3B5C' }),
+        makeEl({ name: 'Radar Lock Strip', uiId: 'hud-lock-line', type: 'text', x: 54, y: 104, w: 320, h: 22, bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'LOCK: VIPER-09  •  IN RANGE', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#5EF6FF' }),
 
         makeEl({ name: 'Warning Pill: Missile', uiId: 'warn-missile', type: 'chip', x: 780, y: 30, w: 360, h: 34, anchor: 'top-center', bg: '#2B0912', bgOpacity: 0.92, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 6, text: '! MISSILE INCOMING !', font: 'Orbitron', fontSize: 13, letterSpacing: 1.6, textColor: '#FF3B5C', textAlign: 'center' }),
-        makeEl({ name: 'Warning Pill: EMP / Status', uiId: 'warn-emp', type: 'chip', x: 780, y: 72, w: 360, h: 30, anchor: 'top-center', bg: '#0B1D24', bgOpacity: 0.88, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 6, text: 'EMP STASIS — CONTROLS LOCKED', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#5EF6FF', textAlign: 'center' }),
 
-        makeEl({ name: 'Top-Right Comms & Feed', uiId: 'feed-panel', type: 'panel', x: 1466, y: 30, w: 420, h: 186, anchor: 'top-right', bg: '#10070D', bgOpacity: 0.80, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 14, text: 'COMMS LOG                   K: 4   D: 1\n> TREG_GG eliminated VIPER-09 [RAIL GUN]\n> Host switched arena to NEON NIGHT\n[T] TRANSMIT…                      [TX]', font: 'JetBrains Mono', fontSize: 12, textColor: '#D0E2EE' }),
+        makeEl({ name: 'Top-Right Comms & Feed', uiId: 'feed-panel', type: 'panel', x: 1496, y: 30, w: 390, h: 160, anchor: 'top-right', bg: '#10070D', bgOpacity: 0.74, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 14, text: 'K: 4   D: 1\n> TREG_GG eliminated VIPER-09 [RAIL GUN]\n> Arena: NEON NIGHT', font: 'JetBrains Mono', fontSize: 12, textColor: '#D0E2EE' }),
 
         makeEl({ name: 'Sample Enemy Diamond', uiId: 'visor-enemy-sample', type: 'diamond', x: 932, y: 410, w: 56, h: 56, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, textColor: '#FF3B5C' }),
         makeEl({ name: 'Enemy Name & Distance', type: 'text', x: 850, y: 374, w: 220, h: 26, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'VIPER-09  •  640m', font: 'JetBrains Mono', fontSize: 14, textColor: '#FF3B5C', textAlign: 'center' }),
 
-        makeEl({ name: 'Slot 1 — Basic Fire', uiId: 'hud-slot-0', type: 'slot', x: 530, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#F2FAFF', railColor: '#F2FAFF', railWidth: 4, chamfer: 12, keycap: 'LMB', text: 'Autocannon', subtext: 'HEAT 24%', barColor: '#F2FAFF', fillPercent: 24 }),
-        makeEl({ name: 'Slot 2 — Secondary', uiId: 'hud-slot-1', type: 'slot', x: 750, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Rocket Salvo', subtext: '4 / 4 CHG', barColor: '#5EF6FF', fillPercent: 100 }),
-        makeEl({ name: 'Slot 3 — Tactical', uiId: 'hud-slot-2', type: 'slot', x: 970, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 12, keycap: 'SPC', text: 'Phase Blink', subtext: 'READY', barColor: '#FCEE09', fillPercent: 100 }),
-        makeEl({ name: 'Slot 4 — Ultimate', uiId: 'hud-slot-3', type: 'slot', x: 1190, y: 906, w: 204, h: 116, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.88, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 12, keycap: 'E', text: 'Missile Swarm', subtext: '84%', barColor: '#FF3B5C', fillPercent: 84 }),
-        makeEl({ name: 'Controls Hint Footer', type: 'text', x: 520, y: 1034, w: 880, h: 24, anchor: 'bottom-center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, text: '[MMB] LOCK   •   [C] FREE-AIM   •   [T] CHAT   •   [TAB] BOARD   •   [ESC] PAUSE', font: 'JetBrains Mono', fontSize: 11.5, textColor: '#9AB0BE', textAlign: 'center' })
+        makeEl({ name: 'Slot 1 — Basic', uiId: 'hud-slot-0', type: 'slot', x: 540, y: 924, w: 198, h: 112, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.84, borderColor: '#F2FAFF', railColor: '#F2FAFF', railWidth: 4, chamfer: 12, keycap: 'LMB', text: 'Autocannon', subtext: '24%', barColor: '#F2FAFF', fillPercent: 24 }),
+        makeEl({ name: 'Slot 2 — Secondary', uiId: 'hud-slot-1', type: 'slot', x: 754, y: 924, w: 198, h: 112, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.84, borderColor: '#5EF6FF', railColor: '#5EF6FF', railWidth: 4, chamfer: 12, keycap: 'RMB', text: 'Rocket Salvo', subtext: '4 / 4', barColor: '#5EF6FF', fillPercent: 100 }),
+        makeEl({ name: 'Slot 3 — Tactical', uiId: 'hud-slot-2', type: 'slot', x: 968, y: 924, w: 198, h: 112, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.84, borderColor: '#FCEE09', railColor: '#FCEE09', railWidth: 4, chamfer: 12, keycap: 'SPC', text: 'Phase Blink', subtext: 'READY', barColor: '#FCEE09', fillPercent: 100 }),
+        makeEl({ name: 'Slot 4 — Ultimate', uiId: 'hud-slot-3', type: 'slot', x: 1182, y: 924, w: 198, h: 112, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.84, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 12, keycap: 'E', text: 'Missile Swarm', subtext: '84%', barColor: '#FF3B5C', fillPercent: 84 })
       ],
 
       pause: [
-        makeEl({ name: 'Pause Modal Frame', uiId: 'pause-modal', type: 'panel', x: 220, y: 74, w: 1480, h: 932, anchor: 'center', bg: '#12090F', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 22 }),
-        makeEl({ name: 'Pause Header Bar', type: 'panel', x: 226, y: 74, w: 1474, h: 54, bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'SYSTEM PAUSED — FLIGHT SUSPENDED     |     LIVE MATCH  •  [ESC] RESUME', font: 'Orbitron', fontSize: 17, letterSpacing: 1.8, textColor: '#09060A' }),
-        makeEl({ name: 'Tab 1: Loadout Queue', uiId: 'pause-tab-loadout', type: 'button', x: 258, y: 146, w: 260, h: 42, bg: '#1D1220', bgOpacity: 1, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: '01 // LOADOUT QUEUE', font: 'Orbitron', fontSize: 12.5, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'Tab 2: Audio & Gamepad', uiId: 'pause-tab-audio', type: 'button', x: 534, y: 146, w: 280, h: 42, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 4, chamfer: 8, text: '02 // AUDIO & GAMEPAD', font: 'Orbitron', fontSize: 12.5, textColor: '#9AB0BE', textAlign: 'center' }),
+        makeEl({ name: 'Pause Modal Frame', uiId: 'pause-modal', type: 'panel', x: 240, y: 84, w: 1440, h: 912, anchor: 'center', bg: '#12090F', bgOpacity: 0.96, borderColor: '#FCEE09', borderWidth: 2, railColor: '#FF3B5C', railWidth: 6, chamfer: 22 }),
+        makeEl({ name: 'Pause Header Bar', type: 'panel', x: 246, y: 84, w: 1434, h: 52, bg: '#FCEE09', bgOpacity: 1, borderWidth: 0, railWidth: 0, chamfer: 0, text: 'PAUSED   •   [ESC] RESUME', font: 'Orbitron', fontSize: 17, letterSpacing: 1.8, textColor: '#09060A' }),
+        makeEl({ name: 'Tab 1: Loadout', uiId: 'pause-tab-loadout', type: 'button', x: 276, y: 154, w: 220, h: 40, bg: '#1D1220', bgOpacity: 1, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 8, text: '01 // LOADOUT', font: 'Orbitron', fontSize: 12.5, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'Tab 2: Settings', uiId: 'pause-tab-audio', type: 'button', x: 510, y: 154, w: 220, h: 40, bg: '#140B14', bgOpacity: 0.9, borderColor: '#3A2830', railColor: '#3A2830', railWidth: 4, chamfer: 8, text: '02 // SETTINGS', font: 'Orbitron', fontSize: 12.5, textColor: '#9AB0BE', textAlign: 'center' }),
 
-        makeEl({ name: 'LIVE Pause Options Grid', uiId: 'pause-options-grid', type: 'pausegrid', x: 258, y: 204, w: 886, h: 510, bg: '#0A050A', bgOpacity: 0.80, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 3, chamfer: 12 }),
-        makeEl({ name: 'Audio Mixer Sample Slider', uiId: 'pause-vol-master', type: 'slider', x: 258, y: 730, w: 886, h: 48, bg: '#150B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'MASTER VOLUME (TAB 02)', fillPercent: 85 }),
-        makeEl({ name: 'Gamepad Settings Strip', uiId: 'pause-gamepad-status', type: 'chip', x: 258, y: 790, w: 886, h: 44, bg: '#130A14', bgOpacity: 0.94, borderColor: '#5EF6FF', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: 'GAMEPAD: XBOX CONTROLLER  •  [RUMBLE: ON]  [INVERT PITCH Y: OFF]', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D' }),
+        makeEl({ name: 'LIVE Pause Options Grid', uiId: 'pause-options-grid', type: 'pausegrid', x: 276, y: 212, w: 860, h: 500, bg: '#0A050A', bgOpacity: 0.80, borderColor: '#2E2028', railColor: '#5EF6FF', railWidth: 3, chamfer: 12 }),
+        makeEl({ name: 'Audio Mixer Sample Slider', uiId: 'pause-vol-master', type: 'slider', x: 276, y: 730, w: 860, h: 46, bg: '#150B14', bgOpacity: 0.92, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 3, chamfer: 6, text: 'MASTER VOLUME', fillPercent: 85 }),
+        makeEl({ name: 'Gamepad Settings Strip', uiId: 'pause-gamepad-status', type: 'chip', x: 276, y: 788, w: 860, h: 42, bg: '#130A14', bgOpacity: 0.94, borderColor: '#5EF6FF', railColor: '#2EE59D', railWidth: 4, chamfer: 6, text: 'GAMEPAD: XBOX  •  RUMBLE: ON  •  INVERT Y: OFF', font: 'JetBrains Mono', fontSize: 12, textColor: '#2EE59D' }),
 
-        makeEl({ name: 'LIVE Pause Telemetry Inspector', uiId: 'pause-inspector', type: 'inspector', x: 1166, y: 204, w: 496, h: 630, bg: '#10070D', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 12 }),
+        makeEl({ name: 'LIVE Pause Telemetry Inspector', uiId: 'pause-inspector', type: 'inspector', x: 1158, y: 212, w: 486, h: 618, bg: '#10070D', bgOpacity: 0.94, borderColor: '#3A2830', railColor: '#FCEE09', railWidth: 4, chamfer: 12 }),
 
-        makeEl({ name: 'RESUME (ESC) Btn', uiId: 'pause-resume-btn', type: 'button', x: 258, y: 924, w: 210, h: 54, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 10, text: 'RESUME (ESC)', font: 'Orbitron', fontSize: 14, textColor: '#09060A', textAlign: 'center' }),
-        makeEl({ name: 'RETURN TO HANGAR Btn', uiId: 'pause-hangar-btn', type: 'button', x: 484, y: 924, w: 236, h: 54, bg: '#18101A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 10, text: 'RETURN TO HANGAR', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'INVITE FRIENDS Btn', uiId: 'pause-invite-steam-btn', type: 'button', x: 736, y: 924, w: 210, h: 54, bg: '#140E1A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#2EE59D', railWidth: 4, chamfer: 10, text: 'INVITE FRIENDS', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
-        makeEl({ name: 'DISCONNECT Btn', uiId: 'pause-disconnect-btn', type: 'button', x: 1246, y: 924, w: 200, h: 54, bg: '#210B12', bgOpacity: 0.95, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, textColor: '#FF3B5C', textAlign: 'center' }),
-        makeEl({ name: 'QUIT GAME Btn', uiId: 'pause-quit-btn', type: 'button', x: 1462, y: 924, w: 200, h: 54, bg: '#15080D', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 3, chamfer: 10, text: 'QUIT GAME', font: 'Orbitron', fontSize: 13, textColor: '#FF7A90', textAlign: 'center' })
+        makeEl({ name: 'RESUME Btn', uiId: 'pause-resume-btn', type: 'button', x: 276, y: 916, w: 196, h: 52, bg: '#FCEE09', bgOpacity: 1, borderColor: '#FCEE09', railColor: '#FF3B5C', railWidth: 5, chamfer: 10, text: 'RESUME', font: 'Orbitron', fontSize: 14, textColor: '#09060A', textAlign: 'center' }),
+        makeEl({ name: 'HANGAR Btn', uiId: 'pause-hangar-btn', type: 'button', x: 488, y: 916, w: 196, h: 52, bg: '#18101A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#5EF6FF', railWidth: 4, chamfer: 10, text: 'HANGAR', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'INVITE Btn', uiId: 'pause-invite-steam-btn', type: 'button', x: 700, y: 916, w: 196, h: 52, bg: '#140E1A', bgOpacity: 0.95, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#2EE59D', railWidth: 4, chamfer: 10, text: 'INVITE', font: 'Orbitron', fontSize: 13, textColor: '#5EF6FF', textAlign: 'center' }),
+        makeEl({ name: 'DISCONNECT Btn', uiId: 'pause-disconnect-btn', type: 'button', x: 1244, y: 916, w: 192, h: 52, bg: '#210B12', bgOpacity: 0.95, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 4, chamfer: 10, text: 'DISCONNECT', font: 'Orbitron', fontSize: 13, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'QUIT Btn', uiId: 'pause-quit-btn', type: 'button', x: 1452, y: 916, w: 192, h: 52, bg: '#15080D', bgOpacity: 0.9, borderColor: '#FF3B5C', railColor: '#FF3B5C', railWidth: 3, chamfer: 10, text: 'QUIT', font: 'Orbitron', fontSize: 13, textColor: '#FF7A90', textAlign: 'center' })
       ],
 
       overlays: [
-        makeEl({ name: 'Kill Confirmation Popup', uiId: 'kill-popup', type: 'panel', x: 700, y: 90, w: 520, h: 126, anchor: 'top-center', bg: '#160910', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 14, text: 'TARGET FLATLINED    [+28% ULT]\nELIMINATED: VIPER-09  •  360 RAIL GUN', font: 'Orbitron', fontSize: 16, textColor: '#FCEE09', textAlign: 'center' }),
-        makeEl({ name: 'Respawn Flatline Modal', uiId: 'respawn-modal', type: 'panel', x: 560, y: 260, w: 800, h: 420, anchor: 'center', bg: '#14060B', bgOpacity: 0.96, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FF3B5C', railWidth: 8, chamfer: 22, text: 'SYSTEM FLATLINED — AIRCRAFT DESTROYED        3.0S\nTERMINATED BY: VIPER-09\n\nELIMINATIONS: 4   |   FLATLINES: 1\nNEXT RE-ENTRY: AUTOCANNON • SALVO • BLINK • SWARM\nSPAWN SHIELD ARMED (3.0S)   •   [ESC] CHANGE LOADOUT', font: 'Orbitron', fontSize: 17, textColor: '#FF3B5C', textAlign: 'center' }),
-        makeEl({ name: 'Respawn Progress Bar', uiId: 'respawn-bar', type: 'bar', x: 640, y: 632, w: 640, h: 16, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 20, fillPercent: 60, barColor: '#FF3B5C' }),
-        makeEl({ name: 'Hold-TAB Leaderboard', uiId: 'leaderboard-panel', type: 'panel', x: 460, y: 730, w: 1000, h: 290, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.94, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 20, text: 'NETRUNNER LEADERBOARD  [HOLD TAB]   •   NEON NIGHT  •  SORT: KILLS\nRANK   PILOT            KILLS   DEATHS   K/D    STATUS\n#1     TREG_GG          7       2        3.50   AIRBORNE\n#2     VIPER-09         4       3        1.33   AIRBORNE', font: 'JetBrains Mono', fontSize: 14, textColor: '#E8F4FF' })
+        makeEl({ name: 'Kill Confirmation Popup', uiId: 'kill-popup', type: 'panel', x: 720, y: 90, w: 480, h: 112, anchor: 'top-center', bg: '#160910', bgOpacity: 0.94, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 14, text: 'FLATLINED  •  +28% ULT\nVIPER-09  //  360 RAIL GUN', font: 'Orbitron', fontSize: 16, textColor: '#FCEE09', textAlign: 'center' }),
+        makeEl({ name: 'Respawn Flatline Modal', uiId: 'respawn-modal', type: 'panel', x: 580, y: 270, w: 760, h: 360, anchor: 'center', bg: '#14060B', bgOpacity: 0.95, borderColor: '#FF3B5C', borderWidth: 2, railColor: '#FF3B5C', railWidth: 8, chamfer: 22, text: 'FLATLINED   •   3.0S\nBY: VIPER-09\nK: 4   D: 1', font: 'Orbitron', fontSize: 20, textColor: '#FF3B5C', textAlign: 'center' }),
+        makeEl({ name: 'Respawn Progress Bar', uiId: 'respawn-bar', type: 'bar', x: 660, y: 580, w: 600, h: 14, anchor: 'center', bg: 'transparent', bgOpacity: 0, borderWidth: 0, railWidth: 0, chamfer: 0, segments: 20, fillPercent: 60, barColor: '#FF3B5C' }),
+        makeEl({ name: 'Hold-TAB Leaderboard', uiId: 'leaderboard-panel', type: 'panel', x: 480, y: 736, w: 960, h: 270, anchor: 'bottom-center', bg: '#11070E', bgOpacity: 0.94, borderColor: '#5EF6FF', borderWidth: 2, railColor: '#FCEE09', railWidth: 6, chamfer: 20, text: 'LEADERBOARD [TAB]  •  NEON NIGHT\n#1   TREG_GG        K: 7   D: 2   3.50\n#2   VIPER-09       K: 4   D: 3   1.33', font: 'JetBrains Mono', fontSize: 14, textColor: '#E8F4FF' })
       ]
     };
   }
@@ -1016,6 +1007,8 @@
     if (!ab) return;
     previewState.inspectedAbilityId = ab.id;
     refreshAllLiveInspectors();
+    const chips2 = (ab.chips || []).slice(0, 2);
+    const bars2 = (ab.bars || []).slice(0, 2);
 
     hoverTooltip.innerHTML = `
       <div class="tt-hdr">
@@ -1023,11 +1016,11 @@
         <span class="tt-slot" style="color:${ab.color}">${escapeHtml(ab.slot)}</span>
       </div>
       <div class="tt-chips">
-        ${ab.chips.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
+        ${chips2.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
       </div>
       <div class="tt-desc">${escapeHtml(ab.desc)}</div>
       <div class="tt-bars">
-        ${ab.bars.map(b => `
+        ${bars2.map(b => `
           <div class="tt-bar-row">
             <span class="tt-bar-lbl">${escapeHtml(b.l)}</span>
             <div class="tt-bar-track"><div class="tt-bar-fill" style="width:${b.p}%; background:${ab.color}"></div></div>
@@ -1054,24 +1047,25 @@
   }
 
   function buildInspectorHtml(ab, isVertical) {
+    const chips2 = (ab.chips || []).slice(0, 2);
+    const bars2 = (ab.bars || []).slice(0, 2);
     if (isVertical) {
       return `
-        <div style="padding:14px 16px; display:flex; flex-direction:column; gap:10px; width:100%; height:100%; justify-content:space-between;">
+        <div style="padding:16px 18px; display:flex; flex-direction:column; gap:12px; width:100%; height:100%; justify-content:space-between;">
           <div>
-            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#FCEE09; letter-spacing:1.2px; margin-bottom:8px;">TELEMETRY INSPECTOR (HOVER ANY OPTION)</div>
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
               <div class="w-insp-icon" style="border-color:${ab.color}; color:${ab.color}">${escapeHtml(ab.short.slice(0,4))}</div>
               <div>
-                <div style="font-family:'Orbitron',sans-serif; font-size:16px; font-weight:800; color:#F2FAFF;">${escapeHtml(ab.name.toUpperCase())}</div>
+                <div style="font-family:'Orbitron',sans-serif; font-size:17px; font-weight:800; color:#F2FAFF;">${escapeHtml(ab.name.toUpperCase())}</div>
                 <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:${ab.color};">${escapeHtml(ab.slot)}</div>
               </div>
             </div>
             <div class="w-insp-chips">
-              ${ab.chips.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
+              ${chips2.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
             </div>
-            <div style="font-size:13.5px; color:#D4E6F4; line-height:1.45; margin-top:8px;">${escapeHtml(ab.desc)}</div>
-            <div style="display:flex; flex-direction:column; gap:7px; margin-top:14px;">
-              ${ab.bars.map(b => `
+            <div style="font-size:13.5px; color:#D4E6F4; line-height:1.45; margin-top:10px;">${escapeHtml(ab.desc)}</div>
+            <div style="display:flex; flex-direction:column; gap:9px; margin-top:16px;">
+              ${bars2.map(b => `
                 <div class="w-insp-bar-row">
                   <span class="w-insp-bar-lbl">${escapeHtml(b.l)}</span>
                   <div class="w-insp-bar-track"><div class="w-insp-bar-fill" style="width:${b.p}%; background:${ab.color}"></div></div>
@@ -1079,8 +1073,8 @@
                 </div>`).join('')}
             </div>
           </div>
-          <div style="border-top:1px solid #3A2830; padding-top:10px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#9AB0BE; line-height:1.7;">
-            <div style="color:#FCEE09; margin-bottom:4px;">QUEUED NEXT-RESPAWN DECK</div>
+          <div style="border-top:1px solid #3A2830; padding-top:12px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#9AB0BE; line-height:1.8;">
+            <div style="color:#FCEE09; margin-bottom:4px;">NEXT RESPAWN</div>
             <div><span style="color:#F2FAFF">[LMB]</span> ${escapeHtml(findAbilityById(previewState.equipped.basic).name)}</div>
             <div><span style="color:#5EF6FF">[RMB]</span> ${escapeHtml(findAbilityById(previewState.equipped.secondary).name)}</div>
             <div><span style="color:#FCEE09">[SPC]</span> ${escapeHtml(findAbilityById(previewState.equipped.tactical).name)}</div>
@@ -1095,16 +1089,16 @@
           <div style="flex:1; min-width:0;">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <span style="font-family:'Orbitron',sans-serif; font-size:17px; font-weight:800; color:#F2FAFF;">${escapeHtml(ab.name.toUpperCase())}</span>
-              <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:${ab.color}; font-weight:700;">SYSTEM TELEMETRY // ${escapeHtml(ab.slot)}</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:${ab.color}; font-weight:700;">${escapeHtml(ab.slot)}</span>
             </div>
             <div class="w-insp-chips">
-              ${ab.chips.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
+              ${chips2.map((c, idx) => `<span class="tt-chip ${idx===0?'primary':''}" style="${idx>0?`border-left-color:${ab.color}`:''}">${escapeHtml(c)}</span>`).join('')}
             </div>
             <div style="font-size:14px; color:#D4E6F4; line-height:1.35;">${escapeHtml(ab.desc)}</div>
           </div>
         </div>
         <div class="w-insp-bars">
-          ${ab.bars.map(b => `
+          ${bars2.map(b => `
             <div class="w-insp-bar-row">
               <span class="w-insp-bar-lbl">${escapeHtml(b.l)}</span>
               <div class="w-insp-bar-track"><div class="w-insp-bar-fill" style="width:${b.p}%; background:${ab.color}"></div></div>
@@ -1123,7 +1117,7 @@
     // Also update equipped deck strip text if present on Hangar
     const strip = curList().find(e => e.uiId === 'hangar-deck-strip' || e.uiId === 'lobby-summary-text');
     if (strip) {
-      strip.text = `DECK // LMB ${findAbilityById(previewState.equipped.basic).name.toUpperCase()}  •  RMB ${findAbilityById(previewState.equipped.secondary).name.toUpperCase()}  •  SPC ${findAbilityById(previewState.equipped.tactical).name.toUpperCase()}  •  E ${findAbilityById(previewState.equipped.ultimate).name.toUpperCase()}`;
+      strip.text = `${findAbilityById(previewState.equipped.basic).name.toUpperCase()}  •  ${findAbilityById(previewState.equipped.secondary).name.toUpperCase()}  •  ${findAbilityById(previewState.equipped.tactical).name.toUpperCase()}  •  ${findAbilityById(previewState.equipped.ultimate).name.toUpperCase()}`;
       const domNode = nodesLayer.querySelector(`[data-id="${strip.id}"] .node-text`);
       if (domNode) domNode.textContent = strip.text;
     }
@@ -1335,29 +1329,28 @@
         const wrap = document.createElement('div');
         wrap.className = 'w-matrix';
         const groups = [
-          { key: 'secondary', pill: 'RMB', title: 'SECONDARY FIRE (6 OPTIONS)', color: state.tokens.cyan },
-          { key: 'tactical',  pill: 'SPC', title: 'TACTICAL THRUST (6 OPTIONS)', color: state.tokens.yellow },
-          { key: 'ultimate',  pill: 'E',   title: 'ULTIMATE SYSTEM (6 OPTIONS)', color: state.tokens.crimson }
+          { key: 'secondary', pill: 'RMB', title: 'SECONDARY', color: state.tokens.cyan },
+          { key: 'tactical',  pill: 'SPC', title: 'TACTICAL',  color: state.tokens.yellow },
+          { key: 'ultimate',  pill: 'E',   title: 'ULTIMATE',  color: state.tokens.crimson }
         ];
         groups.forEach(g => {
           const gEl = document.createElement('div');
           gEl.className = 'w-matrix-group';
-          gEl.innerHTML = `<div class="w-matrix-hdr" style="color:${g.color}"><span class="w-matrix-pill" style="background:${g.color}">${g.pill}</span><span>/// ${g.title}</span></div>`;
+          gEl.innerHTML = `<div class="w-matrix-hdr" style="color:${g.color}"><span class="w-matrix-pill" style="background:${g.color}">${g.pill}</span><span>${g.title}</span></div>`;
           const grid = document.createElement('div');
           grid.className = 'w-matrix-grid';
           (getAbilities()[g.key] || []).forEach(ab => {
             const isEq = previewState.equipped[g.key] === ab.id;
             const c = document.createElement('div');
             c.className = 'w-ab-card' + (isEq ? ' equipped' : '');
+            c.style.minHeight = '72px';
             c.style.borderLeftColor = isEq ? g.color : '#3A2830';
             if (isEq) c.style.borderColor = g.color;
             c.innerHTML = `
               <div class="w-ab-top">
                 <span class="w-ab-badge" style="${isEq ? `background:${g.color}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'EQUIPPED' : g.pill}</span>
-                <span class="w-ab-stat">${escapeHtml(ab.chips[0])}</span>
               </div>
-              <div class="w-ab-name">${escapeHtml(ab.name)}</div>
-              <div class="w-ab-mini">${escapeHtml(ab.chips.slice(1,3).join(' • '))}</div>`;
+              <div class="w-ab-name" style="font-size:14px; margin-top:8px;">${escapeHtml(ab.name)}</div>`;
             wireAbilityCardDom(c, ab, g.key);
             grid.appendChild(c);
           });
@@ -1400,7 +1393,7 @@
         const activeSm = slotMeta.find(s => s.k === previewState.pauseSlot) || slotMeta[1];
         const hdr = document.createElement('div');
         hdr.style.cssText = `font-family:'JetBrains Mono',monospace; font-size:11px; color:${activeSm.c}; letter-spacing:1px;`;
-        hdr.textContent = `${activeSm.t} OPTIONS [${activeSm.pill}] — HOVER ANY OPTION FOR FULL TOOLTIP & STATS`;
+        hdr.textContent = `${activeSm.t} [${activeSm.pill}]`;
         wrap.appendChild(hdr);
 
         const cards = document.createElement('div');
@@ -1413,12 +1406,10 @@
           if (isEq) c.style.borderColor = activeSm.c;
           c.innerHTML = `
             <div class="w-ab-top">
-              <span class="w-ab-badge" style="${isEq ? `background:${activeSm.c}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'QUEUED / NOW' : activeSm.pill}</span>
-              <span class="w-ab-stat">${escapeHtml(ab.chips[0])}</span>
+              <span class="w-ab-badge" style="${isEq ? `background:${activeSm.c}; color:#09060A;` : 'background:#221620; color:#9AB0BE;'}">${isEq ? 'EQUIPPED' : activeSm.pill}</span>
             </div>
-            <div class="w-ab-name" style="font-size:14px">${escapeHtml(ab.name)}</div>
-            <div style="font-size:11.5px; color:#B4C8D8; margin-top:4px; line-height:1.3;">${escapeHtml(ab.desc.slice(0, 74))}…</div>
-            <div class="w-ab-mini" style="color:${activeSm.c}">${escapeHtml(ab.chips.join(' • '))}</div>`;
+            <div class="w-ab-name" style="font-size:15px; margin-top:8px;">${escapeHtml(ab.name)}</div>
+            <div class="w-ab-mini" style="color:${activeSm.c}; margin-top:8px;">${escapeHtml((ab.chips||[]).slice(0,2).join('  •  '))}</div>`;
           wireAbilityCardDom(c, ab, previewState.pauseSlot);
           cards.appendChild(c);
         });
@@ -1426,10 +1417,10 @@
         vis.appendChild(wrap);
       } else if (el.type === 'lobbyrows') {
         const rows = [
-          { name: 'VICTORIA BAY DOGFIGHT', host: 'TREG_GG', sector: 'NEON NIGHT', players: '4 / 16', priv: false, state: 'IN MATCH (JOINABLE)' },
-          { name: 'COASTAL ACE SCRIM', host: 'VIPER-09', sector: 'COASTAL NOON', players: '2 / 8', priv: false, state: 'PRE-MATCH HANGAR' },
-          { name: 'NIGHTWING SQUAD', host: 'KAI_77', sector: 'GOLDEN HOUR', players: '6 / 12', priv: true, state: 'LOCKED (PASSWORD)' },
-          { name: 'CYBERJET 1V1 ARENA', host: 'RONIN_X', sector: 'NEON NIGHT', players: '1 / 4', priv: false, state: 'PRE-MATCH HANGAR' }
+          { name: 'VICTORIA BAY DOGFIGHT', host: 'TREG_GG', sector: 'NIGHT', players: '4 / 16', priv: false },
+          { name: 'COASTAL ACE SCRIM', host: 'VIPER-09', sector: 'DAY', players: '2 / 8', priv: false },
+          { name: 'NIGHTWING SQUAD', host: 'KAI_77', sector: 'SUNSET', players: '6 / 12', priv: true },
+          { name: 'CYBERJET 1V1', host: 'RONIN_X', sector: 'NIGHT', players: '1 / 4', priv: false }
         ];
         const wrap = document.createElement('div');
         wrap.className = 'w-list-rows';
@@ -1442,11 +1433,11 @@
                 <span style="font-family:'Orbitron',sans-serif; font-size:15px; font-weight:700; color:#F2FAFF;">${r.priv ? '🔒 ' : ''}${r.name}</span>
                 <span style="font-family:'JetBrains Mono',monospace; font-size:10px; padding:2px 6px; background:${r.priv?'rgba(252,238,9,0.16)':'rgba(94,246,255,0.14)'}; color:${r.priv?'#FCEE09':'#5EF6FF'}">${r.priv ? 'PRIVATE' : 'PUBLIC'}</span>
               </div>
-              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#9AB0BE; margin-top:4px;">HOST: ${r.host}  •  SECTOR: ${r.sector}  •  ${r.state}</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#9AB0BE; margin-top:4px;">${r.host}  •  ${r.sector}</div>
             </div>
             <div style="display:flex; align-items:center; gap:16px;">
-              <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#2EE59D; font-weight:700;">${r.players} PILOTS</span>
-              <button class="w-row-btn">${r.priv ? 'UNLOCK' : 'JOIN LOBBY'}</button>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#2EE59D; font-weight:700;">${r.players}</span>
+              <button class="w-row-btn">${r.priv ? 'UNLOCK' : 'JOIN'}</button>
             </div>`;
           wrap.appendChild(row);
         });
@@ -1507,9 +1498,8 @@
         const wrap = document.createElement('div'); wrap.className = 'w-jet-card';
         wrap.innerHTML = `
           <div style="flex:1; min-width:0">
-            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${state.tokens.yellow}; letter-spacing:1px">AIRFRAME CHASSIS</div>
-            <div style="font-family:'Orbitron',sans-serif; font-size:16px; font-weight:800; color:${el.textColor}; margin-top:4px">${escapeHtml(el.text || 'CYBERJET')}</div>
-            <div style="font-size:11.5px; color:#9AB0BE; margin-top:4px">${escapeHtml(el.subtext || 'BALANCED FLIGHT PROFILE')}</div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:17px; font-weight:800; color:${el.textColor}; letter-spacing:0.8px;">${escapeHtml(el.text || 'CYBERJET')}</div>
+            ${el.subtext ? `<div style="font-size:11.5px; color:#9AB0BE; margin-top:4px">${escapeHtml(el.subtext)}</div>` : ''}
           </div>
           <div class="w-jet-img-wrap">
             <img src="sprites/${escapeHtml(spr)}" onerror="this.onerror=null; this.src='../Assets/UI/Sprites/Jets/${escapeHtml(spr)}';" alt="${escapeHtml(el.text)}" />
@@ -1671,12 +1661,12 @@
       <div class="prop-row single">
         <div class="field"><textarea id="ab_desc" style="min-height:96px; font-size:12.5px; line-height:1.4;">${escapeHtml(ab.desc||'')}</textarea></div>
       </div>
-      <div class="section-hdr"><span>STAT CHIPS (COMMA-SEPARATED)</span></div>
+      <div class="section-hdr"><span>2 UNIQUE STAT CHIPS (COMMA-SEPARATED)</span></div>
       <div class="prop-row single">
-        <div class="field"><textarea id="ab_chips" style="min-height:54px; font-family:'JetBrains Mono',monospace; font-size:11px;">${escapeHtml((ab.chips||[]).join(', '))}</textarea></div>
+        <div class="field"><textarea id="ab_chips" style="min-height:46px; font-family:'JetBrains Mono',monospace; font-size:11px;">${escapeHtml((ab.chips||[]).slice(0,2).join(', '))}</textarea></div>
       </div>
-      <div class="section-hdr"><span>COMPARISON BARS (LABEL / VALUE / FILL %)</span></div>
-      ${(ab.bars || []).map((b, idx) => `
+      <div class="section-hdr"><span>2 COMMON BARS (DAMAGE &amp; RANGE)</span></div>
+      ${(ab.bars || []).slice(0, 2).map((b, idx) => `
         <div class="prop-row cols-3">
           <div class="field"><label>Bar ${idx+1} Lbl</label><input type="text" id="ab_bl_${idx}" value="${escapeHtml(b.l)}"/></div>
           <div class="field"><label>Value</label><input type="text" id="ab_bv_${idx}" value="${escapeHtml(b.v)}"/></div>
