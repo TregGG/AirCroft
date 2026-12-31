@@ -38,6 +38,7 @@ Keep these checked during every phase:
    - Keep `Assets/DefaultPrefabObjects.asset` (11 registered network prefabs) intact.
    - Keep `AirCroftInput` / virtual gamepad cursor compatibility (`<ui:Button>` or `.gp-interactive`).
    - Always build via `AirCroft > Build > Build Windows 64-bit (Release/Development)` so `BuildVfxShaderEnsurer` and `AirCroftAudioBankSetup` run.
+   - **Cross-Platform Release Archives:** Always ship **both** a POSIX-compliant `.zip` (forward slashes `/` via `.NET ZipArchive`, never PowerShell 5.1 `Compress-Archive`, wrapped in `AirCroft/`) **and** a `.tar.gz` (`tar.exe -czf`), excluding `*_DoNotShip*` directories so extraction works seamlessly on Windows and Arch Linux.
 
 ---
 

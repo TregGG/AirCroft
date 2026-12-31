@@ -25,11 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _DayMode: 0
     - _HorizonSharpness: 4.2
     - _SmogSpeed: 0.015
     - _StarDensity: 0.85
     m_Colors:
     - _CityLineColor: {r: 1.6, g: 0.38, b: 0.68, a: 1}
+    - _CloudBellyColor: {r: 0.62, g: 0.72, b: 0.85, a: 1}
+    - _CloudTopColor: {r: 0.97999996, g: 0.98999995, b: 1, a: 1}
     - _HorizonCyanGlow: {r: 0.049999982, g: 0.33999997, b: 0.43999997, a: 1}
     - _HorizonGlowColor: {r: 0.41999996, g: 0.059999965, b: 0.23999995, a: 1}
     - _LowerFogColor: {r: 0.03, g: 0.02, b: 0.059999965, a: 1}
