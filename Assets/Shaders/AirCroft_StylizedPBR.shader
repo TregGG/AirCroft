@@ -20,6 +20,7 @@ Shader "AirCroft/StylizedPBR"
         [Enum(ObjectSpace, 0, WorldSpace, 1)] _CoordSpace ("Projection Space", Float) = 0
         _TriplanarScale ("Triplanar Tiling (cycles / meter)", Float) = 0.45
         _TriplanarSharpness ("Triplanar Blend Sharpness", Range(1.0, 12.0)) = 5.0
+        _AeroSeamStrength ("Aircraft Symmetric Seams (Object Space)", Range(0.0, 1.0)) = 0.0
     }
 
     SubShader
@@ -71,6 +72,7 @@ Shader "AirCroft/StylizedPBR"
                 float _CoordSpace;
                 float _TriplanarScale;
                 float _TriplanarSharpness;
+                half _AeroSeamStrength;
             CBUFFER_END
 
             struct Attributes
@@ -165,18 +167,34 @@ Shader "AirCroft/StylizedPBR"
                     ? blendedProjNormal
                     : normalize(TransformObjectToWorldNormal(blendedProjNormal));
 
+                // Optional aircraft-symmetric aerospace panel seams (mirrored |X| along fuselage & swept wing chord)
+                half aeroSeam = 0.0h;
+                if (!useWorld && _AeroSeamStrength > 0.01h)
+                {
+                    float ax = abs(IN.positionOS.x);
+                    float az = IN.positionOS.z;
+                    float spineLine = 1.0 - smoothstep(0.008, 0.022, abs(ax - 0.68));
+                    float rootLine  = 1.0 - smoothstep(0.008, 0.024, abs(ax - 1.42));
+                    // Swept wing chord seam following delta sweep angle
+                    float sweptCoord = frac((az + ax * 0.62) * 0.36 + 0.5);
+                    float sweptLine = 1.0 - smoothstep(0.004, 0.012, min(sweptCoord, 1.0 - sweptCoord));
+                    // Restraint: keep nose & wingtip clean, emphasize dorsal/wing surfaces
+                    float dorsalMask = smoothstep(0.25, 0.75, abs(IN.normalOS.y));
+                    aeroSeam = saturate(max(max(spineLine, rootLine), sweptLine * dorsalMask * 0.65)) * _AeroSeamStrength;
+                }
+
                 // Subtle panel edge highlight from Mask.B + grazing Fresnel rim so dark stealth hulls read sharply
                 float3 viewDirWS = GetWorldSpaceNormalizeViewDir(IN.positionWS);
                 half ndotv = saturate(dot(normalWS, viewDirWS));
                 half fresnel = pow(1.0 - ndotv, 3.0);
                 half panelHighlight = saturate((mask.b - 0.5) * 2.0) * 0.14;
-                finalAlbedo = saturate(finalAlbedo + _EdgeWearColor.rgb * panelHighlight);
+                finalAlbedo = saturate(finalAlbedo + _EdgeWearColor.rgb * panelHighlight) * (1.0h - aeroSeam * 0.42h);
 
                 SurfaceData surfaceData = (SurfaceData)0;
                 surfaceData.albedo      = finalAlbedo;
-                surfaceData.metallic    = saturate(_Metallic * mask.r);
-                surfaceData.smoothness  = saturate(_Smoothness * mask.a);
-                surfaceData.occlusion   = lerp(1.0h, mask.g, _OcclusionStrength);
+                surfaceData.metallic    = saturate(_Metallic * mask.r * (1.0h - aeroSeam * 0.35h));
+                surfaceData.smoothness  = saturate(_Smoothness * mask.a * (1.0h - aeroSeam * 0.45h));
+                surfaceData.occlusion   = lerp(1.0h, mask.g, _OcclusionStrength) * (1.0h - aeroSeam * 0.55h);
                 surfaceData.emission    = _EmissionColor.rgb + _EdgeWearColor.rgb * (fresnel * _EdgeWearStrength * (0.35 + 0.65 * surfaceData.smoothness));
                 surfaceData.alpha       = 1.0h;
 

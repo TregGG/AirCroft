@@ -17,6 +17,7 @@ namespace AirCroft.Editor
         private const string CityTexDir = "Assets/Textures/PBR/City";
         private const string MatDir     = "Assets/Materials/CyberAssets";
         private const string StylizedPbrShaderName = "AirCroft/StylizedPBR";
+        private const string Phase15CMarkerPath = "Assets/Textures/PBR/Jets/Tex_JetAero_Normal.png";
         private const int TexSize = 1024;
 
         static AirCroftPbrTextureGenerator()
@@ -25,11 +26,11 @@ namespace AirCroft.Editor
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
                     return;
-                if (!File.Exists($"{JetTexDir}/Tex_JetArmor_Normal.png"))
-                    GenerateAndApplyJetPbr(logSummary: true);
-                if (!File.Exists($"{CityTexDir}/Tex_CityConcrete_Normal.png"))
+                if (!File.Exists(Phase15CMarkerPath))
                 {
+                    GenerateAndApplyJetPbr(logSummary: true);
                     GenerateAndApplyCityPbr(logSummary: true);
+                    ApplyBuildingCurtainWallPbr(logSummary: true);
                     AirCroftAssetIntegration.BuildShowcaseMenu();
                     AirCroftPbrShowcaseBuilder.BuildPbrShowcaseScene(logSummary: true);
                 }
@@ -168,8 +169,70 @@ namespace AirCroft.Editor
             mat.SetFloat("_CoordSpace", 1f); // World Space so 20m plazas and 300m supertalls share exact architectural panel scale!
             mat.SetFloat("_TriplanarScale", triplanarScale);
             mat.SetFloat("_TriplanarSharpness", 6.0f);
+            mat.SetFloat("_AeroSeamStrength", 0f);
             mat.enableInstancing = true;
 
+            EditorUtility.SetDirty(mat);
+            return 1;
+        }
+
+        [MenuItem("AirCroft/Assets/Phase 15C: Apply Jet Aero Finish + Building Wall PBR")]
+        public static void RunPhase15CMenu()
+        {
+            GenerateAndApplyJetPbr(logSummary: true);
+            GenerateAndApplyCityPbr(logSummary: true);
+            ApplyBuildingCurtainWallPbr(logSummary: true);
+            AirCroftAssetIntegration.BuildShowcaseMenu();
+            AirCroftPbrShowcaseBuilder.BuildPbrShowcaseScene(logSummary: true);
+        }
+
+        public static void ApplyBuildingCurtainWallPbr(bool logSummary = true)
+        {
+            PbrTexSet concreteSet = ReloadSetFrom(CityTexDir, "Tex_CityConcrete");
+            PbrTexSet steelSet    = ReloadSetFrom(CityTexDir, "Tex_CitySteel");
+            if (concreteSet.Albedo == null || steelSet.Albedo == null)
+            {
+                GenerateAndApplyCityPbr(logSummary: false);
+                concreteSet = ReloadSetFrom(CityTexDir, "Tex_CityConcrete");
+                steelSet    = ReloadSetFrom(CityTexDir, "Tex_CitySteel");
+            }
+
+            string[] themeFolders =
+            {
+                "Assets/Materials/CyberArena",
+                "Assets/Materials/CyberArena_Day",
+                "Assets/Materials/CyberArena_Sunset"
+            };
+
+            int wired = 0;
+            for (int t = 0; t < themeFolders.Length; t++)
+            {
+                string folder = themeFolders[t];
+                // Concrete piers/spandrels on Crimson & Gold towers; ribbed metal piers/spandrels on Cyan & Violet tech towers
+                wired += WireBuildingFacadeMat($"{folder}/Mat_Building_Crimson.mat", concreteSet, tileScale: 0.095f, bumpScale: 1.45f, texStrength: 0.92f);
+                wired += WireBuildingFacadeMat($"{folder}/Mat_Building_Gold.mat",    concreteSet, tileScale: 0.095f, bumpScale: 1.45f, texStrength: 0.92f);
+                wired += WireBuildingFacadeMat($"{folder}/Mat_Building_Cyan.mat",    steelSet,    tileScale: 0.135f, bumpScale: 1.35f, texStrength: 0.88f);
+                wired += WireBuildingFacadeMat($"{folder}/Mat_Building_Violet.mat",  steelSet,    tileScale: 0.135f, bumpScale: 1.35f, texStrength: 0.88f);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            if (logSummary)
+                Debug.Log($"[AirCroftPbrTextureGenerator] Phase 15C: wired Concrete & Steel PBR wall maps into {wired} CyberBuilding curtain-wall materials across Night, Day, and Sunset.");
+        }
+
+        private static int WireBuildingFacadeMat(string matPath, PbrTexSet set, float tileScale, float bumpScale, float texStrength)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null) return 0;
+
+            if (mat.HasProperty("_WallBaseMap"))     mat.SetTexture("_WallBaseMap", set.Albedo);
+            if (mat.HasProperty("_WallBumpMap"))     mat.SetTexture("_WallBumpMap", set.Normal);
+            if (mat.HasProperty("_WallMaskMap"))     mat.SetTexture("_WallMaskMap", set.Mask);
+            if (mat.HasProperty("_WallTileScale"))   mat.SetFloat("_WallTileScale", tileScale);
+            if (mat.HasProperty("_WallBumpScale"))   mat.SetFloat("_WallBumpScale", bumpScale);
+            if (mat.HasProperty("_WallTexStrength")) mat.SetFloat("_WallTexStrength", texStrength);
             EditorUtility.SetDirty(mat);
             return 1;
         }
@@ -185,75 +248,69 @@ namespace AirCroft.Editor
 
             Directory.CreateDirectory(JetTexDir);
 
-            // 1. Generate 4 seamless stylized PBR sets for fighter airframes
-            PbrTexSet armorSet  = GenerateAerospaceArmorSet();
-            PbrTexSet carbonSet = GenerateCarbonWeaveSet();
-            PbrTexSet canopySet = GenerateCanopyGlassSet();
-            PbrTexSet nozzleSet = GenerateBrushedNozzleSet();
+            // 1. Generate 4 jet-specific seamless PBR sets (NO brick grids — sleek aerospace brushed composite!)
+            GenerateAerospaceCompositeSet();
+            GenerateCarbonWeaveSet();
+            GenerateCanopyGlassSet();
+            GenerateBrushedNozzleSet();
 
             AssetDatabase.Refresh();
 
-            // Reload imported Texture2D assets after importer settings are applied
-            armorSet  = ReloadSet("Tex_JetArmor");
-            carbonSet = ReloadSet("Tex_JetCarbon");
-            canopySet = ReloadSet("Tex_JetCanopy");
-            nozzleSet = ReloadSet("Tex_JetNozzle");
+            PbrTexSet aeroSet   = ReloadSet("Tex_JetAero");
+            PbrTexSet carbonSet = ReloadSet("Tex_JetCarbon");
+            PbrTexSet canopySet = ReloadSet("Tex_JetCanopy");
+            PbrTexSet nozzleSet = ReloadSet("Tex_JetNozzle");
 
-            // 2. Apply to all 3 playable fighter jets' structural materials (preserving exact palette & HDR accents)
+            // 2. Apply sleek aerospace PBR + subtle symmetric aircraft seams to all 3 playable jets
             int upgraded = 0;
 
             // --- CyberJet Mk.I (Crimson / Dark Titanium / Gold Canopy / Copper Nozzles) ---
-            upgraded += ApplyJetPbrMaterial("Mat_CyberJet_ArmorDark", pbrShader, armorSet,
-                triplanarScale: 0.48f, bumpScale: 1.15f, metMul: 0.72f, smoothMul: 0.76f, aoStrength: 0.75f,
-                albedoVar: 0.85f, rimColor: new Color(1.0f, 0.46f, 0.32f, 1f), rimStrength: 0.22f);
+            upgraded += ApplyJetPbrMaterial("Mat_CyberJet_ArmorDark", pbrShader, aeroSet,
+                triplanarScale: 0.72f, bumpScale: 0.55f, metMul: 0.76f, smoothMul: 0.80f, aoStrength: 0.45f,
+                albedoVar: 0.42f, rimColor: new Color(1.0f, 0.46f, 0.32f, 1f), rimStrength: 0.24f, aeroSeamStrength: 0.34f);
 
             upgraded += ApplyJetPbrMaterial("Mat_CyberJet_Titanium", pbrShader, carbonSet,
-                triplanarScale: 1.35f, bumpScale: 1.05f, metMul: 0.88f, smoothMul: 0.66f, aoStrength: 0.80f,
-                albedoVar: 0.75f, rimColor: new Color(0.65f, 0.78f, 0.92f, 1f), rimStrength: 0.16f);
+                triplanarScale: 2.2f, bumpScale: 0.65f, metMul: 0.88f, smoothMul: 0.66f, aoStrength: 0.65f,
+                albedoVar: 0.50f, rimColor: new Color(0.65f, 0.78f, 0.92f, 1f), rimStrength: 0.16f, aeroSeamStrength: 0.0f);
 
             upgraded += ApplyJetPbrMaterial("Mat_CyberJet_CanopyGold", pbrShader, canopySet,
-                triplanarScale: 1.65f, bumpScale: 0.35f, metMul: 0.92f, smoothMul: 0.95f, aoStrength: 0.35f,
-                albedoVar: 0.45f, rimColor: new Color(1.0f, 0.86f, 0.35f, 1f), rimStrength: 0.32f);
+                triplanarScale: 1.4f, bumpScale: 0.12f, metMul: 0.94f, smoothMul: 0.96f, aoStrength: 0.15f,
+                albedoVar: 0.20f, rimColor: new Color(1.0f, 0.88f, 0.42f, 1f), rimStrength: 0.35f, aeroSeamStrength: 0.0f);
 
             upgraded += ApplyJetPbrMaterial("Mat_CyberJet_NozzleCopper", pbrShader, nozzleSet,
-                triplanarScale: 1.85f, bumpScale: 1.25f, metMul: 0.95f, smoothMul: 0.54f, aoStrength: 0.82f,
-                albedoVar: 0.80f, rimColor: new Color(1.0f, 0.55f, 0.22f, 1f), rimStrength: 0.20f);
+                triplanarScale: 1.85f, bumpScale: 1.15f, metMul: 0.95f, smoothMul: 0.56f, aoStrength: 0.78f,
+                albedoVar: 0.75f, rimColor: new Color(1.0f, 0.55f, 0.22f, 1f), rimStrength: 0.20f, aeroSeamStrength: 0.0f);
 
             // --- CyberJet Mk-II (Pearl Ceramic White / Graphite / Teal Canopy) ---
-            upgraded += ApplyJetPbrMaterial("Mat_CyberJet2_ArmorWhite", pbrShader, armorSet,
-                triplanarScale: 0.46f, bumpScale: 1.10f, metMul: 0.26f, smoothMul: 0.78f, aoStrength: 0.70f,
-                albedoVar: 0.80f, rimColor: new Color(0.45f, 0.96f, 1.0f, 1f), rimStrength: 0.18f);
+            upgraded += ApplyJetPbrMaterial("Mat_CyberJet2_ArmorWhite", pbrShader, aeroSet,
+                triplanarScale: 0.72f, bumpScale: 0.48f, metMul: 0.28f, smoothMul: 0.84f, aoStrength: 0.38f,
+                albedoVar: 0.34f, rimColor: new Color(0.45f, 0.96f, 1.0f, 1f), rimStrength: 0.20f, aeroSeamStrength: 0.32f);
 
             upgraded += ApplyJetPbrMaterial("Mat_CyberJet2_Graphite", pbrShader, carbonSet,
-                triplanarScale: 1.45f, bumpScale: 1.10f, metMul: 0.82f, smoothMul: 0.64f, aoStrength: 0.82f,
-                albedoVar: 0.75f, rimColor: new Color(0.35f, 0.88f, 1.0f, 1f), rimStrength: 0.18f);
+                triplanarScale: 2.3f, bumpScale: 0.65f, metMul: 0.84f, smoothMul: 0.64f, aoStrength: 0.68f,
+                albedoVar: 0.50f, rimColor: new Color(0.35f, 0.88f, 1.0f, 1f), rimStrength: 0.18f, aeroSeamStrength: 0.0f);
 
             upgraded += ApplyJetPbrMaterial("Mat_CyberJet2_CanopyTeal", pbrShader, canopySet,
-                triplanarScale: 1.65f, bumpScale: 0.35f, metMul: 0.84f, smoothMul: 0.96f, aoStrength: 0.35f,
-                albedoVar: 0.45f, rimColor: new Color(0.28f, 0.96f, 1.0f, 1f), rimStrength: 0.34f);
+                triplanarScale: 1.4f, bumpScale: 0.12f, metMul: 0.88f, smoothMul: 0.96f, aoStrength: 0.15f,
+                albedoVar: 0.20f, rimColor: new Color(0.28f, 0.96f, 1.0f, 1f), rimStrength: 0.36f, aeroSeamStrength: 0.0f);
 
-            // --- Stealth Wing (Obsidian Carbon Hull / Cobalt Trim) ---
-            upgraded += ApplyJetPbrMaterial("Mat_StealthWing_Hull", pbrShader, armorSet,
-                triplanarScale: 0.52f, bumpScale: 1.25f, metMul: 0.64f, smoothMul: 0.50f, aoStrength: 0.82f,
-                albedoVar: 0.90f, rimColor: new Color(0.36f, 0.72f, 1.0f, 1f), rimStrength: 0.28f);
+            // --- Stealth Wing (Obsidian Matte-Satin Stealth Composite / Cobalt Trim) ---
+            upgraded += ApplyJetPbrMaterial("Mat_StealthWing_Hull", pbrShader, aeroSet,
+                triplanarScale: 0.85f, bumpScale: 0.52f, metMul: 0.62f, smoothMul: 0.56f, aoStrength: 0.48f,
+                albedoVar: 0.45f, rimColor: new Color(0.36f, 0.72f, 1.0f, 1f), rimStrength: 0.28f, aeroSeamStrength: 0.36f);
 
             upgraded += ApplyJetPbrMaterial("Mat_StealthWing_Trim", pbrShader, carbonSet,
-                triplanarScale: 1.50f, bumpScale: 1.15f, metMul: 0.84f, smoothMul: 0.62f, aoStrength: 0.80f,
-                albedoVar: 0.80f, rimColor: new Color(0.35f, 0.78f, 1.0f, 1f), rimStrength: 0.24f);
+                triplanarScale: 2.3f, bumpScale: 0.68f, metMul: 0.84f, smoothMul: 0.64f, aoStrength: 0.68f,
+                albedoVar: 0.50f, rimColor: new Color(0.35f, 0.78f, 1.0f, 1f), rimStrength: 0.24f, aeroSeamStrength: 0.0f);
 
-            // 3. Re-link Mk-II and Stealth Wing prefabs onto Assets/Materials/CyberAssets so they render the new PBR materials
             AirCroftJetVariantsSetup.BuildAllPlayableJets(logSummary: false);
-
-            // 4. Register AirCroft/StylizedPBR in AlwaysIncludedShaders
             BuildVfxShaderEnsurer.EnsureBuildVfxAssets(logSummary: false);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             if (logSummary)
-            {
-                Debug.Log($"[AirCroftPbrTextureGenerator] Phase 15A complete: generated 4 seamless 1024x1024 PBR sets in '{JetTexDir}', upgraded {upgraded} jet materials, and re-linked all 3 playable jet prefabs.");
-            }
+                Debug.Log($"[AirCroftPbrTextureGenerator] Phase 15C: generated sleek aerospace composite PBR ('Tex_JetAero') and upgraded {upgraded} jet materials.");
         }
 
         private static int ApplyJetPbrMaterial(
@@ -267,7 +324,8 @@ namespace AirCroft.Editor
             float aoStrength,
             float albedoVar,
             Color rimColor,
-            float rimStrength)
+            float rimStrength,
+            float aeroSeamStrength)
         {
             string path = $"{MatDir}/{matName}.mat";
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -295,9 +353,10 @@ namespace AirCroft.Editor
             mat.SetFloat("_AlbedoVariation", albedoVar);
             mat.SetColor("_EdgeWearColor", rimColor);
             mat.SetFloat("_EdgeWearStrength", rimStrength);
-            mat.SetFloat("_CoordSpace", 0f); // Object Space so panel lines stay locked to the jet
+            mat.SetFloat("_CoordSpace", 0f); // Object Space so grain & symmetric seams stay locked to the jet
             mat.SetFloat("_TriplanarScale", triplanarScale);
             mat.SetFloat("_TriplanarSharpness", 5.5f);
+            mat.SetFloat("_AeroSeamStrength", aeroSeamStrength);
             mat.enableInstancing = true;
 
             EditorUtility.SetDirty(mat);
@@ -305,81 +364,43 @@ namespace AirCroft.Editor
         }
 
         // =========================================================================
-        // 1. AEROSPACE ARMOR PANELS (Recessed beveled seams, subtle plate tones, rivets, brushed grain)
+        // 1. SLEEK AEROSPACE BRUSHED COMPOSITE (NO brick grid — directional micro-grain + satin RAM sheen)
         // =========================================================================
-        private static PbrTexSet GenerateAerospaceArmorSet()
+        private static PbrTexSet GenerateAerospaceCompositeSet()
         {
             float[] height = new float[TexSize * TexSize];
             Color[] albedo = new Color[TexSize * TexSize];
             Color[] mask   = new Color[TexSize * TexSize];
 
-            // Asymmetric modular aerospace panel grid (tileable 0..1)
-            float[] vCuts = { 0.0f, 0.25f, 0.625f, 0.875f, 1.0f };
-            float[] hCuts = { 0.0f, 0.1875f, 0.5f, 0.75f, 1.0f };
-
             for (int y = 0; y < TexSize; y++)
             {
                 float v = (float)y / TexSize;
-                int row = FindBand(v, hCuts, out float vLocal, out float vDistEdge);
-
                 for (int x = 0; x < TexSize; x++)
                 {
                     float u = (float)x / TexSize;
-                    // Subtle row stagger for realistic fuselage plating
-                    float uStagger = (u + (row % 2 == 1 ? 0.125f : 0f)) % 1f;
-                    int col = FindBand(uStagger, vCuts, out float uLocal, out float uDistEdge);
 
-                    float plateHash = Hash(col * 17 + row * 31 + 7);
-                    float edgeDist = Mathf.Min(uDistEdge, vDistEdge);
+                    // Fine aerospace brushed aluminum/titanium streaks + subtle broad stealth-coating sheen clouds
+                    float fineBrush  = TileableBrushNoise(u, v, 8, 96) * 0.055f;
+                    float microGrain = TileableValueNoise(u, v, 48) * 0.022f;
+                    float broadSheen = TileableValueNoise(u, v, 6) * 0.065f;
+                    float midSheen   = TileableValueNoise(u, v, 14) * 0.032f;
 
-                    // Crisp beveled recessed seam (groove + micro chamfer)
-                    float seamWidth = 0.0042f;
-                    float bevelWidth = 0.0115f;
-                    float seamDepth = 1.0f - SmoothStep(seamWidth * 0.45f, seamWidth, edgeDist);
-                    float bevelEdge = (1.0f - SmoothStep(seamWidth, bevelWidth, edgeDist)) * (1.0f - seamDepth);
-
-                    // Diagonal inspection hatch seam inside one specific plate
-                    float hatchSeam = 0f;
-                    if ((col + row) % 3 == 0)
-                    {
-                        float du = Mathf.Abs(uLocal - 0.5f);
-                        float dv = Mathf.Abs(vLocal - 0.5f);
-                        float boxD = Mathf.Max(du - 0.22f, dv - 0.22f);
-                        float hatchLine = 1.0f - SmoothStep(0.001f, 0.006f, Mathf.Abs(boxD));
-                        hatchSeam = hatchLine * 0.65f;
-                    }
-
-                    // Micro flush fasteners near plate corners
-                    float rivet = 0f;
-                    float rInset = 0.032f;
-                    float dCornerU = Mathf.Min(Mathf.Abs(uLocal - rInset), Mathf.Abs(uLocal - (1f - rInset)));
-                    float dCornerV = Mathf.Min(Mathf.Abs(vLocal - rInset), Mathf.Abs(vLocal - (1f - rInset)));
-                    float rDist = Mathf.Sqrt(dCornerU * dCornerU + dCornerV * dCornerV);
-                    if (rDist < 0.011f)
-                        rivet = (1.0f - SmoothStep(0.003f, 0.009f, rDist)) * 0.42f;
-
-                    // Subtle directional aerospace brushed metal grain (seamless via periodic waves)
-                    float brush = TileableBrushNoise(u, v, 36, 6) * 0.045f + TileableValueNoise(u, v, 16) * 0.035f;
-
-                    float h = 0.62f + (plateHash - 0.5f) * 0.06f + brush - seamDepth * 0.46f - hatchSeam * 0.30f - rivet * 0.28f;
                     int idx = y * TexSize + x;
-                    height[idx] = Mathf.Clamp01(h);
+                    height[idx] = Mathf.Clamp01(0.55f + fineBrush + microGrain + midSheen * 0.5f);
 
-                    // Albedo tonal breakup (stays centered near 1.0 so _BaseColor stays faithful)
-                    float tone = 0.94f + (plateHash - 0.5f) * 0.14f + brush * 0.6f - seamDepth * 0.28f - hatchSeam * 0.16f - rivet * 0.14f;
-                    tone = Mathf.Clamp(tone, 0.52f, 1.08f);
+                    float tone = Mathf.Clamp(0.98f + broadSheen * 0.65f + fineBrush * 0.45f, 0.86f, 1.06f);
                     albedo[idx] = new Color(tone, tone, tone, 1f);
 
-                    // Mask: R=Metallic, G=AO, B=Panel Edge Highlight, A=Smoothness
-                    float met = Mathf.Clamp01(0.92f + (plateHash - 0.5f) * 0.12f - seamDepth * 0.55f);
-                    float ao = Mathf.Clamp01(1.0f - seamDepth * 0.68f - hatchSeam * 0.35f - rivet * 0.25f - bevelEdge * 0.14f);
-                    float wear = Mathf.Clamp01(0.50f + bevelEdge * 0.45f - seamDepth * 0.35f);
-                    float smooth = Mathf.Clamp01(0.88f + (plateHash - 0.5f) * 0.16f + brush * 0.8f - seamDepth * 0.55f);
+                    // Mask: smooth satin composite with subtle roughness variation so light rolls organically across wings
+                    float met    = Mathf.Clamp01(0.92f + broadSheen * 0.45f);
+                    float ao     = Mathf.Clamp01(0.94f + microGrain * 0.8f);
+                    float wear   = Mathf.Clamp01(0.50f + broadSheen * 0.55f);
+                    float smooth = Mathf.Clamp01(0.86f + broadSheen * 1.15f + fineBrush * 0.8f);
                     mask[idx] = new Color(met, ao, wear, smooth);
                 }
             }
 
-            return SavePbrSet("Tex_JetArmor", albedo, height, mask, normalStrength: 4.5f);
+            return SavePbrSet(JetTexDir, "Tex_JetAero", albedo, height, mask, normalStrength: 2.2f);
         }
 
         // =========================================================================
