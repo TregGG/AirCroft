@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AirCroft.Abilities;
+using AirCroft.Aircraft;
 using AirCroft.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -145,25 +146,25 @@ namespace AirCroft.Editor
 
             // --- CyberJet (Crimson & Gold) ---
             m["CyberJet_Armor_Dark"] = GetOrCreateUrpLit("Mat_CyberJet_ArmorDark", new Color(0.42f, 0.04f, 0.07f), 0.62f, 0.72f);
-            m["CyberJet_Canopy_Glass"] = GetOrCreateUrpLit("Mat_CyberJet_CanopyGold", new Color(0.95f, 0.58f, 0.06f), 0.90f, 0.92f, new Color(0.55f, 0.30f, 0.02f));
+            m["CyberJet_Canopy_Glass"] = GetOrCreateUrpLit("Mat_CyberJet_CanopyGold", new Color(0.95f, 0.58f, 0.06f), 0.90f, 0.92f, new Color(0.40f, 0.22f, 0.02f));
             m["CyberJet_Frame_Titanium"] = GetOrCreateUrpLit("Mat_CyberJet_Titanium", new Color(0.11f, 0.12f, 0.15f), 0.88f, 0.64f);
-            m["CyberJet_Neon_Cyan"] = GetOrCreateUrpLit("Mat_CyberJet_NeonGold", new Color(1f, 0.88f, 0.12f), 0.1f, 0.8f, new Color(1.0f, 0.86f, 0.10f) * 3.2f);
-            m["CyberJet_Neon_Magenta"] = GetOrCreateUrpLit("Mat_CyberJet_Afterburner", new Color(1f, 0.32f, 0.08f), 0f, 0.8f, new Color(1.0f, 0.35f, 0.08f) * 4.5f);
+            m["CyberJet_Neon_Cyan"] = GetOrCreateUrpLit("Mat_CyberJet_NeonGold", new Color(1f, 0.88f, 0.12f), 0.1f, 0.8f, new Color(1.0f, 0.86f, 0.10f) * 2.2f);
+            m["CyberJet_Neon_Magenta"] = GetOrCreateUrpLit("Mat_CyberJet_Afterburner", new Color(1f, 0.32f, 0.08f), 0f, 0.8f, new Color(1.0f, 0.35f, 0.08f) * 2.8f);
             m["Material"] = m["CyberJet_Neon_Magenta"];
-            m["Material.007"] = GetOrCreateUrpLit("Mat_CyberJet_NozzleCopper", new Color(0.82f, 0.32f, 0.04f), 0.92f, 0.35f, new Color(0.6f, 0.18f, 0.02f));
+            m["Material.007"] = GetOrCreateUrpLit("Mat_CyberJet_NozzleCopper", new Color(0.82f, 0.32f, 0.04f), 0.92f, 0.35f, new Color(0.45f, 0.14f, 0.02f));
 
             // --- CyberJet2 (White / Graphite / Teal / Magenta) ---
             m["CyberJet2_Armor_White"] = GetOrCreateUrpLit("Mat_CyberJet2_ArmorWhite", new Color(0.84f, 0.87f, 0.91f), 0.18f, 0.72f);
-            m["CyberJet2_Canopy_TealGlass"] = GetOrCreateUrpLit("Mat_CyberJet2_CanopyTeal", new Color(0.03f, 0.28f, 0.38f), 0.78f, 0.94f, new Color(0.05f, 0.45f, 0.55f));
+            m["CyberJet2_Canopy_TealGlass"] = GetOrCreateUrpLit("Mat_CyberJet2_CanopyTeal", new Color(0.03f, 0.28f, 0.38f), 0.78f, 0.94f, new Color(0.04f, 0.34f, 0.42f));
             m["CyberJet2_Frame_Graphite"] = GetOrCreateUrpLit("Mat_CyberJet2_Graphite", new Color(0.09f, 0.10f, 0.13f), 0.84f, 0.62f);
-            m["CyberJet2_Neon_Teal"] = GetOrCreateUrpLit("Mat_CyberJet2_NeonTeal", new Color(0.12f, 0.95f, 0.92f), 0f, 0.8f, new Color(0.15f, 0.96f, 1.0f) * 3.6f);
-            m["CyberJet2_Neon_Magenta"] = GetOrCreateUrpLit("Mat_CyberJet2_NeonMagenta", new Color(1f, 0.16f, 0.58f), 0f, 0.8f, new Color(1.0f, 0.18f, 0.62f) * 4.2f);
+            m["CyberJet2_Neon_Teal"] = GetOrCreateUrpLit("Mat_CyberJet2_NeonTeal", new Color(0.12f, 0.95f, 0.92f), 0f, 0.8f, new Color(0.15f, 0.96f, 1.0f) * 2.4f);
+            m["CyberJet2_Neon_Magenta"] = GetOrCreateUrpLit("Mat_CyberJet2_NeonMagenta", new Color(1f, 0.16f, 0.58f), 0f, 0.8f, new Color(1.0f, 0.18f, 0.62f) * 2.7f);
 
             // --- StealthWing (Dark Stealth Blue Chevron) ---
             m["Material.001"] = GetOrCreateUrpLit("Mat_StealthWing_Hull", new Color(0.08f, 0.09f, 0.12f), 0.62f, 0.40f);
-            m["Material.003"] = GetOrCreateUrpLit("Mat_StealthWing_NeonBlue", new Color(0.28f, 0.62f, 1.0f), 0f, 0.8f, new Color(0.32f, 0.68f, 1.0f) * 4.2f);
+            m["Material.003"] = GetOrCreateUrpLit("Mat_StealthWing_NeonBlue", new Color(0.28f, 0.62f, 1.0f), 0f, 0.8f, new Color(0.32f, 0.68f, 1.0f) * 2.6f);
             m["Material.004"] = GetOrCreateUrpLit("Mat_StealthWing_Trim", new Color(0.16f, 0.19f, 0.26f), 0.82f, 0.55f);
-            m["fire 1"] = GetOrCreateUrpLit("Mat_StealthWing_Exhaust", new Color(0.25f, 0.82f, 1f), 0f, 0.8f, new Color(0.25f, 0.85f, 1.0f) * 4.5f);
+            m["fire 1"] = GetOrCreateUrpLit("Mat_StealthWing_Exhaust", new Color(0.25f, 0.82f, 1f), 0f, 0.8f, new Color(0.25f, 0.85f, 1.0f) * 2.8f);
 
             // --- Custom URP Shaders (Hologram Cyan, Phantom Crimson/Violet, Neutral Stealth Cloak, Orange-Stripe Kamikaze) ---
             m["HOLOGRAM"] = GetOrCreateCustomShaderMat("Mat_HoloClone_Hologram", "AirCroft/Hologram");
@@ -205,11 +206,11 @@ namespace AirCroft.Editor
             m["Mat_Missile_ArmorTrim"] = GetOrCreateUrpLit("Mat_Ordnance_ArmorTrim", new Color(0.24f, 0.27f, 0.34f), 0.86f, 0.72f);
             m["Mat_Missile_ArmorSteel"] = GetOrCreateUrpLit("Mat_Ordnance_ArmorSteel", new Color(0.34f, 0.38f, 0.45f), 0.82f, 0.68f);
             m["Mat_Missile_AccentYellow"] = GetOrCreateUrpLit("Mat_Ordnance_AccentYellow", new Color(0.99f, 0.90f, 0.04f), 0.18f, 0.66f, new Color(0.35f, 0.30f, 0.0f));
-            m["Mat_Missile_EmissiveCrimson"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveCrimson", new Color(1f, 0.18f, 0.32f), 0f, 0.8f, new Color(1.0f, 0.18f, 0.34f) * 4.2f);
-            m["Mat_Missile_EmissiveCyan"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveCyan", new Color(0.25f, 0.95f, 1f), 0f, 0.8f, new Color(0.28f, 0.96f, 1.0f) * 4.0f);
-            m["Mat_Missile_EmissiveAmber"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveAmber", new Color(1f, 0.45f, 0.08f), 0f, 0.8f, new Color(1.0f, 0.45f, 0.08f) * 4.2f);
-            m["Mat_Drone_EmissiveMagenta"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveMagenta", new Color(0.96f, 0.18f, 1f), 0f, 0.8f, new Color(0.96f, 0.20f, 1.0f) * 4.4f);
-            m["ORD_MANUAL_GREEN"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveEmerald", new Color(0.22f, 0.96f, 0.48f), 0f, 0.8f, new Color(0.24f, 0.98f, 0.50f) * 4.0f);
+            m["Mat_Missile_EmissiveCrimson"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveCrimson", new Color(1f, 0.18f, 0.32f), 0f, 0.8f, new Color(1.0f, 0.18f, 0.34f) * 2.6f);
+            m["Mat_Missile_EmissiveCyan"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveCyan", new Color(0.25f, 0.95f, 1f), 0f, 0.8f, new Color(0.28f, 0.96f, 1.0f) * 2.5f);
+            m["Mat_Missile_EmissiveAmber"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveAmber", new Color(1f, 0.45f, 0.08f), 0f, 0.8f, new Color(1.0f, 0.45f, 0.08f) * 2.6f);
+            m["Mat_Drone_EmissiveMagenta"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveMagenta", new Color(0.96f, 0.18f, 1f), 0f, 0.8f, new Color(0.96f, 0.20f, 1.0f) * 2.7f);
+            m["ORD_MANUAL_GREEN"] = GetOrCreateUrpLit("Mat_Ordnance_EmissiveEmerald", new Color(0.22f, 0.96f, 0.48f), 0f, 0.8f, new Color(0.24f, 0.98f, 0.50f) * 2.5f);
 
             // --- Showcase Environment ---
             m["SHOWCASE_FLOOR"] = GetOrCreateUrpLit("Mat_Showcase_Floor", new Color(0.05f, 0.055f, 0.075f), 0.35f, 0.78f);
@@ -228,9 +229,9 @@ namespace AirCroft.Editor
                 mat = new Material(sh);
                 AssetDatabase.CreateAsset(mat, path);
             }
-            else if (mat.shader != null && mat.shader.name == "AirCroft/StylizedPBR")
+            else if (mat.shader != null && (mat.shader.name == "AirCroft/StylizedPBR" || mat.shader.name == "AirCroft/CyberLandDeck" || mat.shader.name == "AirCroft/NeonTrim"))
             {
-                // Preserve Stylized PBR upgrade from Phase 15A/15B
+                // Preserve Stylized PBR / CyberLandDeck / NeonTrim upgrades from Phases 15-16
                 return mat;
             }
             else if (mat.shader != sh)
@@ -245,6 +246,7 @@ namespace AirCroft.Editor
 
             if (emission.HasValue)
             {
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", emission.Value);
             }
@@ -282,9 +284,9 @@ namespace AirCroft.Editor
                 mat = new Material(sh);
                 AssetDatabase.CreateAsset(mat, path);
             }
-            else if (mat.shader != null && mat.shader.name == "AirCroft/StylizedPBR")
+            else if (mat.shader != null && (mat.shader.name == "AirCroft/StylizedPBR" || mat.shader.name == "AirCroft/CyberLandDeck" || mat.shader.name == "AirCroft/NeonTrim"))
             {
-                // Preserve Stylized PBR upgrade from Phase 15A/15B
+                // Preserve Stylized PBR / CyberLandDeck / NeonTrim upgrades from Phases 15-16
                 return mat;
             }
             else if (mat.shader != sh)
@@ -551,7 +553,7 @@ namespace AirCroft.Editor
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Dark Cyberpunk Hangar Ambient & Fog
+            // Dark Cyberpunk Hangar Ambient & Fog + Phase 16A Night Sky IBL Cubemap
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.14f, 0.16f, 0.28f);
             RenderSettings.ambientEquatorColor = new Color(0.18f, 0.06f, 0.12f);
@@ -561,11 +563,22 @@ namespace AirCroft.Editor
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.012f;
 
+            Cubemap nightIbl = AirCroftReflectionProbeSetup.LoadSkyCubemap(AirCroftReflectionProbeSetup.SkyTheme.Night);
+            if (nightIbl != null)
+            {
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = nightIbl;
+                RenderSettings.reflectionIntensity = 1.45f;
+            }
+            Material nightSky = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/CyberArena/Mat_CyberSkybox.mat");
+            if (nightSky != null)
+                RenderSettings.skybox = nightSky;
+
             // Main Camera with Orbit Controller
             GameObject camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             Camera cam = camGo.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = nightSky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.035f, 0.025f, 0.055f);
             cam.fieldOfView = 50f;
             cam.farClipPlane = 500f;
@@ -588,10 +601,10 @@ namespace AirCroft.Editor
                 vol.sharedProfile = profile;
             }
 
-            // Dramatic 3-Point Cyberpunk Hangar Lighting
-            CreateLight("KeyLight_Warm", LightType.Directional, new Vector3(0, 12, 0), new Vector3(42, -32, 0), new Color(1f, 0.94f, 0.88f), 1.6f);
-            CreateLight("RimLight_Cyan", LightType.Directional, new Vector3(0, 10, 0), new Vector3(24, 145, 0), new Color(0.32f, 0.94f, 1f), 1.2f);
-            CreateLight("RimLight_Crimson", LightType.Directional, new Vector3(0, 10, 0), new Vector3(18, -140, 0), new Color(1f, 0.22f, 0.42f), 0.95f);
+            // Dramatic 3-Point Cyberpunk Hangar Lighting (Key casts soft shadows for PBR depth)
+            CreateLight("KeyLight_Warm", LightType.Directional, new Vector3(0, 12, 0), new Vector3(42, -32, 0), new Color(1f, 0.94f, 0.88f), 1.6f, LightShadows.Soft);
+            CreateLight("RimLight_Cyan", LightType.Directional, new Vector3(0, 10, 0), new Vector3(24, 145, 0), new Color(0.32f, 0.94f, 1f), 1.2f, LightShadows.None);
+            CreateLight("RimLight_Crimson", LightType.Directional, new Vector3(0, 10, 0), new Vector3(18, -140, 0), new Color(1f, 0.22f, 0.42f), 0.95f, LightShadows.None);
 
             // Hangar Floor + Neon Trim Strips (marker name triggers clean v6 showcase refresh with Post-Processing enabled!)
             GameObject env = new GameObject("ShowcaseEnvironment_ShowcaseTrail_v6");
@@ -610,13 +623,13 @@ namespace AirCroft.Editor
             Vector3[] stealthWings = { new Vector3(-3.57f, -0.34f, -2.71f), new Vector3(3.57f, -0.34f, -2.71f) };
             Vector3[] stealthEngines = { new Vector3(-1.28f, -0.29f, -4.15f), new Vector3(1.28f, -0.29f, -4.15f) };
 
-            // --- ROW 1 (BACK): ALL 3 PLAYER JETS WITH 4 EXACT TRAILS EACH (2 WINGTIP + 2 ENGINE) ---
+            // --- ROW 1 (BACK): ALL 3 PLAYER JETS WITH 4 EXACT TRAILS + PHASE 16C MACH DIAMONDS, HEAT HAZE & VORTICES ---
             PlaceShowcaseAsset("01_CyberJet_CrimsonGold", CyberJetFbx, showcaseRoot.transform, new Vector3(-11.0f, 2.3f, 8.5f), 160f, 1.0f, mats, null, null, "CYBERJET (DEFAULT)",
-                mats["TRAIL_CYBERJET"], jet1Wings, 0.18f, 6.2f, mats["TRAIL_CYBERJET_ENG"], jet1Engines, 0.30f, 4.4f);
+                mats["TRAIL_CYBERJET"], jet1Wings, 0.18f, 6.2f, mats["TRAIL_CYBERJET_ENG"], jet1Engines, 0.30f, 4.4f, addFlightVfx: true);
             PlaceShowcaseAsset("02_CyberJet2_WhiteTeal", CyberJet2Fbx, showcaseRoot.transform, new Vector3(0.0f, 2.3f, 9.5f), 160f, 1.0f, mats, null, null, "CYBERJET MK-II",
-                mats["TRAIL_CYBERJET2"], jet2Wings, 0.18f, 6.2f, mats["TRAIL_CYBERJET2_ENG"], jet2Engines, 0.30f, 4.4f);
+                mats["TRAIL_CYBERJET2"], jet2Wings, 0.18f, 6.2f, mats["TRAIL_CYBERJET2_ENG"], jet2Engines, 0.30f, 4.4f, addFlightVfx: true);
             PlaceShowcaseAsset("03_StealthWing_Blue", StealthWingFbx, showcaseRoot.transform, new Vector3(11.0f, 2.3f, 8.5f), 160f, 1.0f, mats, null, null, "STEALTH WING",
-                mats["TRAIL_STEALTHWING"], stealthWings, 0.18f, 6.2f, mats["TRAIL_STEALTHWING_ENG"], stealthEngines, 0.32f, 4.4f);
+                mats["TRAIL_STEALTHWING"], stealthWings, 0.18f, 6.2f, mats["TRAIL_STEALTHWING_ENG"], stealthEngines, 0.32f, 4.4f, addFlightVfx: true);
 
             // --- ROW 2 (MIDDLE): ALL 4 LIVE ANIMATED CUSTOM URP SHADERS WITH 4 TRAILS EACH ---
             PlaceShowcaseAsset("04_HoloClone_Shader", CyberJetFbx, showcaseRoot.transform, new Vector3(-12.6f, 2.1f, -1.8f), 160f, 0.90f, mats, mats["HOLOGRAM"], null, "HOLO-CLONE (CYAN)",
@@ -663,7 +676,8 @@ namespace AirCroft.Editor
             Material engineTrailMat,
             Vector3[] engineSockets,
             float engineTrailWidth,
-            float engineTrailLength)
+            float engineTrailLength,
+            bool addFlightVfx = false)
         {
             GameObject fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
             if (fbx == null)
@@ -691,6 +705,14 @@ namespace AirCroft.Editor
             // Attach wingtip / primary trails + twin engine trails at exact verified sockets (scaled to match model)!
             AttachShowcaseRibbons(holder.transform, "WingTrail", wingTrailMat, wingSockets, scale, wingTrailWidth * scale, wingTrailLength);
             AttachShowcaseRibbons(holder.transform, "EngineTrail", engineTrailMat, engineSockets, scale, engineTrailWidth * scale, engineTrailLength);
+
+            if (addFlightVfx && engineSockets != null && engineSockets.Length >= 2 && wingSockets != null && wingSockets.Length >= 2)
+            {
+                AircraftThrusterVfx vfx = holder.AddComponent<AircraftThrusterVfx>();
+                vfx.ConfigureNozzles(engineSockets[0] * scale, engineSockets[1] * scale);
+                vfx.ConfigureWingtips(wingSockets[0] * scale, wingSockets[1] * scale);
+                vfx.ConfigureShowcaseAutoDemo(ThrusterVisualMode.Afterburner, highGVortex: true);
+            }
 
             // Crisp floating 3D label facing camera cleanly (0 deg Y = reads left-to-right from -Z!)
             GameObject lblGo = new GameObject("Label");
@@ -741,7 +763,7 @@ namespace AirCroft.Editor
             }
         }
 
-        private static void CreateLight(string name, LightType type, Vector3 pos, Vector3 euler, Color col, float intensity)
+        private static void CreateLight(string name, LightType type, Vector3 pos, Vector3 euler, Color col, float intensity, LightShadows shadows = LightShadows.None)
         {
             GameObject go = new GameObject(name);
             go.transform.position = pos;
@@ -750,6 +772,7 @@ namespace AirCroft.Editor
             l.type = type;
             l.color = col;
             l.intensity = intensity;
+            l.shadows = shadows;
         }
 
         private static void CreateBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)

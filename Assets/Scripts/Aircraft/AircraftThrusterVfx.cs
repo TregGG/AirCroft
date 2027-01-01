@@ -15,18 +15,44 @@ namespace AirCroft.Aircraft
     }
 
     /// <summary>
-    /// Purely visual dynamic twin-engine thruster plumes, afterburner ignition shock-rings,
-    /// Kamikaze ember stream, low-hull damage smoke/sparks, and 3D Temporal Anchor world beacon.
-    /// Runs automatically on NetworkAircraft and supports direct Demo Mode overrides for VfxShowcase.
+    /// Purely client-side visual flight VFX controller:
+    /// - Twin volumetric thruster plumes with standing Mach Shock Diamonds (Phase 16C)
+    /// - Exhaust Heat Haze refraction wake cones (Phase 16C)
+    /// - G-load / angular-velocity driven Wingtip Condensation Vortices (Phase 16C)
+    /// - Afterburner ignition shock-rings, Kamikaze embers, low-hull smoke/sparks & 3D Temporal Anchor beacon
+    /// 100% decoupled from FishNet networking and deterministic flight physics.
     /// </summary>
     public class AircraftThrusterVfx : MonoBehaviour
     {
-        private const string PlumeMaterialResourcePath = "VFX/AirCroft_ThrusterPlume";
+        private const string PlumeMaterialResourcePath  = "VFX/AirCroft_ThrusterPlume";
+        private const string VortexMaterialResourcePath = "VFX/AirCroft_WingVortex";
+        private const string HazeMaterialResourcePath   = "VFX/AirCroft_HeatHaze";
+
+        private static readonly int PropOuterColor       = Shader.PropertyToID("_OuterColor");
+        private static readonly int PropCoreColor        = Shader.PropertyToID("_CoreColor");
+        private static readonly int PropDiamondColor     = Shader.PropertyToID("_DiamondColor");
+        private static readonly int PropDiamondStrength  = Shader.PropertyToID("_DiamondStrength");
+        private static readonly int PropIntensity        = Shader.PropertyToID("_Intensity");
+        private static readonly int PropOpacity          = Shader.PropertyToID("_Opacity");
+        private static readonly int PropDistortion       = Shader.PropertyToID("_DistortionStrength");
 
         // Placed right inside the exhaust nozzle mouth so volumetric plasma engulfs the engine exits seamlessly
         [Header("Twin Exhaust Nozzle Sockets (Local to VisualTarget)")]
         [SerializeField] private Vector3 _leftNozzleLocal  = new Vector3(-0.23f, -0.39f, -3.72f);
         [SerializeField] private Vector3 _rightNozzleLocal = new Vector3( 0.23f, -0.39f, -3.72f);
+
+        [Header("Wingtip Condensation Vortex Sockets (Phase 16C)")]
+        [SerializeField] private Vector3 _leftWingtipLocal  = new Vector3(-3.98f, -0.13f, -2.43f);
+        [SerializeField] private Vector3 _rightWingtipLocal = new Vector3( 3.98f, -0.13f, -2.43f);
+        [SerializeField] private float _vortexAngularThreshold = 26f;
+        [SerializeField] private float _vortexMaxAngularRate   = 105f;
+        [SerializeField] private float _vortexMaxDistance      = 180f;
+        [SerializeField] private float _heatHazeMaxDistance    = 120f;
+
+        [Header("Showcase Auto-Demo (Offline Inspection Only)")]
+        [SerializeField] private bool _autoStartShowcaseDemo;
+        [SerializeField] private ThrusterVisualMode _autoDemoMode = ThrusterVisualMode.Afterburner;
+        [SerializeField] private bool _autoDemoHighGVortex = true;
 
         public void ConfigureNozzles(Vector3 leftLocal, Vector3 rightLocal)
         {
@@ -34,9 +60,24 @@ namespace AirCroft.Aircraft
             _rightNozzleLocal = rightLocal;
         }
 
+        public void ConfigureWingtips(Vector3 leftLocal, Vector3 rightLocal)
+        {
+            _leftWingtipLocal = leftLocal;
+            _rightWingtipLocal = rightLocal;
+        }
+
+        public void ConfigureShowcaseAutoDemo(ThrusterVisualMode mode, bool highGVortex)
+        {
+            _autoStartShowcaseDemo = true;
+            _autoDemoMode = mode;
+            _autoDemoHighGVortex = highGVortex;
+        }
+
         private static Mesh s_sharedPlumeMesh;
         private static Material s_cachedPlumeTemplate;
-        private static bool s_templateLoaded;
+        private static Material s_cachedVortexTemplate;
+        private static Material s_cachedHazeTemplate;
+        private static bool s_templatesLoaded;
 
         private NetworkAircraft _aircraft;
         private NetworkAircraftHealth _health;
@@ -45,8 +86,17 @@ namespace AirCroft.Aircraft
         private Transform _plumeRoot;
         private Transform _leftOuter, _leftInner;
         private Transform _rightOuter, _rightInner;
+        private Transform _leftHaze, _rightHaze;
         private Material _outerMat;
         private Material _innerMat;
+        private Material _hazeMat;
+
+        private TrailRenderer _leftVortexTrail;
+        private TrailRenderer _rightVortexTrail;
+        private LineRenderer _leftWindVortex;
+        private LineRenderer _rightWindVortex;
+        private Material _vortexMat;
+        private readonly Vector3[] _windPts = new Vector3[14];
 
         private ParticleSystem _damageSmokePs;
         private ParticleSystem _damageSparksPs;
@@ -59,14 +109,19 @@ namespace AirCroft.Aircraft
 
         private ThrusterVisualMode _lastMode = ThrusterVisualMode.Cruise;
         private float _smoothedThrottle = 0.55f;
+        private float _smoothedGLoad = 0f;
+        private Quaternion _lastSampledRot = Quaternion.identity;
+        private bool _hasLastRot;
 
-        // Demo override controls (used by VfxShowcase.unity without networking)
+        // Demo override controls (used by VfxShowcase, PbrShowcase & AssetShowcase without networking)
         private bool _demoOverrideActive;
         private ThrusterVisualMode _demoMode = ThrusterVisualMode.Cruise;
         private float _demoThrottle = 0.6f;
         private bool _demoDamaged;
         private bool _demoTemporalBeacon;
         private Vector3 _demoAnchorPos;
+        private bool _demoHighGVortex;
+        private bool _demoWindTunnelVortex;
 
         private void Start()
         {
@@ -76,10 +131,24 @@ namespace AirCroft.Aircraft
 
             Transform parentTarget = _aircraft != null ? _aircraft.VisualTarget : transform;
             BuildThrusterRig(parentTarget);
+            BuildWingtipVortices(parentTarget);
             BuildDamageAndEmberParticles(parentTarget);
+
+            if (_autoStartShowcaseDemo && _aircraft == null)
+            {
+                SetDemoState(_autoDemoMode, 1.0f, damaged: false, showTemporalBeacon: false, Vector3.zero,
+                    highGVortex: _autoDemoHighGVortex, windTunnelVortex: true);
+            }
         }
 
-        public void SetDemoState(ThrusterVisualMode mode, float throttle01, bool damaged, bool showTemporalBeacon, Vector3 anchorWorldPos)
+        public void SetDemoState(
+            ThrusterVisualMode mode,
+            float throttle01,
+            bool damaged,
+            bool showTemporalBeacon,
+            Vector3 anchorWorldPos,
+            bool highGVortex = false,
+            bool windTunnelVortex = false)
         {
             _demoOverrideActive = true;
             bool becameBoost = mode == ThrusterVisualMode.Afterburner && _demoMode != ThrusterVisualMode.Afterburner;
@@ -88,8 +157,10 @@ namespace AirCroft.Aircraft
             _demoDamaged = damaged;
             _demoTemporalBeacon = showTemporalBeacon;
             _demoAnchorPos = anchorWorldPos;
+            _demoHighGVortex = highGVortex;
+            _demoWindTunnelVortex = windTunnelVortex;
 
-            if (becameBoost && _plumeRoot != null)
+            if (becameBoost && _plumeRoot != null && _aircraft != null)
                 LocalVisualEffectRunner.SpawnPulse(_plumeRoot.TransformPoint(new Vector3(0f, -0.39f, -5.0f)), 26f, 0.28f, new Color(0.25f, 0.92f, 1f));
         }
 
@@ -103,6 +174,7 @@ namespace AirCroft.Aircraft
             bool isDamaged;
             bool showBeacon;
             Vector3 beaconPos;
+            float targetGLoad;
 
             if (_demoOverrideActive)
             {
@@ -111,6 +183,7 @@ namespace AirCroft.Aircraft
                 isDamaged = _demoDamaged;
                 showBeacon = _demoTemporalBeacon;
                 beaconPos = _demoAnchorPos;
+                targetGLoad = _demoHighGVortex ? 1.0f : 0.0f;
             }
             else
             {
@@ -139,6 +212,23 @@ namespace AirCroft.Aircraft
                 isDamaged = alive && !hiddenEnemy && _health != null && _health.MaxHealth > 0f && (_health.CurrentHealth / _health.MaxHealth) < 0.35f;
                 showBeacon = alive && _aircraft.IsOwner && _loadout != null && _loadout.HasActiveTemporalAnchor;
                 beaconPos = showBeacon ? _loadout.TemporalAnchorPosition : Vector3.zero;
+
+                // Purely client-side G-load estimation from visual turn rate + airspeed (zero physics coupling)
+                Transform visT = _aircraft.VisualTarget != null ? _aircraft.VisualTarget : transform;
+                Quaternion curRot = visT.rotation;
+                float dt = Mathf.Max(0.0001f, Time.deltaTime);
+                float angRate = _hasLastRot ? (Quaternion.Angle(_lastSampledRot, curRot) / dt) : 0f;
+                _lastSampledRot = curRot;
+                _hasLastRot = true;
+
+                float speedFactor = Mathf.Clamp01(curSpeed / Mathf.Max(25f, maxSpeed * 0.65f));
+                float rawG = Mathf.InverseLerp(_vortexAngularThreshold, _vortexMaxAngularRate, angRate) * speedFactor;
+                if (mode == ThrusterVisualMode.Kamikaze)
+                    rawG = Mathf.Max(rawG, 0.72f);
+                else if (mode == ThrusterVisualMode.Afterburner)
+                    rawG = Mathf.Max(rawG, 0.25f * speedFactor);
+
+                targetGLoad = (alive && !hiddenEnemy && mode != ThrusterVisualMode.StealthOwner) ? rawG : 0f;
             }
 
             // Trigger Mach shock-ring pop when kicking into Afterburner!
@@ -147,12 +237,15 @@ namespace AirCroft.Aircraft
             _lastMode = mode;
 
             _smoothedThrottle = Mathf.Lerp(_smoothedThrottle, throttle01, Time.deltaTime * 10f);
-            UpdatePlumes(mode, _smoothedThrottle);
+            _smoothedGLoad    = Mathf.Lerp(_smoothedGLoad, targetGLoad, Time.deltaTime * (targetGLoad > _smoothedGLoad ? 12f : 5.5f));
+
+            UpdatePlumesAndHeatHaze(mode, _smoothedThrottle);
+            UpdateWingtipVortices(mode, _smoothedGLoad);
             UpdateParticles(mode, isDamaged);
             UpdateTemporalBeacon(showBeacon, beaconPos);
         }
 
-        private void UpdatePlumes(ThrusterVisualMode mode, float t01)
+        private void UpdatePlumesAndHeatHaze(ThrusterVisualMode mode, float t01)
         {
             bool visible = mode != ThrusterVisualMode.Hidden;
             if (_plumeRoot.gameObject.activeSelf != visible)
@@ -160,39 +253,51 @@ namespace AirCroft.Aircraft
             if (!visible)
                 return;
 
-            float lengthMult = Mathf.Lerp(2.4f, 5.2f, t01);
-            float radiusMult = Mathf.Lerp(0.36f, 0.54f, t01);
-            Color outerCol = new Color(2.6f, 0.72f, 0.12f, 0.92f);
-            Color coreCol  = new Color(3.2f, 2.85f, 2.15f, 1.0f);
-            float intensity = Mathf.Lerp(1.8f, 3.0f, t01);
+            float lengthMult    = Mathf.Lerp(2.5f, 5.4f, t01);
+            float radiusMult    = Mathf.Lerp(0.36f, 0.54f, t01);
+            Color outerCol      = new Color(2.6f, 0.72f, 0.12f, 0.92f);
+            Color coreCol       = new Color(3.2f, 2.85f, 2.15f, 1.0f);
+            Color diamondCol    = new Color(4.2f, 3.3f, 2.2f, 1.0f);
+            float diamondStr    = Mathf.Lerp(0.25f, 0.70f, t01);
+            float intensity     = Mathf.Lerp(1.8f, 3.0f, t01);
+            float hazeDistort   = Mathf.Lerp(0.0045f, 0.0095f, t01);
 
             switch (mode)
             {
                 case ThrusterVisualMode.Afterburner:
-                    lengthMult = 8.6f;
-                    radiusMult = 0.66f;
-                    outerCol = new Color(0.22f, 1.85f, 3.4f, 0.96f);
-                    coreCol  = new Color(2.4f, 3.1f, 3.8f, 1.0f);
-                    intensity = 3.6f;
+                    lengthMult  = 8.8f;
+                    radiusMult  = 0.66f;
+                    outerCol    = new Color(0.20f, 1.85f, 3.6f, 0.96f);
+                    coreCol     = new Color(2.6f, 3.4f, 4.2f, 1.0f);
+                    diamondCol  = new Color(4.8f, 4.9f, 5.2f, 1.0f);
+                    diamondStr  = 1.45f;
+                    intensity   = 3.6f;
+                    hazeDistort = 0.0155f;
                     break;
                 case ThrusterVisualMode.Kamikaze:
-                    lengthMult = 9.2f;
-                    radiusMult = 0.74f;
-                    outerCol = new Color(3.8f, 0.85f, 0.08f, 0.98f);
-                    coreCol  = new Color(4.5f, 3.2f, 0.85f, 1.0f);
-                    intensity = 4.2f;
+                    lengthMult  = 9.5f;
+                    radiusMult  = 0.76f;
+                    outerCol    = new Color(3.9f, 0.82f, 0.08f, 0.98f);
+                    coreCol     = new Color(4.6f, 3.4f, 0.95f, 1.0f);
+                    diamondCol  = new Color(5.4f, 4.6f, 2.4f, 1.0f);
+                    diamondStr  = 1.65f;
+                    intensity   = 4.2f;
+                    hazeDistort = 0.0185f;
                     break;
                 case ThrusterVisualMode.StealthOwner:
-                    lengthMult = Mathf.Lerp(2.2f, 4.0f, t01);
-                    radiusMult = 0.38f;
-                    outerCol = new Color(0.82f, 0.86f, 0.92f, 0.36f);
-                    coreCol  = new Color(1.4f, 1.45f, 1.55f, 0.48f);
-                    intensity = 1.4f;
+                    lengthMult  = Mathf.Lerp(2.2f, 4.0f, t01);
+                    radiusMult  = 0.38f;
+                    outerCol    = new Color(0.82f, 0.86f, 0.92f, 0.36f);
+                    coreCol     = new Color(1.4f, 1.45f, 1.55f, 0.48f);
+                    diamondCol  = new Color(1.8f, 1.9f, 2.1f, 1.0f);
+                    diamondStr  = 0.20f;
+                    intensity   = 1.4f;
+                    hazeDistort = 0.0f;
                     break;
             }
 
             Vector3 outerScale = new Vector3(radiusMult, radiusMult, lengthMult);
-            Vector3 innerScale = new Vector3(radiusMult * 0.56f, radiusMult * 0.56f, lengthMult * 0.68f);
+            Vector3 innerScale = new Vector3(radiusMult * 0.56f, radiusMult * 0.56f, lengthMult * 0.72f);
 
             _leftOuter.localScale  = outerScale;
             _rightOuter.localScale = outerScale;
@@ -201,16 +306,100 @@ namespace AirCroft.Aircraft
 
             if (_outerMat != null)
             {
-                if (_outerMat.HasProperty("_OuterColor")) _outerMat.SetColor("_OuterColor", outerCol);
-                if (_outerMat.HasProperty("_CoreColor"))  _outerMat.SetColor("_CoreColor", coreCol);
-                if (_outerMat.HasProperty("_Intensity"))  _outerMat.SetFloat("_Intensity", intensity);
+                _outerMat.SetColor(PropOuterColor, outerCol);
+                _outerMat.SetColor(PropCoreColor, coreCol);
+                _outerMat.SetColor(PropDiamondColor, diamondCol);
+                _outerMat.SetFloat(PropDiamondStrength, diamondStr * 0.72f);
+                _outerMat.SetFloat(PropIntensity, intensity);
             }
             if (_innerMat != null)
             {
-                if (_innerMat.HasProperty("_OuterColor")) _innerMat.SetColor("_OuterColor", coreCol);
-                if (_innerMat.HasProperty("_CoreColor"))  _innerMat.SetColor("_CoreColor", Color.white * 3.8f);
-                if (_innerMat.HasProperty("_Intensity"))  _innerMat.SetFloat("_Intensity", intensity * 1.25f);
+                _innerMat.SetColor(PropOuterColor, coreCol);
+                _innerMat.SetColor(PropCoreColor, Color.white * 3.8f);
+                _innerMat.SetColor(PropDiamondColor, diamondCol);
+                _innerMat.SetFloat(PropDiamondStrength, diamondStr);
+                _innerMat.SetFloat(PropIntensity, intensity * 1.25f);
             }
+
+            // Exhaust Heat Haze wake cones (automatically culled beyond quality-scaled _heatHazeMaxDistance)
+            Camera mainCam = Camera.main;
+            float maxHazeDist = _heatHazeMaxDistance * AirCroftGraphicsQuality.VfxDistanceScale;
+            bool hazeInRange = hazeDistort > 0.0005f
+                && (mainCam == null || (mainCam.transform.position - _plumeRoot.position).sqrMagnitude <= maxHazeDist * maxHazeDist);
+
+            if (_leftHaze != null)
+            {
+                if (_leftHaze.gameObject.activeSelf != hazeInRange) _leftHaze.gameObject.SetActive(hazeInRange);
+                if (_rightHaze.gameObject.activeSelf != hazeInRange) _rightHaze.gameObject.SetActive(hazeInRange);
+                if (hazeInRange)
+                {
+                    Vector3 hazeScale = new Vector3(radiusMult * 1.55f, radiusMult * 1.55f, lengthMult * 1.48f);
+                    _leftHaze.localScale  = hazeScale;
+                    _rightHaze.localScale = hazeScale;
+                    if (_hazeMat != null)
+                        _hazeMat.SetFloat(PropDistortion, hazeDistort);
+                }
+            }
+        }
+
+        private void UpdateWingtipVortices(ThrusterVisualMode mode, float gLoad01)
+        {
+            if (_vortexMat == null)
+                return;
+
+            Camera mainCam = Camera.main;
+            float maxVortexDist = _vortexMaxDistance * AirCroftGraphicsQuality.VfxDistanceScale;
+            bool inRange = mainCam == null
+                || (mainCam.transform.position - _plumeRoot.position).sqrMagnitude <= maxVortexDist * maxVortexDist;
+            bool allowVortex = mode != ThrusterVisualMode.Hidden && mode != ThrusterVisualMode.StealthOwner && inRange;
+
+            float opacity = allowVortex ? Mathf.Clamp01(gLoad01) * 0.78f : 0f;
+            _vortexMat.SetFloat(PropOpacity, opacity);
+
+            // Showcase stationary wind-tunnel condensation ribbons vs live flight TrailRenderers
+            bool useWindTunnel = _demoOverrideActive && _demoWindTunnelVortex && allowVortex && gLoad01 > 0.02f;
+            bool useLiveTrail  = !_demoWindTunnelVortex && allowVortex && gLoad01 > 0.04f;
+
+            if (_leftVortexTrail != null)
+            {
+                _leftVortexTrail.emitting = useLiveTrail;
+                _rightVortexTrail.emitting = useLiveTrail;
+                if (useLiveTrail)
+                {
+                    float w = Mathf.Lerp(0.14f, 0.52f, gLoad01);
+                    _leftVortexTrail.startWidth = w;
+                    _rightVortexTrail.startWidth = w;
+                }
+            }
+
+            if (_leftWindVortex != null)
+            {
+                if (_leftWindVortex.enabled != useWindTunnel) _leftWindVortex.enabled = useWindTunnel;
+                if (_rightWindVortex.enabled != useWindTunnel) _rightWindVortex.enabled = useWindTunnel;
+                if (useWindTunnel)
+                {
+                    UpdateWindTunnelRibbon(_leftWindVortex,  _leftWingtipLocal,  -1f);
+                    UpdateWindTunnelRibbon(_rightWindVortex, _rightWingtipLocal,  1f);
+                }
+            }
+        }
+
+        private void UpdateWindTunnelRibbon(LineRenderer lr, Vector3 wingtipLocal, float sideSign)
+        {
+            float t = Time.time;
+            float len = 9.5f;
+            int count = _windPts.Length;
+            for (int i = 0; i < count; i++)
+            {
+                float f = i / (float)(count - 1);
+                // Subtle realistic vortex roll-up corkscrew curling slightly inward/upward behind each wingtip
+                float swirl = f * f * 0.55f;
+                float cx = Mathf.Cos(f * 5.2f - t * 6.0f) * 0.14f * f;
+                float cy = Mathf.Sin(f * 5.2f - t * 6.0f) * 0.14f * f + swirl * 0.35f;
+                _windPts[i] = wingtipLocal + new Vector3(-sideSign * swirl * 0.32f + cx, cy, -f * len);
+            }
+            lr.positionCount = count;
+            lr.SetPositions(_windPts);
         }
 
         private void UpdateParticles(ThrusterVisualMode mode, bool isDamaged)
@@ -251,7 +440,6 @@ namespace AirCroft.Aircraft
         {
             _temporalBeaconGo = new GameObject("TemporalAnchor_3DBeacon");
 
-            // Glowing rotating diamond crystal + vertical beacon pillar
             GameObject crystal = GameObject.CreatePrimitive(PrimitiveType.Cube);
             crystal.name = "AnchorDiamond";
             Destroy(crystal.GetComponent<Collider>());
@@ -270,8 +458,8 @@ namespace AirCroft.Aircraft
             {
                 _beaconMat = new Material(sh);
                 Color goldCyan = new Color(0.28f, 3.2f, 3.6f, 0.92f);
-                if (_beaconMat.HasProperty("_RimColor"))  _beaconMat.SetColor("_RimColor", goldCyan);
-                if (_beaconMat.HasProperty("_BaseColor")) _beaconMat.SetColor("_BaseColor", new Color(1.0f, 0.86f, 0.16f, 0.85f));
+                if (_beaconMat.HasProperty("_RimColor"))   _beaconMat.SetColor("_RimColor", goldCyan);
+                if (_beaconMat.HasProperty("_BaseColor"))  _beaconMat.SetColor("_BaseColor", new Color(1.0f, 0.86f, 0.16f, 0.85f));
                 if (_beaconMat.HasProperty("_SweepColor")) _beaconMat.SetColor("_SweepColor", new Color(3.4f, 2.8f, 0.5f, 1f));
                 crystal.GetComponent<Renderer>().material = _beaconMat;
                 pillar.GetComponent<Renderer>().material = _beaconMat;
@@ -285,8 +473,10 @@ namespace AirCroft.Aircraft
             if (s_sharedPlumeMesh == null)
                 s_sharedPlumeMesh = BuildPlumeConeMesh();
 
-            _outerMat = CreatePlumeMaterial();
-            _innerMat = CreatePlumeMaterial();
+            EnsureTemplatesLoaded();
+            _outerMat = CreateMaterialFrom(s_cachedPlumeTemplate, "AirCroft/ThrusterPlume");
+            _innerMat = CreateMaterialFrom(s_cachedPlumeTemplate, "AirCroft/ThrusterPlume");
+            _hazeMat  = CreateMaterialFrom(s_cachedHazeTemplate,  "AirCroft/HeatHaze");
 
             GameObject rootGo = new GameObject("ThrusterPlumes_VFX");
             rootGo.transform.SetParent(parent, false);
@@ -298,6 +488,73 @@ namespace AirCroft.Aircraft
             _leftInner  = CreateConeChild("LeftPlume_Inner",  _plumeRoot, _leftNozzleLocal,  _innerMat);
             _rightOuter = CreateConeChild("RightPlume_Outer", _plumeRoot, _rightNozzleLocal, _outerMat);
             _rightInner = CreateConeChild("RightPlume_Inner", _plumeRoot, _rightNozzleLocal, _innerMat);
+
+            if (_hazeMat != null)
+            {
+                _leftHaze  = CreateConeChild("LeftExhaust_HeatHaze",  _plumeRoot, _leftNozzleLocal  + new Vector3(0f, 0f, -0.35f), _hazeMat);
+                _rightHaze = CreateConeChild("RightExhaust_HeatHaze", _plumeRoot, _rightNozzleLocal + new Vector3(0f, 0f, -0.35f), _hazeMat);
+            }
+        }
+
+        private void BuildWingtipVortices(Transform parent)
+        {
+            EnsureTemplatesLoaded();
+            _vortexMat = CreateMaterialFrom(s_cachedVortexTemplate, "AirCroft/WingVortex");
+            if (_vortexMat == null)
+                return;
+
+            _vortexMat.SetFloat(PropOpacity, 0f);
+
+            _leftVortexTrail  = CreateVortexTrail("LeftWingtip_Condensation",  parent, _leftWingtipLocal,  _vortexMat);
+            _rightVortexTrail = CreateVortexTrail("RightWingtip_Condensation", parent, _rightWingtipLocal, _vortexMat);
+
+            _leftWindVortex  = CreateWindTunnelVortex("LeftWingtip_WindVortex",  parent, _vortexMat);
+            _rightWindVortex = CreateWindTunnelVortex("RightWingtip_WindVortex", parent, _vortexMat);
+        }
+
+        private static TrailRenderer CreateVortexTrail(string name, Transform parent, Vector3 localPos, Material mat)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.identity;
+
+            TrailRenderer tr = go.AddComponent<TrailRenderer>();
+            tr.sharedMaterial = mat;
+            tr.time = 0.58f;
+            tr.minVertexDistance = 0.35f;
+            tr.startWidth = 0.32f;
+            tr.endWidth = 1.05f; // Expands gently as the vortex core dissipates!
+            tr.startColor = new Color(0.95f, 0.98f, 1.0f, 0.95f);
+            tr.endColor = new Color(0.90f, 0.95f, 1.0f, 0.0f);
+            tr.textureMode = LineTextureMode.Stretch;
+            tr.alignment = LineAlignment.View;
+            tr.shadowCastingMode = ShadowCastingMode.Off;
+            tr.receiveShadows = false;
+            tr.emitting = false;
+            return tr;
+        }
+
+        private static LineRenderer CreateWindTunnelVortex(string name, Transform parent, Material mat)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+
+            LineRenderer lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = false;
+            lr.sharedMaterial = mat;
+            lr.startWidth = 0.24f;
+            lr.endWidth = 0.95f;
+            lr.startColor = new Color(0.95f, 0.98f, 1.0f, 0.92f);
+            lr.endColor = new Color(0.90f, 0.95f, 1.0f, 0.0f);
+            lr.textureMode = LineTextureMode.Stretch;
+            lr.alignment = LineAlignment.View;
+            lr.shadowCastingMode = ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.enabled = false;
+            return lr;
         }
 
         private Transform CreateConeChild(string name, Transform parent, Vector3 localPos, Material mat)
@@ -406,17 +663,21 @@ namespace AirCroft.Aircraft
             kmRend.shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        private static Material CreatePlumeMaterial()
+        private static void EnsureTemplatesLoaded()
         {
-            if (!s_templateLoaded)
-            {
-                s_templateLoaded = true;
-                s_cachedPlumeTemplate = Resources.Load<Material>(PlumeMaterialResourcePath);
-            }
-            if (s_cachedPlumeTemplate != null)
-                return new Material(s_cachedPlumeTemplate);
+            if (s_templatesLoaded)
+                return;
+            s_templatesLoaded = true;
+            s_cachedPlumeTemplate  = Resources.Load<Material>(PlumeMaterialResourcePath);
+            s_cachedVortexTemplate = Resources.Load<Material>(VortexMaterialResourcePath);
+            s_cachedHazeTemplate   = Resources.Load<Material>(HazeMaterialResourcePath);
+        }
 
-            Shader sh = Shader.Find("AirCroft/ThrusterPlume") ?? Shader.Find("Universal Render Pipeline/Unlit");
+        private static Material CreateMaterialFrom(Material template, string fallbackShaderName)
+        {
+            if (template != null)
+                return new Material(template);
+            Shader sh = Shader.Find(fallbackShaderName);
             return sh != null ? new Material(sh) : null;
         }
 
@@ -426,7 +687,7 @@ namespace AirCroft.Aircraft
         private static Mesh BuildPlumeConeMesh()
         {
             const int radialSegs = 16;
-            const int axialRings = 6;
+            const int axialRings = 10; // Higher axial density for crisp Mach shock-diamond expansion pinching
             int vertCount = (axialRings + 1) * (radialSegs + 1);
             Vector3[] verts = new Vector3[vertCount];
             Vector3[] norms = new Vector3[vertCount];
@@ -436,8 +697,7 @@ namespace AirCroft.Aircraft
             int vIdx = 0;
             for (int r = 0; r <= axialRings; r++)
             {
-                float v = r / (float)axialRings; // 0 = nozzle exit, 1 = flame tip
-                // Bulges slightly right outside nozzle, then tapers smoothly to a razor point!
+                float v = r / (float)axialRings;
                 float radius = Mathf.Sin((1f - v) * Mathf.PI * 0.5f) * (1f + 0.18f * Mathf.Sin(v * Mathf.PI));
                 radius = Mathf.Max(0.02f, radius);
                 float z = -v;
@@ -483,6 +743,8 @@ namespace AirCroft.Aircraft
         {
             if (_outerMat != null) Destroy(_outerMat);
             if (_innerMat != null) Destroy(_innerMat);
+            if (_hazeMat != null) Destroy(_hazeMat);
+            if (_vortexMat != null) Destroy(_vortexMat);
             if (_smokeMat != null) Destroy(_smokeMat);
             if (_sparkMat != null) Destroy(_sparkMat);
             if (_beaconMat != null) Destroy(_beaconMat);

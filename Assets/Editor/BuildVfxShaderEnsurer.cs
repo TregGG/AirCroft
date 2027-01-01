@@ -21,6 +21,8 @@ namespace AirCroft.Editor
         private const string StealthMatPath        = "Assets/Resources/VFX/AirCroft_StealthCloak.mat";
         private const string KamikazeMatPath       = "Assets/Resources/VFX/AirCroft_Kamikaze.mat";
         private const string ThrusterPlumeMatPath  = "Assets/Resources/VFX/AirCroft_ThrusterPlume.mat";
+        private const string WingVortexMatPath     = "Assets/Resources/VFX/AirCroft_WingVortex.mat";
+        private const string HeatHazeMatPath       = "Assets/Resources/VFX/AirCroft_HeatHaze.mat";
         private const string ShockwaveDomeMatPath  = "Assets/Resources/VFX/AirCroft_ShockwaveDome.mat";
         private const string ShockwaveRingMatPath  = "Assets/Resources/VFX/AirCroft_ShockwaveRing.mat";
         private const string VfxSparkMatPath       = "Assets/Resources/VFX/AirCroft_VfxSpark.mat";
@@ -95,9 +97,13 @@ namespace AirCroft.Editor
             Shader cyberLandDeckShader = Shader.Find("AirCroft/CyberLandDeck");
             Shader cyberRoadRibbonShader = Shader.Find("AirCroft/CyberRoadRibbon");
             Shader thrusterPlumeShader = Shader.Find("AirCroft/ThrusterPlume");
+            Shader wingVortexShader = Shader.Find("AirCroft/WingVortex");
+            Shader heatHazeShader = Shader.Find("AirCroft/HeatHaze");
             Shader shockwaveRingShader = Shader.Find("AirCroft/ShockwaveRing");
             Shader vfxParticleShader = Shader.Find("AirCroft/VfxParticle");
             Shader stylizedPbrShader = Shader.Find("AirCroft/StylizedPBR");
+            Shader neonTrimShader = Shader.Find("AirCroft/NeonTrim");
+            Shader volumetricFogShader = Shader.Find("AirCroft/VolumetricFog");
 
             if (urpUnlit == null && spritesDefault == null)
                 return;
@@ -124,6 +130,8 @@ namespace AirCroft.Editor
             dirty |= EnsureCustomShaderMaterialAsset(StealthMatPath, stealthShader);
             dirty |= EnsureCustomShaderMaterialAsset(KamikazeMatPath, kamikazeShader);
             dirty |= EnsureCustomShaderMaterialAsset(ThrusterPlumeMatPath, thrusterPlumeShader);
+            dirty |= EnsureCustomShaderMaterialAsset(WingVortexMatPath, wingVortexShader);
+            dirty |= EnsureCustomShaderMaterialAsset(HeatHazeMatPath, heatHazeShader);
             dirty |= EnsureCustomShaderMaterialAsset(ShockwaveDomeMatPath, shockwaveRingShader);
             dirty |= EnsureCustomShaderMaterialAsset(ShockwaveRingMatPath, shockwaveRingShader);
             dirty |= EnsureCustomShaderMaterialAsset(VfxSparkMatPath, vfxParticleShader);
@@ -135,7 +143,7 @@ namespace AirCroft.Editor
                 stealthShader, kamikazeShader, hologramShader, phantomShader, emissiveTrailShader,
                 cyberSkyboxShader, cyberBuildingShader, cyberGroundShader, holoBillboardShader, cityMistShader,
                 cyberWaterShader, cyberLandDeckShader, cyberRoadRibbonShader,
-                thrusterPlumeShader, shockwaveRingShader, vfxParticleShader, stylizedPbrShader
+                thrusterPlumeShader, wingVortexShader, heatHazeShader, shockwaveRingShader, vfxParticleShader, stylizedPbrShader, neonTrimShader, volumetricFogShader
             });
 
             if (dirty)

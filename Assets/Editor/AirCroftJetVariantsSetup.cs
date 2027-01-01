@@ -40,10 +40,12 @@ namespace AirCroft.Editor
                 return;
             }
 
-            // 1. Ensure CyberJet Mk.I base prefab has explicit AircraftThrusterVfx nozzle sockets baked
+            // 1. Ensure CyberJet Mk.I base prefab has explicit AircraftThrusterVfx nozzle & wingtip sockets baked
             ConfigureBaseJetThrusters(BaseAircraftPrefabPath,
                 new Vector3(-0.23f, -0.39f, -3.72f),
-                new Vector3( 0.23f, -0.39f, -3.72f));
+                new Vector3( 0.23f, -0.39f, -3.72f),
+                new Vector3(-3.98f, -0.13f, -2.43f),
+                new Vector3( 3.98f, -0.13f, -2.43f));
 
             // 2. Build CyberJet Mk-II (White / Graphite / Teal / Magenta)
             Dictionary<string, Material> matMap = LoadKnownJetMaterials();
@@ -98,7 +100,7 @@ namespace AirCroft.Editor
             }
         }
 
-        private static void ConfigureBaseJetThrusters(string prefabPath, Vector3 leftNoz, Vector3 rightNoz)
+        private static void ConfigureBaseJetThrusters(string prefabPath, Vector3 leftNoz, Vector3 rightNoz, Vector3 leftWing, Vector3 rightWing)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
             try
@@ -107,6 +109,7 @@ namespace AirCroft.Editor
                 if (vfx == null)
                     vfx = root.AddComponent<AircraftThrusterVfx>();
                 vfx.ConfigureNozzles(leftNoz, rightNoz);
+                vfx.ConfigureWingtips(leftWing, rightWing);
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally
@@ -192,6 +195,7 @@ namespace AirCroft.Editor
                 if (vfx == null)
                     vfx = root.AddComponent<AircraftThrusterVfx>();
                 vfx.ConfigureNozzles(nozLeft, nozRight);
+                vfx.ConfigureWingtips(wingLeft, wingRight);
 
                 PrefabUtility.SaveAsPrefabAsset(root, targetPrefabPath);
             }

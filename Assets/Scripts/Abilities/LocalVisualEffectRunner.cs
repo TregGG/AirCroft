@@ -183,6 +183,7 @@ namespace AirCroft.Abilities
         {
             float r = Mathf.Clamp(blastRadius, 5f, 95f);
             EmitVisorFx(HudVisorFxKind.BlastGlare, center, primaryColor, r * 3.2f);
+            AirCroft.Aircraft.AirCroftCameraFeel.TriggerNearbyExplosion(center, r);
             AirCroftSfxId blastSfx = r >= 22f ? AirCroftSfxId.ExplosionLarge : AirCroftSfxId.ExplosionSmall;
             AirCroftAudioManager.PlayWorld(
                 blastSfx,

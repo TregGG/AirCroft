@@ -32,11 +32,11 @@ RenderSettings:
   m_FlareFadeSpeed: 3
   m_HaloTexture: {fileID: 0}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
-  m_DefaultReflectionMode: 0
+  m_DefaultReflectionMode: 1
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
-  m_CustomReflection: {fileID: 0}
+  m_ReflectionIntensity: 1.55
+  m_CustomReflection: {fileID: 8900000, guid: c9d4391191f10d34e85b3a2a1d6a0ccd, type: 3}
   m_Sun: {fileID: 0}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
@@ -3069,7 +3069,7 @@ MonoBehaviour:
   m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
-  m_Dithering: 0
+  m_Dithering: 1
   m_ClearDepth: 1
   m_AllowXRRendering: 1
   m_AllowHDROutput: 1
@@ -3105,6 +3105,15 @@ MonoBehaviour:
   _zoomSmoothSpeed: 12
   _freeAimSensitivity: 0.22
   _freeAimDistance: 14
+  _maxShakeAnglesDeg: {x: 2.4, y: 2, z: 3.6}
+  _maxShakeOffset: {x: 0.45, y: 0.38, z: 0.3}
+  _shakeFrequency: 24
+  _traumaDecayRate: 1.65
+  _bankLagMaxLateral: 1.55
+  _bankLagMaxVertical: 0.85
+  _bankRollInertiaDeg: 4.2
+  _boostFovBonus: 10.5
+  _boostPullbackMeters: 1.65
 --- !u!1 &331545341
 GameObject:
   m_ObjectHideFlags: 0

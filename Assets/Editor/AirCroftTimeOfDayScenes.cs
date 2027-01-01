@@ -409,6 +409,23 @@ namespace AirCroft.Editor
                 vol.sharedProfile = profile;
                 EditorUtility.SetDirty(vol);
             }
+
+            // Preserve Phase 16A/16E baked GGX Sky IBL cubemap + Main Camera anti-banding dithering
+            Cubemap skyCube = AirCroftReflectionProbeSetup.LoadSkyCubemap(
+                isDay ? AirCroftReflectionProbeSetup.SkyTheme.Day : AirCroftReflectionProbeSetup.SkyTheme.Sunset);
+            if (skyCube != null)
+            {
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = skyCube;
+                RenderSettings.reflectionIntensity = isDay ? 1.15f : 1.25f;
+            }
+
+            Camera mainCam = Camera.main;
+            if (mainCam != null && mainCam.TryGetComponent(out UniversalAdditionalCameraData camData))
+            {
+                camData.dithering = true;
+                EditorUtility.SetDirty(camData);
+            }
         }
 
         private static void EnsureScenesInBuildSettings()
@@ -490,6 +507,10 @@ namespace AirCroft.Editor
                 mat = new Material(sh);
                 AssetDatabase.CreateAsset(mat, path);
             }
+            else if (mat.shader != null && (mat.shader.name == "AirCroft/StylizedPBR" || mat.shader.name == "AirCroft/NeonTrim"))
+            {
+                return mat;
+            }
             else if (mat.shader != sh)
             {
                 mat.shader = sh;
@@ -500,6 +521,7 @@ namespace AirCroft.Editor
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
             if (emission.HasValue)
             {
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", emission.Value);
             }

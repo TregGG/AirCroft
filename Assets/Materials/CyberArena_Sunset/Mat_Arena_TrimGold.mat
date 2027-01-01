@@ -8,17 +8,16 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Mat_Arena_TrimGold
-  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Shader: {fileID: 4800000, guid: ba97feccf44b42a45958dd482ed2b6a5, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -91,12 +90,15 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _CoreSharpness: 1.45
+    - _CoreWhiteMix: 0.38
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _EmissionIntensity: 2.5
     - _EnvironmentReflections: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
@@ -104,8 +106,12 @@ Material:
     - _Metallic: 0.1
     - _OcclusionStrength: 1
     - _Parallax: 0.005
+    - _PulseAmp: 0.06
+    - _PulseSpeed: 1.4
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _SegmentLength: 2.6
+    - _SegmentStrength: 0.35
     - _Smoothness: 0.85
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -116,9 +122,11 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.98, g: 0.82, b: 0.1, a: 1}
+    - _BaseColor: {r: 1, g: 0.8, b: 0.08, a: 1}
     - _Color: {r: 0.97999996, g: 0.82, b: 0.09999997, a: 1}
+    - _CoreColor: {r: 1, g: 0.98, b: 0.86, a: 1}
     - _EmissionColor: {r: 3.4, g: 2.788, b: 0.408, a: 3.4}
+    - _HousingColor: {r: 0.04, g: 0.045, b: 0.065, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

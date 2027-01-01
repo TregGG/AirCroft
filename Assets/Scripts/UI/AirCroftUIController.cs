@@ -93,6 +93,7 @@ namespace AirCroft.UI
         private Button _mmAudioMuteBtn;
         private Button _mmRumbleBtn;
         private Button _mmInvertYBtn;
+        private Button _mmGfxQualityBtn;
         private Label _mmGamepadStatus;
         private Slider _mmVolMaster;
         private Slider _mmVolSfx;
@@ -104,6 +105,8 @@ namespace AirCroft.UI
         private Label _mmVolEnginesPct;
         private Label _mmVolUiPct;
         private Label _mmVolAmbiencePct;
+        private Slider _mmCamShake;
+        private Label _mmCamShakePct;
 
         private bool _isPlayBrowserOpen;
         private bool _isHostSetupOpen;
@@ -273,6 +276,7 @@ namespace AirCroft.UI
         private Button _pauseAudioMuteBtn;
         private Button _pauseRumbleBtn;
         private Button _pauseInvertYBtn;
+        private Button _pauseGfxQualityBtn;
         private Label _pauseGamepadStatus;
         private VisualElement _gamepadCursor;
         private Vector2 _gamepadCursorPos;
@@ -290,6 +294,8 @@ namespace AirCroft.UI
         private Label _pauseVolEnginesPct;
         private Label _pauseVolUiPct;
         private Label _pauseVolAmbiencePct;
+        private Slider _pauseCamShake;
+        private Label _pauseCamShakePct;
         private bool _isPauseMenuOpen;
         private bool _wasPauseMenuOpen;
         private bool _isLeaderboardOpen;
@@ -552,6 +558,7 @@ namespace AirCroft.UI
             _mmAudioMuteBtn = _root.Q<Button>("mm-audio-mute-btn");
             _mmRumbleBtn = _root.Q<Button>("mm-rumble-btn");
             _mmInvertYBtn = _root.Q<Button>("mm-invert-y-btn");
+            _mmGfxQualityBtn = _root.Q<Button>("mm-gfx-quality-btn");
             _mmGamepadStatus = _root.Q<Label>("mm-gamepad-status");
             _mmVolMaster = _root.Q<Slider>("mm-vol-master");
             _mmVolSfx = _root.Q<Slider>("mm-vol-sfx");
@@ -563,6 +570,8 @@ namespace AirCroft.UI
             _mmVolEnginesPct = _root.Q<Label>("mm-vol-engines-pct");
             _mmVolUiPct = _root.Q<Label>("mm-vol-ui-pct");
             _mmVolAmbiencePct = _root.Q<Label>("mm-vol-ambience-pct");
+            _mmCamShake = _root.Q<Slider>("mm-cam-shake");
+            _mmCamShakePct = _root.Q<Label>("mm-cam-shake-pct");
 
             _lobbyScreen = _root.Q<VisualElement>("lobby-screen");
             _lobbyStatusPill = _root.Q<Label>("lobby-status-pill");
@@ -682,6 +691,7 @@ namespace AirCroft.UI
             _pauseAudioMuteBtn = _root.Q<Button>("pause-audio-mute-btn");
             _pauseRumbleBtn = _root.Q<Button>("pause-rumble-btn");
             _pauseInvertYBtn = _root.Q<Button>("pause-invert-y-btn");
+            _pauseGfxQualityBtn = _root.Q<Button>("pause-gfx-quality-btn");
             _pauseGamepadStatus = _root.Q<Label>("pause-gamepad-status");
             _gamepadCursor = _root.Q<VisualElement>("gamepad-cursor");
             _pauseVolMaster = _root.Q<Slider>("pause-vol-master");
@@ -694,6 +704,8 @@ namespace AirCroft.UI
             _pauseVolEnginesPct = _root.Q<Label>("pause-vol-engines-pct");
             _pauseVolUiPct = _root.Q<Label>("pause-vol-ui-pct");
             _pauseVolAmbiencePct = _root.Q<Label>("pause-vol-ambience-pct");
+            _pauseCamShake = _root.Q<Slider>("pause-cam-shake");
+            _pauseCamShakePct = _root.Q<Label>("pause-cam-shake-pct");
             BindAudioMixerControls();
 
             // Insert Painter2D KiroshiVisor behind HUD panels
@@ -2087,9 +2099,48 @@ namespace AirCroft.UI
             BindRumbleButton(_mmRumbleBtn);
             BindInvertYButton(_pauseInvertYBtn);
             BindInvertYButton(_mmInvertYBtn);
+            BindGraphicsQualityButton(_pauseGfxQualityBtn);
+            BindGraphicsQualityButton(_mmGfxQualityBtn);
+            BindCameraShakeSlider(_pauseCamShake, _pauseCamShakePct);
+            BindCameraShakeSlider(_mmCamShake, _mmCamShakePct);
 
+            AirCroftGraphicsQuality.ApplyToActiveScene();
             RefreshAudioMixerUi();
             RefreshControllerSettingsUi();
+        }
+
+        private void BindGraphicsQualityButton(Button btn)
+        {
+            if (btn == null) return;
+            BindHoverCue(btn);
+            btn.clicked += () =>
+            {
+                AirCroftGraphicsQuality.CycleTier();
+                RefreshControllerSettingsUi();
+                OnUiSoundCue?.Invoke("select");
+            };
+        }
+
+        private void BindCameraShakeSlider(Slider slider, Label pctLabel)
+        {
+            if (slider == null) return;
+            slider.RegisterValueChangedCallback(evt =>
+            {
+                float scale = Mathf.Clamp01(evt.newValue * 0.01f);
+                AirCroftCameraFeel.ShakeScale = scale;
+                if (pctLabel != null)
+                    pctLabel.text = $"{Mathf.RoundToInt(evt.newValue)}%";
+                RefreshCameraShakeUi();
+            });
+        }
+
+        private void RefreshCameraShakeUi()
+        {
+            float pct = Mathf.Round(AirCroftCameraFeel.ShakeScale * 100f);
+            if (_pauseCamShake != null) _pauseCamShake.SetValueWithoutNotify(pct);
+            if (_mmCamShake != null)    _mmCamShake.SetValueWithoutNotify(pct);
+            if (_pauseCamShakePct != null) _pauseCamShakePct.text = $"{Mathf.RoundToInt(pct)}%";
+            if (_mmCamShakePct != null)    _mmCamShakePct.text    = $"{Mathf.RoundToInt(pct)}%";
         }
 
         private void BindMuteButton(Button btn)
@@ -2142,6 +2193,13 @@ namespace AirCroft.UI
             bool inv = AirCroftInput.InvertPitchY;
             ApplyToggleButton(_pauseInvertYBtn, inv, "INVERT PITCH Y: ON", "INVERT PITCH Y: OFF");
             ApplyToggleButton(_mmInvertYBtn,    inv, "INVERT PITCH Y: ON", "INVERT PITCH Y: OFF");
+
+            string gfxText = $"GRAPHICS: {AirCroftGraphicsQuality.CurrentLabel}";
+            bool isHigh = AirCroftGraphicsQuality.CurrentTier == GraphicsQualityTier.High;
+            ApplyToggleButton(_pauseGfxQualityBtn, isHigh, gfxText, gfxText);
+            ApplyToggleButton(_mmGfxQualityBtn,    isHigh, gfxText, gfxText);
+
+            RefreshCameraShakeUi();
 
             string gpText;
             Color gpColor;
@@ -3772,6 +3830,7 @@ namespace AirCroft.UI
             _killPopupUntil = now + _killPopupDuration;
             OnUiSoundCue?.Invoke("kill");
             AirCroftGamepadHaptics.PulseKillConfirm();
+            AirCroftCameraFeel.TriggerKillConfirm();
 
             if (_killPopup == null)
                 return;
@@ -5042,19 +5101,27 @@ namespace AirCroft.UI
         {
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0.001f, 0.05f);
 
-            // Hull damage impact detection -> brief crimson retinal flash + chromatic glitch bars + gamepad haptics
+            // Hull damage impact detection -> brief crimson retinal flash + chromatic glitch bars + gamepad haptics + camera feel
             if (_lastHullValue >= 0f && hpCur < _lastHullValue - 0.1f && !isDead)
             {
+                float dmg = _lastHullValue - hpCur;
                 _damageFlash01 = 1f;
-                AirCroftGamepadHaptics.PulseHullHit(_lastHullValue - hpCur);
+                AirCroftGamepadHaptics.PulseHullHit(dmg);
+                AirCroftCameraFeel.TriggerHullHit(dmg);
             }
             if (isDead && !_wasDeadForHaptics)
+            {
                 AirCroftGamepadHaptics.PulseDeathExplosion();
+                AirCroftCameraFeel.TriggerDeathBlast();
+            }
             _wasDeadForHaptics = isDead;
 
             bool isEmpNow = local != null && local.IsEmpShocked && !isDead;
             if (isEmpNow && !_wasEmpForHaptics)
+            {
                 AirCroftGamepadHaptics.PulseEmpShock();
+                AirCroftCameraFeel.TriggerEmpShock();
+            }
             _wasEmpForHaptics = isEmpNow;
 
             _lastHullValue = hpCur;

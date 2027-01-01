@@ -14,7 +14,7 @@ Material:
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -22,10 +22,32 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _DeckBaseMap:
+        m_Texture: {fileID: 2800000, guid: 7b9897718732b5749890dc4994edc900, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DeckBumpMap:
+        m_Texture: {fileID: 2800000, guid: ed1e51fd5f3c57941b0888ec81ff9278, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DeckMaskMap:
+        m_Texture: {fileID: 2800000, guid: 284bbc48863d0d3479c2cceebfd65f8c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PuddleMaskMap:
+        m_Texture: {fileID: 2800000, guid: 300598a3fe72af5429791b1c31c9f491, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DeckBumpScale: 1.35
+    - _DeckGlowIntensity: 0.75
+    - _DeckTileScale: 0.09
+    - _IblReflection: 1.4
     - _SlabSize: 28
+    - _UrbanDetailIntensity: 1
+    - _Wetness: 0.58
     m_Colors:
     - _ConcreteColor: {r: 0.16, g: 0.12, b: 0.18, a: 1}
     - _DistrictTint: {r: 2.35, g: 0.22, b: 0.58, a: 1}

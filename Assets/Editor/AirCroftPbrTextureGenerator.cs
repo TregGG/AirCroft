@@ -17,7 +17,10 @@ namespace AirCroft.Editor
         private const string CityTexDir = "Assets/Textures/PBR/City";
         private const string MatDir     = "Assets/Materials/CyberAssets";
         private const string StylizedPbrShaderName = "AirCroft/StylizedPBR";
-        private const string Phase15CMarkerPath = "Assets/Textures/PBR/Jets/Tex_JetAero_Normal.png";
+        private const string NeonTrimShaderName    = "AirCroft/NeonTrim";
+        private const string LandDeckShaderName    = "AirCroft/CyberLandDeck";
+        private const string Phase15CMarkerPath    = "Assets/Textures/PBR/Jets/Tex_JetAero_Normal.png";
+        private const string Phase16B2MarkerPath   = "Assets/Textures/PBR/City/Tex_CityAsphalt_Normal.png";
         private const int TexSize = 1024;
 
         static AirCroftPbrTextureGenerator()
@@ -33,6 +36,15 @@ namespace AirCroft.Editor
                     ApplyBuildingCurtainWallPbr(logSummary: true);
                     AirCroftAssetIntegration.BuildShowcaseMenu();
                     AirCroftPbrShowcaseBuilder.BuildPbrShowcaseScene(logSummary: true);
+                }
+                if (!File.Exists(Phase16B2MarkerPath))
+                {
+                    RunPhase16B2Upgrade(logSummary: true);
+                }
+                Material floorMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/CyberAssets/Mat_Showcase_Floor.mat");
+                if (floorMat != null && (floorMat.shader == null || floorMat.shader.name != LandDeckShaderName))
+                {
+                    RunPhase16B3GroundDeckUpgrade(logSummary: true);
                 }
             };
         }
@@ -672,6 +684,346 @@ namespace AirCroft.Editor
             }
 
             return SavePbrSet(CityTexDir, "Tex_CitySteel", albedo, height, mask, normalStrength: 4.8f);
+        }
+
+        // =========================================================================
+        // PHASE 16B.2: NEON TRIM HDR OVERHAUL + EMISSION FIX + 1024px WET ASPHALT PBR
+        // =========================================================================
+        [MenuItem("AirCroft/Assets/Phase 16B.2: Upgrade Neon Emissions, Windows & PBR Roads (Showcase-First)")]
+        public static void RunPhase16B2UpgradeMenu()
+        {
+            RunPhase16B2Upgrade(logSummary: true);
+        }
+
+        public static void RunPhase16B2Upgrade(bool logSummary = true)
+        {
+            Directory.CreateDirectory(CityTexDir);
+
+            // 1. Generate seamless 1024x1024 PBR Asphalt texture set (aggregate grit, tar cracks, tire-rut puddle basins)
+            GenerateAsphaltPbrSet();
+            AssetDatabase.Refresh();
+            PbrTexSet asphaltSet = ReloadSetFrom(CityTexDir, "Tex_CityAsphalt");
+
+            // 2. Wire PBR Asphalt textures & calibrated wetness onto all 12 road materials (Night/Day/Sunset)
+            int roadsUpdated = ApplyAsphaltPbrToRoadMaterials(asphaltSet);
+
+            // 3. Upgrade all 12 architectural Mat_Arena_Trim* materials to AirCroft/NeonTrim (incandescent core + lush HDR bloom!)
+            int trimsUpgraded = UpgradeArchitecturalNeonTrims();
+
+            // 4. Repair stripped _EMISSION keyword (clear EmissiveIsBlack) across all jet & ordnance emissive materials
+            int emissivesRepaired = RepairStrippedEmissionKeywords("Assets/Materials/CyberAssets");
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            // 5. Showcase-First: rebuild ONLY AssetShowcase.unity & PbrShowcase.unity (leave Victoria Bay arenas untouched)
+            AirCroftAssetIntegration.BuildShowcaseMenu();
+            AirCroftPbrShowcaseBuilder.BuildPbrShowcaseScene(logSummary: true);
+
+            if (logSummary)
+            {
+                Debug.Log($"[AirCroftPbrTextureGenerator] Phase 16B.2 Showcase-First complete: Generated 1024px Asphalt PBR, updated {roadsUpdated} road mats, upgraded {trimsUpgraded} NeonTrim mats, repaired {emissivesRepaired} emissive jet/ordnance mats, and refreshed PbrShowcase & AssetShowcase.");
+            }
+        }
+
+        private static PbrTexSet GenerateAsphaltPbrSet()
+        {
+            float[] height = new float[TexSize * TexSize];
+            Color[] albedo = new Color[TexSize * TexSize];
+            Color[] mask   = new Color[TexSize * TexSize];
+
+            for (int y = 0; y < TexSize; y++)
+            {
+                float v = (float)y / TexSize;
+                for (int x = 0; x < TexSize; x++)
+                {
+                    float u = (float)x / TexSize;
+
+                    // Multi-octave crushed basalt/granite tarmac aggregate (fine sparkle + medium stone + macro patch)
+                    float gFine   = TileableValueNoise(u, v, 160);
+                    float gMed    = TileableValueNoise(u, v, 64);
+                    float gCoarse = TileableValueNoise(u, v, 20);
+                    float gMacro  = TileableValueNoise(u, v, 6);
+
+                    // Subtle organic puddle basin field (smooth multi-octave — zero blocky grid squares!)
+                    float basinA = TileableValueNoise(u, v, 3) * 0.5f + 0.5f;
+                    float basinB = TileableValueNoise(u + 0.37f, v + 0.19f, 7) * 0.5f + 0.5f;
+                    float basinC = TileableValueNoise(u + 0.11f, v + 0.63f, 14) * 0.5f + 0.5f;
+                    float puddleBasin = Mathf.Clamp01(basinA * 0.55f + basinB * 0.32f + basinC * 0.13f);
+
+                    // Subtle organic tar-sealed bitumen cracks (domain-warped ridge lines)
+                    float warpU = u + TileableValueNoise(u, v, 8) * 0.045f;
+                    float warpV = v + TileableValueNoise(u + 0.5f, v + 0.25f, 8) * 0.045f;
+                    float crackFieldA = Mathf.Abs(TileableValueNoise(warpU, warpV, 5));
+                    float crackFieldB = Mathf.Abs(TileableValueNoise(warpU * 1.0f + 0.31f, warpV * 1.0f + 0.71f, 9));
+                    float crackA = 1.0f - SmoothStep(0.012f, 0.032f, crackFieldA);
+                    float crackB = (1.0f - SmoothStep(0.008f, 0.024f, crackFieldB)) * 0.65f;
+                    float tarCrack = Mathf.Clamp01(Mathf.Max(crackA, crackB) * 0.75f);
+
+                    // Longitudinal asphalt paving joint seam down center of tile
+                    float jointDist = Mathf.Abs(u - 0.5f);
+                    float paveJoint = (1.0f - SmoothStep(0.003f, 0.011f, jointDist)) * 0.55f;
+
+                    float aggregate = gFine * 0.48f + gMed * 0.34f + gCoarse * 0.18f;
+                    int idx = y * TexSize + x;
+
+                    float h = 0.52f + aggregate * 0.26f + gMacro * 0.06f - tarCrack * 0.16f - paveJoint * 0.12f;
+                    height[idx] = Mathf.Clamp01(h);
+
+                    // Mineral speckle variation (bright quartz flecks + dark bitumen binder + dark tar cracks)
+                    float speck = gFine > 0.58f ? 0.14f : (gFine < -0.55f ? -0.10f : 0f);
+                    float tone = 0.90f + aggregate * 0.16f + gMacro * 0.08f + speck - tarCrack * 0.42f - paveJoint * 0.22f;
+                    tone = Mathf.Clamp(tone, 0.32f, 1.18f);
+                    albedo[idx] = new Color(tone, tone * 0.995f, tone * 1.01f, 1f);
+
+                    // Mask: R=Wear, G=MicroAO, B=PuddleBasin, A=Smoothness (tar cracks are slightly glossier bitumen)
+                    float wear   = Mathf.Clamp01(0.45f + gCoarse * 0.20f + gMacro * 0.18f);
+                    float ao     = Mathf.Clamp01(0.88f + aggregate * 0.18f - tarCrack * 0.35f - paveJoint * 0.25f);
+                    float smooth = Mathf.Clamp01(0.32f + tarCrack * 0.42f + (1.0f - Mathf.Abs(aggregate)) * 0.15f + puddleBasin * 0.12f);
+                    mask[idx] = new Color(wear, ao, puddleBasin, smooth);
+                }
+            }
+
+            return SavePbrSet(CityTexDir, "Tex_CityAsphalt", albedo, height, mask, normalStrength: 6.2f);
+        }
+
+        private static int ApplyAsphaltPbrToRoadMaterials(PbrTexSet asphaltSet)
+        {
+            if (asphaltSet.Albedo == null || asphaltSet.Normal == null || asphaltSet.Mask == null)
+                return 0;
+
+            string[] themeFolders =
+            {
+                "Assets/Materials/CyberArena",
+                "Assets/Materials/CyberArena_Day",
+                "Assets/Materials/CyberArena_Sunset"
+            };
+            string[] roadNames =
+            {
+                "Mat_RoadRibbon_Cyan",
+                "Mat_RoadRibbon_Crimson",
+                "Mat_RoadRibbon_Gold",
+                "Mat_RoadRibbon_Violet"
+            };
+
+            int count = 0;
+            for (int t = 0; t < themeFolders.Length; t++)
+            {
+                bool isNight  = t == 0;
+                bool isDay    = t == 1;
+                float wetness = isDay ? 0.38f : (isNight ? 0.72f : 0.56f);
+                float iblRefl = isDay ? 1.15f : (isNight ? 1.55f : 1.35f);
+
+                for (int r = 0; r < roadNames.Length; r++)
+                {
+                    string path = $"{themeFolders[t]}/{roadNames[r]}.mat";
+                    Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (mat == null) continue;
+
+                    if (mat.HasProperty("_AsphaltBaseMap"))   mat.SetTexture("_AsphaltBaseMap", asphaltSet.Albedo);
+                    if (mat.HasProperty("_AsphaltBumpMap"))   mat.SetTexture("_AsphaltBumpMap", asphaltSet.Normal);
+                    if (mat.HasProperty("_AsphaltMaskMap"))   mat.SetTexture("_AsphaltMaskMap", asphaltSet.Mask);
+                    if (mat.HasProperty("_AsphaltTileScale")) mat.SetFloat("_AsphaltTileScale", 0.14f);
+                    if (mat.HasProperty("_AsphaltBumpScale")) mat.SetFloat("_AsphaltBumpScale", 1.55f);
+                    if (mat.HasProperty("_Wetness"))          mat.SetFloat("_Wetness", wetness);
+                    if (mat.HasProperty("_IblReflection"))    mat.SetFloat("_IblReflection", iblRefl);
+
+                    // Calibrate crisp HDR traffic lights & curb neon per time-of-day
+                    if (mat.HasProperty("_TrafficHead"))
+                        mat.SetColor("_TrafficHead", isDay ? new Color(1.3f, 1.1f, 0.65f) : new Color(2.4f, 1.75f, 0.72f));
+                    if (mat.HasProperty("_TrafficTail"))
+                        mat.SetColor("_TrafficTail", isDay ? new Color(1.4f, 0.24f, 0.28f) : new Color(2.6f, 0.20f, 0.30f));
+
+                    EditorUtility.SetDirty(mat);
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public static int UpgradeArchitecturalNeonTrims()
+        {
+            Shader neonShader = Shader.Find(NeonTrimShaderName);
+            if (neonShader == null)
+            {
+                Debug.LogError($"[AirCroftPbrTextureGenerator] Shader '{NeonTrimShaderName}' not found.");
+                return 0;
+            }
+
+            string[] themeFolders =
+            {
+                "Assets/Materials/CyberArena",
+                "Assets/Materials/CyberArena_Day",
+                "Assets/Materials/CyberArena_Sunset"
+            };
+
+            (string name, Color neonCol, Color coreCol)[] trims =
+            {
+                ("Mat_Arena_TrimCyan",    new Color(0.10f, 0.92f, 1.00f, 1f), new Color(0.92f, 1.00f, 1.00f, 1f)),
+                ("Mat_Arena_TrimCrimson", new Color(1.00f, 0.14f, 0.40f, 1f), new Color(1.00f, 0.90f, 0.94f, 1f)),
+                ("Mat_Arena_TrimGold",    new Color(1.00f, 0.80f, 0.08f, 1f), new Color(1.00f, 0.98f, 0.86f, 1f)),
+                ("Mat_Arena_TrimViolet",  new Color(0.74f, 0.20f, 1.00f, 1f), new Color(0.96f, 0.88f, 1.00f, 1f))
+            };
+
+            int count = 0;
+            for (int t = 0; t < themeFolders.Length; t++)
+            {
+                bool isNight  = t == 0;
+                bool isDay    = t == 1;
+                float intensity = isNight ? 3.4f : (isDay ? 1.45f : 2.5f);
+                float coreMix   = isNight ? 0.44f : (isDay ? 0.30f : 0.38f);
+
+                for (int i = 0; i < trims.Length; i++)
+                {
+                    string path = $"{themeFolders[t]}/{trims[i].name}.mat";
+                    Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (mat == null) continue;
+
+                    mat.shader = neonShader;
+                    mat.SetColor("_BaseColor", trims[i].neonCol);
+                    mat.SetColor("_CoreColor", trims[i].coreCol);
+                    mat.SetColor("_HousingColor", isDay ? new Color(0.14f, 0.16f, 0.20f, 1f) : new Color(0.04f, 0.045f, 0.065f, 1f));
+                    mat.SetFloat("_EmissionIntensity", intensity);
+                    mat.SetFloat("_CoreWhiteMix", coreMix);
+                    mat.SetFloat("_CoreSharpness", 1.45f);
+                    mat.SetFloat("_SegmentLength", 2.6f);
+                    mat.SetFloat("_SegmentStrength", 0.35f);
+                    mat.SetFloat("_PulseSpeed", 1.4f);
+                    mat.SetFloat("_PulseAmp", isDay ? 0.02f : 0.06f);
+                    mat.enableInstancing = true;
+                    EditorUtility.SetDirty(mat);
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        // =========================================================================
+        // PHASE 16B.3: GROUND & HANGAR DECK PBR OVERHAUL (CONCRETE + GRATES + HELIPADS + PUDDLES)
+        // =========================================================================
+        [MenuItem("AirCroft/Assets/Phase 16B.3: Upgrade Ground & Hangar Decks PBR")]
+        public static void RunPhase16B3GroundDeckUpgradeMenu()
+        {
+            RunPhase16B3GroundDeckUpgrade(logSummary: true);
+        }
+
+        public static void RunPhase16B3GroundDeckUpgrade(bool logSummary = true)
+        {
+            PbrTexSet concreteSet = ReloadSetFrom(CityTexDir, "Tex_CityConcrete");
+            Texture2D puddleMask  = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CityTexDir}/Tex_CityAsphalt_Mask.png");
+            Shader landDeckShader = Shader.Find(LandDeckShaderName);
+
+            if (concreteSet.Albedo == null || landDeckShader == null)
+            {
+                Debug.LogWarning("[AirCroftPbrTextureGenerator] Missing Tex_CityConcrete or AirCroft/CyberLandDeck shader.");
+                return;
+            }
+
+            // 1. Wire PBR Concrete + Puddle Basin maps onto all 12 Victoria Bay & PbrShowcase LandDeck materials
+            string[] themeFolders =
+            {
+                "Assets/Materials/CyberArena",
+                "Assets/Materials/CyberArena_Day",
+                "Assets/Materials/CyberArena_Sunset"
+            };
+            string[] deckNames =
+            {
+                "Mat_LandDeck_Cyan",
+                "Mat_LandDeck_Crimson",
+                "Mat_LandDeck_Gold",
+                "Mat_LandDeck_Violet"
+            };
+
+            int decksUpdated = 0;
+            for (int t = 0; t < themeFolders.Length; t++)
+            {
+                bool isNight = t == 0;
+                bool isDay   = t == 1;
+                float wetness  = isDay ? 0.30f : (isNight ? 0.58f : 0.44f);
+                float iblRefl  = isDay ? 1.05f : (isNight ? 1.40f : 1.20f);
+                float glowMult = isDay ? 0.15f : (isNight ? 0.75f : 0.45f);
+
+                for (int d = 0; d < deckNames.Length; d++)
+                {
+                    string path = $"{themeFolders[t]}/{deckNames[d]}.mat";
+                    Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (mat == null) continue;
+
+                    if (mat.shader != landDeckShader)
+                        mat.shader = landDeckShader;
+                    mat.SetTexture("_DeckBaseMap", concreteSet.Albedo);
+                    mat.SetTexture("_DeckBumpMap", concreteSet.Normal);
+                    mat.SetTexture("_DeckMaskMap", concreteSet.Mask);
+                    if (puddleMask != null)
+                        mat.SetTexture("_PuddleMaskMap", puddleMask);
+                    mat.SetFloat("_DeckTileScale", 0.09f);
+                    mat.SetFloat("_DeckBumpScale", 1.35f);
+                    mat.SetFloat("_DeckGlowIntensity", glowMult);
+                    mat.SetFloat("_Wetness", wetness);
+                    mat.SetFloat("_IblReflection", iblRefl);
+                    mat.enableInstancing = true;
+                    EditorUtility.SetDirty(mat);
+                    decksUpdated++;
+                }
+            }
+
+            // 2. Upgrade Mat_Showcase_Floor.mat (PbrShowcase & AssetShowcase ground!) to realistic weathered concrete + rain puddles
+            string floorPath = "Assets/Materials/CyberAssets/Mat_Showcase_Floor.mat";
+            Material floorMat = AssetDatabase.LoadAssetAtPath<Material>(floorPath);
+            if (floorMat != null)
+            {
+                floorMat.shader = landDeckShader;
+                floorMat.SetColor("_ConcreteColor", new Color(0.13f, 0.14f, 0.165f, 1f));
+                floorMat.SetColor("_SeawallColor",  new Color(0.085f, 0.095f, 0.115f, 1f));
+                floorMat.SetColor("_TileColor",     new Color(0.18f, 0.19f, 0.215f, 1f));
+                floorMat.SetColor("_DistrictTint",  new Color(0.16f, 0.92f, 1.15f, 1f));
+                floorMat.SetFloat("_SlabSize", 24.0f);
+                floorMat.SetTexture("_DeckBaseMap", concreteSet.Albedo);
+                floorMat.SetTexture("_DeckBumpMap", concreteSet.Normal);
+                floorMat.SetTexture("_DeckMaskMap", concreteSet.Mask);
+                if (puddleMask != null)
+                    floorMat.SetTexture("_PuddleMaskMap", puddleMask);
+                floorMat.SetFloat("_DeckTileScale", 0.095f);
+                floorMat.SetFloat("_DeckBumpScale", 1.35f);
+                floorMat.SetFloat("_DeckGlowIntensity", 0.30f);
+                floorMat.SetFloat("_Wetness", 0.46f);
+                floorMat.SetFloat("_IblReflection", 1.15f);
+                floorMat.enableInstancing = true;
+                EditorUtility.SetDirty(floorMat);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            if (logSummary)
+            {
+                Debug.Log($"[AirCroftPbrTextureGenerator] Phase 16B.3 complete: Upgraded {decksUpdated} LandDeck materials + Mat_Showcase_Floor to PBR Cyber-Hangar/Plaza Deck.");
+            }
+        }
+
+        private static int RepairStrippedEmissionKeywords(string folderPath)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Material", new[] { folderPath });
+            int repaired = 0;
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (mat == null || mat.shader == null) continue;
+                if (mat.shader.name != "Universal Render Pipeline/Lit") continue;
+                if (!mat.HasProperty("_EmissionColor")) continue;
+
+                Color em = mat.GetColor("_EmissionColor");
+                if (em.r > 0.01f || em.g > 0.01f || em.b > 0.01f)
+                {
+                    // Clearing EmissiveIsBlack prevents Unity's LitShader validator from stripping _EMISSION!
+                    mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                    mat.EnableKeyword("_EMISSION");
+                    EditorUtility.SetDirty(mat);
+                    repaired++;
+                }
+            }
+            return repaired;
         }
 
         // =========================================================================

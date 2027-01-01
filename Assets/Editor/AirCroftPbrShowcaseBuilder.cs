@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AirCroft.Aircraft;
 using AirCroft.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,6 +15,7 @@ namespace AirCroft.Editor
     /// all 3 player jets, close-up PBR material spheres/cubes (Jet + City Concrete/Steel), and a lineup
     /// of hero Megacity buildings & bridges with live 1=Day / 2=Sunset / 3=Night lighting & material switching.
     /// </summary>
+    [InitializeOnLoad]
     public static class AirCroftPbrShowcaseBuilder
     {
         private const string ScenePath = "Assets/Scenes/PbrShowcase.unity";
@@ -21,6 +23,24 @@ namespace AirCroft.Editor
         private const string NightDir  = "Assets/Materials/CyberArena";
         private const string DayDir    = "Assets/Materials/CyberArena_Day";
         private const string SunsetDir = "Assets/Materials/CyberArena_Sunset";
+        private const string Phase16BZoneMarker = "05_Environment_Water_Roads_Mist";
+        private const string Phase16CVfxMarker  = "Phase16C_VolumetricCloudsAndJetVfx_v1";
+
+        static AirCroftPbrShowcaseBuilder()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                    return;
+                if (!System.IO.File.Exists(ScenePath))
+                    return;
+                if (System.IO.File.ReadAllText(ScenePath).Contains(Phase16CVfxMarker))
+                    return;
+
+                // Re-bake HDR Sky IBL cubemaps so they capture the new 3D Volumetric Clouds, then refresh Showcase scenes!
+                AirCroftReflectionProbeSetup.BakeSkyCubemapsAndApplyToShowcases(logSummary: true);
+            };
+        }
 
         [MenuItem("AirCroft/Assets/Phase 15B: Build PBR Architecture & Jet Showcase Scene")]
         public static void BuildPbrShowcaseSceneMenu()
@@ -40,7 +60,17 @@ namespace AirCroft.Editor
             Material sunsetSky = LoadMat(SunsetDir, "Mat_CyberSkybox");
             Material nightSky  = LoadMat(NightDir, "Mat_CyberSkybox");
 
+            Cubemap dayRefl    = AirCroftReflectionProbeSetup.LoadSkyCubemap(AirCroftReflectionProbeSetup.SkyTheme.Day);
+            Cubemap sunsetRefl = AirCroftReflectionProbeSetup.LoadSkyCubemap(AirCroftReflectionProbeSetup.SkyTheme.Sunset);
+            Cubemap nightRefl  = AirCroftReflectionProbeSetup.LoadSkyCubemap(AirCroftReflectionProbeSetup.SkyTheme.Night);
+
             RenderSettings.skybox = daySky != null ? daySky : nightSky;
+            if (dayRefl != null)
+            {
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = dayRefl;
+                RenderSettings.reflectionIntensity = 1.05f;
+            }
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.56f, 0.72f, 0.92f);
             RenderSettings.ambientEquatorColor = new Color(0.52f, 0.58f, 0.66f);
@@ -50,14 +80,17 @@ namespace AirCroft.Editor
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.0018f;
 
-            // Global URP Post-Processing Volume
-            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile.asset");
-            if (profile != null)
+            // Global URP Post-Processing Volume (swapped live across Day / Sunset / Night by PbrShowcaseController)
+            VolumeProfile dayProfile    = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile_Day.asset");
+            VolumeProfile sunsetProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile_Sunset.asset");
+            VolumeProfile nightProfile  = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile.asset");
+            Volume globalVol = null;
+            if (dayProfile != null || nightProfile != null)
             {
                 GameObject volGo = new GameObject("Global Volume");
-                Volume vol = volGo.AddComponent<Volume>();
-                vol.isGlobal = true;
-                vol.sharedProfile = profile;
+                globalVol = volGo.AddComponent<Volume>();
+                globalVol.isGlobal = true;
+                globalVol.sharedProfile = dayProfile != null ? dayProfile : nightProfile;
             }
 
             // 3-Point Rig (Key Sun + Cool Sky Fill + Grazing Rim)
@@ -65,25 +98,35 @@ namespace AirCroft.Editor
             Light fillLight = CreateDirLight("FillLight_Sky", new Vector3(26f, 145f, 0f), new Color(0.62f, 0.82f, 1.0f), 0.75f, LightShadows.None);
             Light rimLight  = CreateDirLight("RimLight_Edge", new Vector3(18f, -155f, 0f), new Color(1.0f, 0.92f, 0.82f), 0.45f, LightShadows.None);
 
-            // Ground Deck
+            // Ground Deck (ends cleanly at Z = 136 waterfront edge so Zone 5 bay basin has true harbor depth)
             GameObject env = new GameObject("ShowcaseFloor");
             GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.name = "GalleryDeck";
             floor.transform.SetParent(env.transform, false);
-            floor.transform.position = new Vector3(0f, -0.5f, 62f);
-            floor.transform.localScale = new Vector3(260f, 1f, 220f);
+            floor.transform.position = new Vector3(0f, -0.5f, 48f);
+            floor.transform.localScale = new Vector3(260f, 1f, 176f);
             Material floorMat = LoadMat(JetMatDir, "Mat_Showcase_Floor");
             if (floorMat != null) floor.GetComponent<Renderer>().sharedMaterial = floorMat;
 
             List<PbrShowcaseController.ThemeMaterialSlot> themeSlots = new List<PbrShowcaseController.ThemeMaterialSlot>();
 
             // =========================================================================
-            // ZONE 1 (Z = 0): ALL 3 PLAYABLE JETS CLOSE-UP
+            // ZONE 1 (Z = 0): ALL 3 PLAYABLE JETS CLOSE-UP + PHASE 16C LIVE FLIGHT VFX
             // =========================================================================
-            GameObject jetsRoot = new GameObject("01_Jets_PBR_Lineup");
-            PlaceJetPrefab("CyberJet_Mk1",  "Assets/Prefabs/Aircraft.prefab",             jetsRoot.transform, new Vector3(-12f, 2.2f, 0f), 155f, "CYBERJET MK.I (PBR)");
-            PlaceJetPrefab("CyberJet_Mk2",  "Assets/Prefabs/Aircraft_CyberJet2.prefab",   jetsRoot.transform, new Vector3(  0f, 2.2f, 0f), 155f, "CYBERJET MK-II (PBR)");
-            PlaceJetPrefab("Stealth_Wing",  "Assets/Prefabs/Aircraft_StealthWing.prefab", jetsRoot.transform, new Vector3( 12f, 2.2f, 0f), 155f, "STEALTH WING (PBR)");
+            GameObject jetsRoot = new GameObject("01_Jets_PBR_Lineup_" + Phase16CVfxMarker);
+            List<AircraftThrusterVfx> jetVfxRigs = new List<AircraftThrusterVfx>();
+            jetVfxRigs.Add(PlaceJetPrefab("CyberJet_Mk1", "Assets/Prefabs/Aircraft.prefab", jetsRoot.transform,
+                new Vector3(-12f, 2.2f, 0f), 155f, "CYBERJET MK.I (PBR)",
+                new Vector3(-0.23f, -0.39f, -3.72f), new Vector3( 0.23f, -0.39f, -3.72f),
+                new Vector3(-3.98f, -0.13f, -2.43f), new Vector3( 3.98f, -0.13f, -2.43f)));
+            jetVfxRigs.Add(PlaceJetPrefab("CyberJet_Mk2", "Assets/Prefabs/Aircraft_CyberJet2.prefab", jetsRoot.transform,
+                new Vector3(  0f, 2.2f, 0f), 155f, "CYBERJET MK-II (PBR)",
+                new Vector3(-0.24f, -0.29f, -4.52f), new Vector3( 0.24f, -0.29f, -4.52f),
+                new Vector3(-3.68f, -0.07f, -0.22f), new Vector3( 3.68f, -0.07f, -0.22f)));
+            jetVfxRigs.Add(PlaceJetPrefab("Stealth_Wing", "Assets/Prefabs/Aircraft_StealthWing.prefab", jetsRoot.transform,
+                new Vector3( 12f, 2.2f, 0f), 155f, "STEALTH WING (PBR)",
+                new Vector3(-1.28f, -0.29f, -4.00f), new Vector3( 1.28f, -0.29f, -4.00f),
+                new Vector3(-3.57f, -0.34f, -2.71f), new Vector3( 3.57f, -0.34f, -2.71f)));
 
             // =========================================================================
             // ZONE 2 (Z = 18): PBR MATERIAL SWATCH GALLERY (SPHERES + BEVELED BLOCKS)
@@ -165,6 +208,11 @@ namespace AirCroft.Editor
                 new Vector3( 72f, 0f, 112f), Quaternion.Euler(0f, 180f, 0f), 0.35f, "Mat_Building_Crimson", "Mat_Arena_TrimCrimson", themeSlots);
 
             // =========================================================================
+            // ZONE 5 (Z = 158): PHASE 16B WATER, SEAWALL DECKS, WET ROADS & CANYON MIST
+            // =========================================================================
+            BuildEnvironmentShowcaseZone(themeSlots);
+
+            // =========================================================================
             // CAMERA + INTERACTIVE PBR SHOWCASE CONTROLLER
             // =========================================================================
             GameObject camGo = new GameObject("Main Camera");
@@ -181,17 +229,20 @@ namespace AirCroft.Editor
 
             List<PbrShowcaseController.CameraBookmark> bookmarks = new List<PbrShowcaseController.CameraBookmark>
             {
-                new PbrShowcaseController.CameraBookmark { Label = "JETS",      Position = new Vector3(0f, 7.5f, -15f),   LookAt = new Vector3(0f, 2.0f, 0f) },
-                new PbrShowcaseController.CameraBookmark { Label = "SWATCHES",  Position = new Vector3(0f, 7.2f, 5.5f),   LookAt = new Vector3(0f, 2.0f, 20f) },
-                new PbrShowcaseController.CameraBookmark { Label = "BUILDINGS", Position = new Vector3(0f, 26f, 12f),     LookAt = new Vector3(0f, 16f, 60f) },
-                new PbrShowcaseController.CameraBookmark { Label = "OVERVIEW",  Position = new Vector3(-62f, 44f, -24f),  LookAt = new Vector3(6f, 14f, 62f) }
+                new PbrShowcaseController.CameraBookmark { Label = "JETS",          Position = new Vector3(-10f, 6.2f, 13.5f),  LookAt = new Vector3(0f, 2.2f, -1.5f) },
+                new PbrShowcaseController.CameraBookmark { Label = "SWATCHES",      Position = new Vector3(0f, 7.2f, 5.5f),     LookAt = new Vector3(0f, 2.0f, 20f) },
+                new PbrShowcaseController.CameraBookmark { Label = "BUILDINGS",     Position = new Vector3(0f, 26f, 12f),       LookAt = new Vector3(0f, 16f, 60f) },
+                new PbrShowcaseController.CameraBookmark { Label = "OVERVIEW",      Position = new Vector3(-62f, 44f, -24f),    LookAt = new Vector3(6f, 14f, 62f) },
+                new PbrShowcaseController.CameraBookmark { Label = "WATER & ROADS", Position = new Vector3(-42f, 20f, 126f),    LookAt = new Vector3(8f, 3.0f, 168f) },
+                new PbrShowcaseController.CameraBookmark { Label = "CLOUDS & SKY",  Position = new Vector3(-28f, 22f, -12f),    LookAt = new Vector3(36f, 68f, 110f) }
             };
 
             camGo.transform.position = bookmarks[0].Position;
             camGo.transform.LookAt(bookmarks[0].LookAt);
 
             PbrShowcaseController ctrl = camGo.AddComponent<PbrShowcaseController>();
-            ctrl.Configure(keyLight, fillLight, rimLight, daySky, sunsetSky, nightSky, themeSlots, bookmarks);
+            ctrl.Configure(keyLight, fillLight, rimLight, daySky, sunsetSky, nightSky, themeSlots, bookmarks,
+                dayRefl, sunsetRefl, nightRefl, globalVol, dayProfile, sunsetProfile, nightProfile, jetVfxRigs);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -216,14 +267,26 @@ namespace AirCroft.Editor
             return l;
         }
 
-        private static void PlaceJetPrefab(string name, string prefabPath, Transform parent, Vector3 pos, float yawDeg, string label)
+        private static AircraftThrusterVfx PlaceJetPrefab(
+            string name,
+            string prefabPath,
+            Transform parent,
+            Vector3 pos,
+            float yawDeg,
+            string label,
+            Vector3 leftNozzle,
+            Vector3 rightNozzle,
+            Vector3 leftWingtip,
+            Vector3 rightWingtip)
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            if (prefab == null) return;
+            if (prefab == null) return null;
 
             GameObject holder = new GameObject(name);
             holder.transform.SetParent(parent, false);
             holder.transform.position = pos;
+
+            AircraftThrusterVfx vfx = null;
 
             // Extract pure Visuals mesh copy so FishNet NetworkObject scripts don't complain in an offline showcase scene
             Transform visSrc = prefab.transform.Find("Visuals");
@@ -236,9 +299,15 @@ namespace AirCroft.Editor
                 visCopy.transform.localScale = Vector3.one;
                 foreach (TrailRenderer tr in visCopy.GetComponentsInChildren<TrailRenderer>(true))
                     tr.enabled = false;
+
+                // Attach Phase 16C live thruster VFX (Mach shock diamonds, exhaust heat haze & wind-tunnel vortices!)
+                vfx = visCopy.AddComponent<AircraftThrusterVfx>();
+                vfx.ConfigureNozzles(leftNozzle, rightNozzle);
+                vfx.ConfigureWingtips(leftWingtip, rightWingtip);
             }
 
             CreateWorldLabel(holder.transform, label, new Vector3(0f, -1.7f, -4.4f), 0.14f, new Color(0.99f, 0.93f, 0.04f));
+            return vfx;
         }
 
         private static void PlaceSwatchPair(
@@ -392,6 +461,151 @@ namespace AirCroft.Editor
         private static Material LoadMat(string dir, string name)
         {
             return AssetDatabase.LoadAssetAtPath<Material>($"{dir}/{name}.mat");
+        }
+
+        private static void BuildEnvironmentShowcaseZone(List<PbrShowcaseController.ThemeMaterialSlot> themeSlots)
+        {
+            GameObject envZone = new GameObject(Phase16BZoneMarker);
+
+            // 1. Deep submerged harbor seabed basin so CyberWater shoreline depth fade & lapping foam read authentically
+            GameObject seabed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            seabed.name = "HarborSeabed";
+            seabed.transform.SetParent(envZone.transform, false);
+            seabed.transform.position = new Vector3(0f, -12f, 184f);
+            seabed.transform.localScale = new Vector3(240f, 1f, 110f);
+            Object.DestroyImmediate(seabed.GetComponent<Collider>());
+            Material seabedMat = LoadMat(JetMatDir, "Mat_Showcase_Floor");
+            if (seabedMat != null) seabed.GetComponent<Renderer>().sharedMaterial = seabedMat;
+
+            // Sloped coastal shelf rising toward piers so depth transitions smoothly from 0m -> 12m
+            GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            shelf.name = "CoastalShelfSlope";
+            shelf.transform.SetParent(envZone.transform, false);
+            shelf.transform.position = new Vector3(0f, -4.2f, 142f);
+            shelf.transform.rotation = Quaternion.Euler(14f, 0f, 0f);
+            shelf.transform.localScale = new Vector3(220f, 1f, 34f);
+            Object.DestroyImmediate(shelf.GetComponent<Collider>());
+            if (seabedMat != null) shelf.GetComponent<Renderer>().sharedMaterial = seabedMat;
+
+            // 2. Victoria Bay Water Surface (Z = 140..236, Y = 0.35)
+            GameObject waterGo = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            waterGo.name = "VictoriaBay_WaterSurface";
+            waterGo.transform.SetParent(envZone.transform, false);
+            waterGo.transform.position = new Vector3(0f, 0.35f, 188f);
+            waterGo.transform.localScale = new Vector3(24f, 1f, 10f); // 240m x 100m
+            Object.DestroyImmediate(waterGo.GetComponent<Collider>());
+            AssignThemedEnvironmentMaterial(waterGo.GetComponent<Renderer>(), "Mat_CyberWater", themeSlots);
+
+            // 3. Sculpted Island Seawall Piers protruding into the water (shows shoreline foam + wet waterline concrete + top puddles)
+            GameObject pierLeft = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pierLeft.name = "SeawallPier_Cyan";
+            pierLeft.transform.SetParent(envZone.transform, false);
+            pierLeft.transform.position = new Vector3(-28f, 1.8f, 166f);
+            pierLeft.transform.localScale = new Vector3(36f, 8.2f, 52f); // Y = -2.3..+5.9 (waterline at +0.35, stripe near +5.0)
+            Object.DestroyImmediate(pierLeft.GetComponent<Collider>());
+            AssignThemedEnvironmentMaterial(pierLeft.GetComponent<Renderer>(), "Mat_LandDeck_Cyan", themeSlots);
+
+            GameObject pierRight = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pierRight.name = "SeawallPier_Crimson";
+            pierRight.transform.SetParent(envZone.transform, false);
+            pierRight.transform.position = new Vector3(36f, 1.8f, 174f);
+            pierRight.transform.localScale = new Vector3(34f, 8.2f, 44f);
+            Object.DestroyImmediate(pierRight.GetComponent<Collider>());
+            AssignThemedEnvironmentMaterial(pierRight.GetComponent<Renderer>(), "Mat_LandDeck_Crimson", themeSlots);
+
+            // 4. Wet Cyberpunk Road Ribbons with proper road UVs (u = 0..1 across width, v = meters along length)
+            CreateRoadStrip(envZone.transform, "WetRoad_Cyan",    new Vector3(-28f, 5.95f, 166f), 14f, 50f, "Mat_RoadRibbon_Cyan",    themeSlots);
+            CreateRoadStrip(envZone.transform, "WetRoad_Crimson", new Vector3( 36f, 5.95f, 174f), 14f, 42f, "Mat_RoadRibbon_Crimson", themeSlots);
+
+            // 5. Harbor Pylon Tower standing in the bay to demonstrate cascaded shadows on water + shoreline foam ring
+            PlaceCityAsset(envZone.transform, "BAY PYLON TOWER", "Assets/Models/Buildings/CyberTower_HexCore.fbx",
+                new Vector3(4f, -4.0f, 176f), Quaternion.Euler(0f, 25f, 0f), 0.22f, "Mat_Building_Cyan", "Mat_Arena_TrimCyan", themeSlots);
+
+            // 6. Low Canyon Atmospheric Mist Layer hovering softly across the bay (depth-softened + sun in-scattering)
+            GameObject mistGo = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            mistGo.name = "CanyonMist_Layer";
+            mistGo.transform.SetParent(envZone.transform, false);
+            mistGo.transform.position = new Vector3(0f, 10.5f, 198f);
+            mistGo.transform.localScale = new Vector3(22f, 1f, 8f);
+            Object.DestroyImmediate(mistGo.GetComponent<Collider>());
+            Renderer mistRend = mistGo.GetComponent<Renderer>();
+            mistRend.shadowCastingMode = ShadowCastingMode.Off;
+            mistRend.receiveShadows = false;
+            AssignThemedEnvironmentMaterial(mistRend, "Mat_CityMist_Low", themeSlots);
+
+            CreateWorldLabel(envZone.transform, "PHASE 16B: WATER • SEAWALL • WET ROADS • MIST", new Vector3(0f, 6.8f, 138f), 0.22f, new Color(0.99f, 0.93f, 0.04f));
+        }
+
+        private static void CreateRoadStrip(
+            Transform parent,
+            string name,
+            Vector3 center,
+            float width,
+            float length,
+            string matName,
+            List<PbrShowcaseController.ThemeMaterialSlot> themeSlots)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+
+            string meshPath = $"{JetMatDir}/Mesh_{name}.asset";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "Mesh_" + name };
+                AssetDatabase.CreateAsset(mesh, meshPath);
+            }
+
+            float hw = width * 0.5f;
+            float hl = length * 0.5f;
+            mesh.Clear();
+            mesh.vertices = new[]
+            {
+                new Vector3(-hw, 0f, -hl),
+                new Vector3( hw, 0f, -hl),
+                new Vector3(-hw, 0f,  hl),
+                new Vector3( hw, 0f,  hl)
+            };
+            mesh.uv = new[]
+            {
+                new Vector2(0f, 0f),
+                new Vector2(1f, 0f),
+                new Vector2(0f, length),
+                new Vector2(1f, length)
+            };
+            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            mesh.triangles = new[] { 0, 2, 1, 1, 2, 3 };
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+
+            MeshFilter mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = mesh;
+            MeshRenderer mr = go.AddComponent<MeshRenderer>();
+            AssignThemedEnvironmentMaterial(mr, matName, themeSlots);
+        }
+
+        private static void AssignThemedEnvironmentMaterial(
+            Renderer rend,
+            string matName,
+            List<PbrShowcaseController.ThemeMaterialSlot> themeSlots)
+        {
+            if (rend == null) return;
+            Material mDay    = LoadMat(DayDir, matName);
+            Material mSunset = LoadMat(SunsetDir, matName);
+            Material mNight  = LoadMat(NightDir, matName);
+            rend.sharedMaterial = mDay ?? mNight;
+            if (mDay != null && mSunset != null && mNight != null)
+            {
+                themeSlots.Add(new PbrShowcaseController.ThemeMaterialSlot
+                {
+                    TargetRenderer = rend,
+                    MaterialIndex = 0,
+                    DayMaterial = mDay,
+                    SunsetMaterial = mSunset,
+                    NightMaterial = mNight
+                });
+            }
         }
     }
 }

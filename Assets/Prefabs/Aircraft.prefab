@@ -814,6 +814,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCroft.Aircraft.AircraftThrusterVfx
   _leftNozzleLocal: {x: -0.23, y: -0.39, z: -3.72}
   _rightNozzleLocal: {x: 0.23, y: -0.39, z: -3.72}
+  _leftWingtipLocal: {x: -3.98, y: -0.13, z: -2.43}
+  _rightWingtipLocal: {x: 3.98, y: -0.13, z: -2.43}
+  _vortexAngularThreshold: 26
+  _vortexMaxAngularRate: 105
+  _vortexMaxDistance: 180
+  _heatHazeMaxDistance: 120
+  _autoStartShowcaseDemo: 0
+  _autoDemoMode: 1
+  _autoDemoHighGVortex: 1
 --- !u!1 &3515409352297444561
 GameObject:
   m_ObjectHideFlags: 0

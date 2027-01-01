@@ -22,16 +22,33 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _AsphaltBaseMap:
+        m_Texture: {fileID: 2800000, guid: 68ad7d77c0bca5b4196018c261119b69, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AsphaltBumpMap:
+        m_Texture: {fileID: 2800000, guid: 5eb9850fe46d73c4190a17ad3dbd893a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AsphaltMaskMap:
+        m_Texture: {fileID: 2800000, guid: 300598a3fe72af5429791b1c31c9f491, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AsphaltBumpScale: 1.55
+    - _AsphaltTileScale: 0.14
+    - _IblReflection: 1.35
+    - _PuddleScale: 0.055
     - _TrafficSpeed: 14
+    - _Wetness: 0.56
     m_Colors:
     - _AsphaltColor: {r: 0.1, g: 0.1, b: 0.13, a: 1}
     - _CenterGlow: {r: 1.45, g: 0.3625, b: 0.65250003, a: 1.45}
     - _CurbColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
     - _EdgeGlow: {r: 1.45, g: 1.0875001, b: 0.319, a: 1.45}
-    - _TrafficHead: {r: 2.6, g: 1.75, b: 0.45, a: 1}
-    - _TrafficTail: {r: 2.8, g: 0.22, b: 0.42, a: 1}
+    - _TrafficHead: {r: 3.6, g: 2.5, b: 0.95, a: 1}
+    - _TrafficTail: {r: 4, g: 0.24, b: 0.36, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

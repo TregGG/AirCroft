@@ -432,9 +432,15 @@
                             <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
                                 <ui:Label text="FLIGHT CONTROLLER // GAMEPAD" class="type-h2" style="color: #5EF6FF;" />
                                 <ui:VisualElement style="flex-direction: row; align-items: center;">
+                                    <ui:Button name="pause-gfx-quality-btn" text="GRAPHICS: HIGH" class="btn-v2 btn-v2--primary" style="height: 34px; margin-right: 8px;" />
                                     <ui:Button name="pause-rumble-btn" text="RUMBLE: ON" class="btn-v2 btn-v2--primary" style="height: 34px; margin-right: 8px;" />
                                     <ui:Button name="pause-invert-y-btn" text="INVERT PITCH Y: OFF" class="btn-v2 btn-v2--secondary" style="height: 34px;" />
                                 </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="pause-audio-row" style="margin-top: 6px; margin-bottom: 6px;">
+                                <ui:Label text="CAMERA SHAKE" class="type-label audio-label-col" />
+                                <ui:Slider name="pause-cam-shake" low-value="0" high-value="100" value="100" class="audio-slider-v2" />
+                                <ui:Label name="pause-cam-shake-pct" text="100%" class="type-label audio-pct-col" style="color: #FCEE09;" />
                             </ui:VisualElement>
                             <ui:Label name="pause-gamepad-status" text="GAMEPAD: NOT DETECTED (AUTO-SWITCHES ON INPUT)" class="type-micro-bold" style="color: #FCEE09;" />
                         </ui:VisualElement>
@@ -588,9 +594,15 @@
                         <ui:VisualElement class="panel-section-hdr" style="margin-bottom: 8px;">
                             <ui:Label text="FLIGHT CONTROLLER // GAMEPAD" class="type-h2" style="color: #5EF6FF;" />
                             <ui:VisualElement style="flex-direction: row; align-items: center;">
+                                <ui:Button name="mm-gfx-quality-btn" text="GRAPHICS: HIGH" class="btn-v2 btn-v2--primary" style="height: 34px; margin-right: 8px;" />
                                 <ui:Button name="mm-rumble-btn" text="RUMBLE: ON" class="btn-v2 btn-v2--primary" style="height: 34px; margin-right: 8px;" />
                                 <ui:Button name="mm-invert-y-btn" text="INVERT PITCH Y: OFF" class="btn-v2 btn-v2--secondary" style="height: 34px;" />
                             </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="pause-audio-row" style="margin-top: 6px; margin-bottom: 6px;">
+                            <ui:Label text="CAMERA SHAKE" class="type-label audio-label-col" />
+                            <ui:Slider name="mm-cam-shake" low-value="0" high-value="100" value="100" class="audio-slider-v2" />
+                            <ui:Label name="mm-cam-shake-pct" text="100%" class="type-label audio-pct-col" style="color: #FCEE09;" />
                         </ui:VisualElement>
                         <ui:Label name="mm-gamepad-status" text="GAMEPAD: NOT DETECTED (AUTO-SWITCHES ON INPUT)" class="type-micro-bold" style="color: #FCEE09;" />
                     </ui:VisualElement>
