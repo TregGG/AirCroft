@@ -100,12 +100,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
-    - _AlbedoVariation: 0.75
+    - _AeroSeamStrength: 0
+    - _AlbedoVariation: 0.5
     - _AlphaClip: 0
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _BumpScale: 1.1
+    - _BumpScale: 0.65
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _CoordSpace: 0
@@ -120,8 +121,8 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _Metallic: 0.82
-    - _OcclusionStrength: 0.82
+    - _Metallic: 0.84
+    - _OcclusionStrength: 0.68
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
@@ -131,13 +132,13 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _TriplanarScale: 1.45
+    - _TriplanarScale: 2.3
     - _TriplanarSharpness: 5.5
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.089999996, g: 0.09999997, b: 0.12999997, a: 1}
+    - _BaseColor: {r: 0.08999997, g: 0.09999994, b: 0.12999994, a: 1}
     - _Color: {r: 0.089999996, g: 0.09999997, b: 0.12999997, a: 1}
     - _EdgeWearColor: {r: 0.35, g: 0.88, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}

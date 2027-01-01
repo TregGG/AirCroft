@@ -100,6 +100,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
+    - _AeroSeamStrength: 0
     - _AlbedoVariation: 0.85
     - _AlphaClip: 0
     - _AlphaToMask: 0
@@ -137,7 +138,7 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.43999997, g: 0.35999998, b: 0.37999994, a: 1}
+    - _BaseColor: {r: 0.43999994, g: 0.35999995, b: 0.3799999, a: 1}
     - _Color: {r: 0.43999997, g: 0.35999998, b: 0.37999994, a: 1}
     - _EdgeWearColor: {r: 1, g: 0.32, b: 0.56, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}

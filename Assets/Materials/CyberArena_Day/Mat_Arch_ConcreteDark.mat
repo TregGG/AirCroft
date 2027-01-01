@@ -100,6 +100,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
+    - _AeroSeamStrength: 0
     - _AlbedoVariation: 0.9
     - _AlphaClip: 0
     - _AlphaToMask: 0

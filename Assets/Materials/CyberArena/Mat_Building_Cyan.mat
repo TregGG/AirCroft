@@ -22,7 +22,19 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _WallBaseMap:
+        m_Texture: {fileID: 2800000, guid: 9573cfc5e6c544b44ba1941b80fb4fcf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WallBumpMap:
+        m_Texture: {fileID: 2800000, guid: 18680b48b25e4fa479bbb1defa026442, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WallMaskMap:
+        m_Texture: {fileID: 2800000, guid: c21ae9e08c8567145843c2c598e7f337, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AccentSpacing: 18
@@ -32,6 +44,9 @@ Material:
     - _FloorHeight: 4.6
     - _Occupancy: 0.42
     - _ReflectStrength: 1.35
+    - _WallBumpScale: 1.35
+    - _WallTexStrength: 0.88
+    - _WallTileScale: 0.135
     - _WindowLitRatio: 0.44
     - _WindowScale: 0.155
     m_Colors:
