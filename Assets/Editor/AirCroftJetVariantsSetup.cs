@@ -302,6 +302,10 @@ namespace AirCroft.Editor
                 AssetDatabase.CreateAsset(catalog, CatalogAssetPath);
             }
 
+            Texture2D prevJet1 = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/Sprites/Jets/jet_cyberjet.png");
+            Texture2D prevJet2 = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/Sprites/Jets/jet_cyberjet_mk2.png");
+            Texture2D prevJet3 = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/Sprites/Jets/jet_stealth_wing.png");
+
             catalog.Jets = new[]
             {
                 new AircraftCatalogSO.JetEntry
@@ -312,6 +316,7 @@ namespace AirCroft.Editor
                     Description = "Crimson titanium delta-wing frame with gilded solar canopy and twin amber plasma thrusters.",
                     AccentColor = new Color(1.0f, 0.24f, 0.36f, 1f),
                     SecondaryColor = new Color(0.99f, 0.93f, 0.04f, 1f),
+                    PreviewTexture = prevJet1,
                     Prefab = jet1
                 },
                 new AircraftCatalogSO.JetEntry
@@ -322,6 +327,7 @@ namespace AirCroft.Editor
                     Description = "Pearl-ceramic air superiority frame with cyan optical canopy and magenta afterburner exhaust.",
                     AccentColor = new Color(0.18f, 0.96f, 1.0f, 1f),
                     SecondaryColor = new Color(1.0f, 0.18f, 0.62f, 1f),
+                    PreviewTexture = prevJet2,
                     Prefab = jet2
                 },
                 new AircraftCatalogSO.JetEntry
@@ -332,6 +338,7 @@ namespace AirCroft.Editor
                     Description = "Low-profile faceted flying-wing silhouette finished in matte carbon and electric cobalt trim.",
                     AccentColor = new Color(0.30f, 0.68f, 1.0f, 1f),
                     SecondaryColor = new Color(0.18f, 0.92f, 1.0f, 1f),
+                    PreviewTexture = prevJet3,
                     Prefab = jet3
                 }
             };
